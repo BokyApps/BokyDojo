@@ -19,6 +19,7 @@ import uuid
 from django.contrib import messages
 from django.contrib.auth import authenticate
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -36,10 +37,11 @@ from apps.core.throttle import (
     register_success,
 )
 from apps.identity.models import (
-    ConsentPolicy,
     ConsentRecord,
     Dojo,
+    Enrollment,
     GovernanceModel,
+    Person,
     StudentProfile,
 )
 from apps.identity.permissions import Action, PermissionDenied, can, require
@@ -101,6 +103,16 @@ def _roster_entry(session, actor, person_id):
     return entry
 
 
+DEFERRED_ENCRYPTED_STUDENT_FIELDS = (
+    "hold_reason",
+    "medical_notes",
+    "allergies",
+    "conditions",
+    "medications",
+    "doctor_contact",
+)
+
+
 @login_required
 @never_cache
 @require_GET
@@ -134,6 +146,7 @@ def student_qr_cards_view(request) -> HttpResponse:
     profiles = (
         StudentProfile.objects.for_actor(actor)
         .select_related("person", "person__organization", "home_dojo")
+        .defer(*DEFERRED_ENCRYPTED_STUDENT_FIELDS)
         .order_by("person__family_name", "person__given_name")
     )
     for profile in profiles:
@@ -219,6 +232,7 @@ def _tiles(session, actor):
         for profile in StudentProfile.objects.for_actor(actor)
         .filter(person_id__in=person_ids)
         .select_related("person", "person__organization")
+        .defer(*DEFERRED_ENCRYPTED_STUDENT_FIELDS)
     }
 
     eligible_profiles: dict[uuid.UUID, tuple[StudentProfile, str]] = {}
@@ -232,12 +246,10 @@ def _tiles(session, actor):
 
     photo_person_ids: set[uuid.UUID] = set()
     if eligible_profiles:
+        from apps.core.cache_utils import get_active_policies
+
         org_id = session.dojo.organization_id
-        policy = (
-            ConsentPolicy.objects.for_organization(org_id)
-            .filter(consent_type=ConsentRecord.Type.PHOTO, is_active=True)
-            .first()
-        )
+        policy = get_active_policies(org_id).get(ConsentRecord.Type.PHOTO)
         if policy is not None:
             latest_granted: dict[uuid.UUID, bool] = {}
             for person_id, granted in (
@@ -327,6 +339,7 @@ def kiosk_mark_view(request, session_id) -> JsonResponse:
     """Mark one student present. Called by a tap on the grid."""
     actor = request.actor
     session = _get_session(actor, session_id)
+    require(actor, Action.ATTENDANCE_RECORD, session, governance_model=_governance(session))
 
     raw = request.POST.get("student_id", "")
     try:
@@ -334,11 +347,21 @@ def kiosk_mark_view(request, session_id) -> JsonResponse:
     except (ValueError, AttributeError, TypeError):
         return JsonResponse({"error": "invalid_student"}, status=400)
 
-    entry = next(
-        (e for e in session_roster(session=session, actor=actor) if e.student.pk == student_id),
-        None,
+    student = (
+        Person.objects.for_actor(actor)
+        .filter(pk=student_id)
+        .filter(
+            Q(
+                enrollments__dojo=session.dojo,
+                enrollments__ended_on__isnull=True,
+                enrollments__status=Enrollment.Status.ACTIVE,
+            )
+            | Q(attendance_records__session=session)
+        )
+        .distinct()
+        .first()
     )
-    if entry is None:
+    if student is None:
         # ⚠ Only students on this session's roster. The posted id is client data,
         # and without this the screen becomes a way to mark anyone in the org.
         return JsonResponse({"error": "not_on_roster"}, status=404)
@@ -349,7 +372,7 @@ def kiosk_mark_view(request, session_id) -> JsonResponse:
 
     record, _created = mark_attendance(
         session=session,
-        student=entry.student,
+        student=student,
         status=status,
         actor=actor,
         method=AttendanceRecord.Method.SELF,
@@ -362,7 +385,7 @@ def kiosk_mark_view(request, session_id) -> JsonResponse:
 
     return JsonResponse(
         {
-            "student_id": str(entry.student.pk),
+            "student_id": str(student.pk),
             "status": record.status,
             "checked_in": record.status in AttendanceRecord.ATTENDED_STATUSES,
         }

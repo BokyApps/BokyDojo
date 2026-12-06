@@ -19,8 +19,17 @@
         <input id="code" name="code" autocomplete="one-time-code" required autofocus
                class="w-full rounded-lg border border-gray-300 px-4 py-3 text-lg tracking-widest">
       </div>
-      <button class="w-full rounded-lg bg-gray-900 px-4 py-3 text-white" type="submit">{% translate "Verify" %}</button>
+      <button class="w-full min-h-12 rounded-lg bg-gray-900 px-4 py-3 font-medium text-white" type="submit">{% translate "Verify" %}</button>
     </form>
+
+    <details class="mt-5 rounded-lg border border-gray-200 bg-white">
+      <summary class="cursor-pointer px-4 py-3 text-sm font-medium text-gray-800">{% translate "Lost your phone?" %}</summary>
+      <div class="border-t border-gray-100 px-4 py-3 text-sm text-gray-600 space-y-2">
+        <p>{% translate "You can type one of your printed backup recovery codes into the box above instead of the 6-digit number." %}</p>
+        <p>{% translate "If you do not have your backup codes, ask a dojo administrator to open your profile and reset two-step verification." %}</p>
+      </div>
+    </details>
+    <a href="{% url 'login' %}" class="mt-4 inline-block text-sm text-gray-600 hover:text-gray-900 hover:underline">{% translate "Back to sign in" %}</a>
   </div>
 </main>
 {% endblock %}

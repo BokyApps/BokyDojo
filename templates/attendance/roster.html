@@ -56,7 +56,14 @@
 {% else %}
 
 <form method="post" action="{% url 'roster' session.pk %}" id="roster-form"
-      data-sync-url="{% url 'attendance-sync' session.pk %}" data-sync-owner="{{ request.user.pk }}">
+      data-sync-url="{% url 'attendance-sync' session.pk %}"
+      data-sync-owner="{{ request.user.pk }}"
+      data-msg-synced="{% translate 'All attendance saved' %}"
+      data-msg-saving="{% translate 'Saving…' %}"
+      data-msg-pending="{% translate '{n} waiting to save when online' %}"
+      data-msg-offline="{% translate 'Offline — marks are saved on this device' %}"
+      data-msg-conflicts="{% translate '{n} conflict(s) — reload to review' %}"
+      data-msg-restored="{% translate 'Restored unsaved marks from this device' %}">
   {% csrf_token %}
 
   {# ⚠ roster.js rewrites this element's class attribute wholesale in showState(). #}
@@ -66,7 +73,7 @@
     {% translate "Checking sync state…" %}
   </div>
   <button type="button" id="sync-resolve" hidden
-          class="mb-3 w-full border border-red-300 bg-white px-3 py-2.5 text-sm font-medium text-red-800 active:bg-red-50">
+          class="mb-3 min-h-11 w-full border border-red-300 bg-white px-3 py-2.5 text-sm font-medium text-red-800 active:bg-red-50">
     {% translate "Discard conflicted offline changes and reload" %}
   </button>
 
@@ -74,17 +81,20 @@
   {# Mark-all is the primary gesture: one tap, then deselect the absentees. #}
   <div class="flex items-stretch gap-2 mb-4">
     <button type="button" data-mark-all-status="present"
-            class="flex-1 border border-gray-900 bg-white px-3 py-3 text-sm font-semibold uppercase tracking-widest active:bg-gray-100">
+            class="min-h-12 flex-1 border border-gray-900 bg-white px-3 py-3 text-sm font-semibold uppercase tracking-widest active:bg-gray-100">
       {% translate "Mark all present" %}
     </button>
     <button type="button" data-mark-all-status=""
-            class="border border-gray-300 bg-white px-4 py-3 text-sm text-gray-500 active:bg-gray-100">
+            class="min-h-12 border border-gray-300 bg-white px-4 py-3 text-sm text-gray-600 active:bg-gray-100">
       {% translate "Clear" %}
     </button>
   </div>
   {% endif %}
 
-  <p class="eyebrow mb-2">
+  <p id="roster-marked-count"
+     class="eyebrow mb-2"
+     data-total="{{ entries|length }}"
+     data-label-template="{% translate '{marked} of {total} marked' %}">
     {% blocktranslate with marked=marked_count total=entries|length %}{{ marked }} of {{ total }} marked{% endblocktranslate %}
   </p>
 
@@ -92,7 +102,7 @@
     {% for entry in entries %}
     <li class="px-3 py-3">
       <div class="flex items-baseline justify-between gap-2 mb-2">
-        <span class="font-medium">{{ entry.student.full_name }}</span>
+        <span class="text-base font-medium">{{ entry.student.full_name }}</span>
         {% if entry.is_visitor %}
           <span class="eyebrow shrink-0 text-amber-700">{% translate "visiting" %}</span>
         {% endif %}
@@ -105,12 +115,14 @@
           <label class="cursor-pointer">
             <input type="radio" class="peer sr-only"
                    name="status_{{ entry.student.pk }}" value="{{ value }}"
-                   data-student-id="{{ entry.student.pk }}" data-base-version="{{ entry.version }}"
+                   data-student-id="{{ entry.student.pk }}"
+                   data-base-version="{{ entry.version }}"
+                   data-saved-status="{% if entry.status == 'visiting' %}present{% else %}{{ entry.status }}{% endif %}"
                    {% if entry.status == value or entry.status == "visiting" and value == "present" %}checked{% endif %}
                    {% if not may_record %}disabled{% endif %}>
             {# Selected state is a solid ink fill, not a tint: readable in a bright #}
             {# dojo, and unambiguous at arm's length. #}
-            <span class="block border border-gray-300 px-1 py-3 text-center text-sm font-medium
+            <span class="flex min-h-12 items-center justify-center border border-gray-300 px-1 py-3 text-center text-base font-medium
                          peer-checked:border-gray-900 peer-checked:bg-gray-900 peer-checked:text-white
                          peer-disabled:opacity-50">
               {{ label }}
@@ -124,9 +136,9 @@
   </ul>
 
   {% if may_record %}
-  <div class="sticky bottom-0 -mx-4 mt-5 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur">
+  <div class="sticky bottom-14 sm:bottom-0 -mx-4 mt-5 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur">
     <button type="submit"
-            class="w-full bg-gray-900 px-4 py-4 text-sm font-semibold uppercase tracking-widest text-white active:bg-gray-700">
+            class="min-h-12 w-full bg-gray-900 px-4 py-4 text-sm font-semibold uppercase tracking-widest text-white active:bg-gray-700">
       {% translate "Save attendance" %}
     </button>
   </div>

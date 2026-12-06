@@ -2,5 +2,6332 @@
 # Machine draft — native-speaker review required before launch
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=UTF-8\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 09:59+0000\n"
 "Language: zh-Hans\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: apps/attendance/kiosk_views.py:211
+#, python-format
+msgid "%(name)s is checked in."
+msgstr "%(name)s 已签到。"
+
+#: apps/attendance/kiosk_views.py:416
+#, python-format
+msgid "Too many attempts. Try again in %(seconds)s seconds."
+msgstr "尝试次数过多，请在 %(seconds)s 秒后再试。"
+
+#: apps/attendance/kiosk_views.py:424
+msgid "That password is not right."
+msgstr "密码不正确。"
+
+#: apps/attendance/models.py:38
+msgid "Present"
+msgstr "出勤"
+
+#: apps/attendance/models.py:39
+msgid "Late"
+msgstr "迟到"
+
+#: apps/attendance/models.py:40 templates/attendance/summary.html:50
+msgid "Absent"
+msgstr "缺勤"
+
+#: apps/attendance/models.py:41
+msgid "Excused"
+msgstr "请假"
+
+#: apps/attendance/models.py:44
+msgid "Visiting"
+msgstr "访客"
+
+#: apps/attendance/models.py:47
+msgid "Instructor roster"
+msgstr "教练点名表"
+
+#: apps/attendance/models.py:48
+msgid "Kiosk — QR card"
+msgstr "签到机 — 二维码卡"
+
+#: apps/attendance/models.py:49
+msgid "Kiosk — PIN"
+msgstr "签到机 — PIN 码"
+
+#: apps/attendance/models.py:50
+msgid "Self check-in"
+msgstr "自助签到"
+
+#: apps/attendance/models.py:51
+msgid "Imported"
+msgstr "已导入"
+
+#: apps/attendance/models.py:69 apps/events/models.py:300
+#: apps/identity/models.py:509 apps/identity/models.py:960
+#: apps/imports/models.py:67 apps/ranks/models.py:254
+#: apps/scheduling/models.py:353 apps/staffing/models.py:122
+msgid "status"
+msgstr "状态"
+
+#: apps/attendance/models.py:76
+msgid "method"
+msgstr "方式"
+
+#: apps/attendance/models.py:88
+msgid "marked at"
+msgstr "记录时间"
+
+#: apps/attendance/models.py:94 apps/core/notes.py:197
+#: apps/scheduling/models.py:275
+msgid "note"
+msgstr "备注"
+
+#: apps/attendance/models.py:99
+msgid "attendance record"
+msgstr "考勤记录"
+
+#: apps/attendance/models.py:100
+msgid "attendance records"
+msgstr "考勤记录"
+
+#: apps/attendance/views.py:240
+#, python-format
+msgid "Saved: %(created)s new, %(updated)s updated."
+msgstr "已保存：新增 %(created)s 条，更新 %(updated)s 条。"
+
+#: apps/attendance/views.py:408 apps/scheduling/models.py:393
+#: templates/attendance/catch_up.html:25 templates/attendance/roster.html:21
+#: templates/attendance/today.html:20 templates/attendance/today.html:77
+#: templates/scheduling/calendar.html:168
+msgid "One-off session"
+msgstr "临时加课"
+
+#: apps/core/exchange.py:49
+msgid "Set by the organisation"
+msgstr "由机构设定"
+
+#: apps/core/exchange.py:51
+msgid "Imported from a rate feed"
+msgstr "从汇率源导入"
+
+#: apps/core/exchange.py:53
+msgid "From a payment settlement"
+msgstr "来自付款结算"
+
+#: apps/core/exchange.py:60
+msgid "from"
+msgstr "从"
+
+#: apps/core/exchange.py:61
+msgid "to"
+msgstr "至"
+
+#: apps/core/exchange.py:64
+msgid "rate"
+msgstr "汇率"
+
+#: apps/core/exchange.py:66
+msgid "effective from"
+msgstr "生效时间"
+
+#: apps/core/exchange.py:79
+msgid "exchange rate"
+msgstr "汇率"
+
+#: apps/core/exchange.py:80
+msgid "exchange rates"
+msgstr "汇率列表"
+
+#: apps/core/exchange.py:106 apps/core/exchange.py:112
+msgid "A currency cannot convert to itself."
+msgstr "同一种货币不能与自身换算。"
+
+#: apps/core/help_views.py:28
+msgid "Signing in and passwords"
+msgstr "登录与密码"
+
+#: apps/core/help_views.py:30
+msgid "Getting into BokyDojo, changing your password, and what to do if you are locked out."
+msgstr "登录 BokyDojo、修改密码以及账号被锁时的处理方法。"
+
+#: apps/core/help_views.py:34
+msgid "Changing your password"
+msgstr "修改密码"
+
+#: apps/core/help_views.py:36
+msgid "Open the password page"
+msgstr "打开密码页面"
+
+#: apps/core/help_views.py:38
+msgid "Tap Account at the top right of the screen."
+msgstr "点击屏幕右上角的“账户”。"
+
+#: apps/core/help_views.py:39
+msgid "Choose Change password."
+msgstr "选择“修改密码”。"
+
+#: apps/core/help_views.py:40
+msgid "Type your current password once, then your new one twice."
+msgstr "先输入一次当前密码，再输入两次新密码。"
+
+#: apps/core/help_views.py:43
+msgid "Your new password must be at least 12 characters. A short sentence you will remember, like 'my dog eats socks', is both easier and safer than something like 'P@ssw0rd!'."
+msgstr "新密码至少需要 12 个字符。一句好记的短话，比如“我家小狗爱吃袜子”，比“P@ssw0rd!”既好记又更安全。"
+
+#: apps/core/help_views.py:47
+msgid "Somebody cannot get in"
+msgstr "有人无法登录"
+
+#: apps/core/help_views.py:49 apps/core/help_views.py:231
+#: apps/core/help_views.py:250 apps/core/help_views.py:278
+msgid "Open Organization settings"
+msgstr "打开机构设置"
+
+#: apps/core/help_views.py:51
+msgid "Go to Settings and find them in the Staff list."
+msgstr "前往“设置”，在“员工”列表中找到对方。"
+
+#: apps/core/help_views.py:52
+msgid "Tap their name."
+msgstr "点击对方的姓名。"
+
+#: apps/core/help_views.py:53
+msgid "Under Signing in, tap Issue a temporary password."
+msgstr "在“登录”下方，点击“签发临时密码”。"
+
+#: apps/core/help_views.py:54
+msgid "Write down the words it shows you and give them to that person."
+msgstr "把屏幕上显示的词语记下来，并交给本人。"
+
+#: apps/core/help_views.py:56
+msgid "They sign in with those words, and the system immediately asks them to pick their own password."
+msgstr "对方用这些词登录后，系统会立刻要求他们设置自己的密码。"
+
+#: apps/core/help_views.py:60
+msgid "The temporary password is shown once and never again. If you lose it before handing it over, just issue another one."
+msgstr "临时密码只显示一次，之后不会再显示。如果交给对方前弄丢了，只需再签发一个新的即可。"
+
+#: apps/core/help_views.py:67 templates/auth/mfa_setup.html:6
+#: templates/auth/mfa_setup.html:11 templates/identity/person_detail.html:100
+msgid "Two-step verification"
+msgstr "两步验证"
+
+#: apps/core/help_views.py:68
+msgid "The second lock on your account, using an app on your phone."
+msgstr "为您的账号加装第二把锁，使用手机上的应用验证。"
+
+#: apps/core/help_views.py:71
+msgid "What it is and why bother"
+msgstr "这是什么，为什么要开启"
+
+#: apps/core/help_views.py:73
+msgid "Set up two-step verification"
+msgstr "设置两步验证"
+
+#: apps/core/help_views.py:75
+msgid "A password can be guessed, reused, or shoulder-surfed."
+msgstr "密码可能被猜到、重复使用，或在输入时被旁人看到。"
+
+#: apps/core/help_views.py:77
+msgid "Two-step verification adds a 6-digit number that changes every 30 seconds and lives only on your phone."
+msgstr "两步验证会增加一个每 30 秒变化一次的 6 位数字验证码，它只保存在您的手机上。"
+
+#: apps/core/help_views.py:80
+msgid "Somebody who steals your password still cannot get in without your phone in their hand."
+msgstr "即使有人盗取了您的密码，只要没有拿到您的手机，依然无法登录。"
+
+#: apps/core/help_views.py:84
+msgid "It is not compulsory, but if your account can see people's personal details, it is worth the two minutes. The setup page has full step-by-step instructions under 'What's this?'."
+msgstr "此功能并非强制，但如果您的账号可以查看他人隐私资料，花两分钟开启非常值得。设置页面中的“这是什么？”下方有完整图文步骤。"
+
+#: apps/core/help_views.py:91
+msgid "Taking attendance"
+msgstr "记录考勤"
+
+#: apps/core/help_views.py:92
+msgid "Marking who came to class, on a phone at the door or afterwards."
+msgstr "在道场门口用手机即时点名，或课后补记谁来上课。"
+
+#: apps/core/help_views.py:95
+msgid "Marking a class as it happens"
+msgstr "上课时直接点名"
+
+#: apps/core/help_views.py:97 apps/core/help_views.py:114
+msgid "Open Today"
+msgstr "打开“今日”"
+
+#: apps/core/help_views.py:99
+msgid "Tap Today. It lists the classes happening today."
+msgstr "点击“今日”，即可看到今天的所有课程。"
+
+#: apps/core/help_views.py:100
+msgid "Tap the class you are teaching."
+msgstr "点击您正在教授的课程。"
+
+#: apps/core/help_views.py:101
+msgid "Tap Mark all present, then adjust anyone who is absent, late, or excused."
+msgstr "点击“全部标记为出勤”，再调整缺勤、迟到或请假的学员。"
+
+#: apps/core/help_views.py:102
+msgid "Tap Save attendance at the bottom of the screen."
+msgstr "点击屏幕底部的“保存考勤”。"
+
+#: apps/core/help_views.py:105
+msgid "If you lose signal, keep tapping. Marks are held on the device and sent as soon as you are back online."
+msgstr "如果暂时断网，可继续点击记录。考勤会先保存在本设备上，网络恢复后立即自动上传。"
+
+#: apps/core/help_views.py:109
+msgid "Letting students check themselves in"
+msgstr "让学员自助签到"
+
+#: apps/core/help_views.py:116
+msgid "Tap Today and open the class you are about to teach."
+msgstr "点击“今日”，打开您即将开始教授的课程。"
+
+#: apps/core/help_views.py:118
+msgid "Tap the button that says \"Let students check themselves in\", then hand the tablet or phone to the students."
+msgstr "点击“让学员自助签到”按钮，然后把平板或手机递给学员。"
+
+#: apps/core/help_views.py:120
+msgid "They tap their own photo or name as they come in."
+msgstr "学员进门时点击自己的照片或名字即可。"
+
+#: apps/core/help_views.py:122
+msgid "The screen stays locked to check-in — nobody can wander into the rest of the system from it."
+msgstr "屏幕会锁定在签到界面，任何人都无法借此进入系统的其他页面。"
+
+#: apps/core/help_views.py:124
+msgid "To get out, type your password and tap Finish."
+msgstr "要退出签到界面时，请输入您的密码并点击“结束”。"
+
+#: apps/core/help_views.py:127
+msgid "Best for a queue at the door. Keep an eye on it — it is a convenience, not a security control."
+msgstr "最适合门口排队进场时使用。请留意现场秩序——这只是为了方便点名，并非安全防线。"
+
+#: apps/core/help_views.py:131
+msgid "Forgot to mark a class"
+msgstr "忘记为某节课点名"
+
+#: apps/core/help_views.py:133
+msgid "Open Catch up"
+msgstr "打开“补记考勤”"
+
+#: apps/core/help_views.py:135
+msgid "Tap Today, then Catch up attendance."
+msgstr "点击“今日”，然后选择“补记考勤”。"
+
+#: apps/core/help_views.py:136
+msgid "It lists recent classes nobody marked."
+msgstr "这里会列出近期尚未点名的课程。"
+
+#: apps/core/help_views.py:137
+msgid "Tap one and mark it as normal."
+msgstr "点击其中一节，按平时流程点名即可。"
+
+#: apps/core/help_views.py:145 apps/ranks/forms.py:51
+#: templates/app/base.html:26 templates/app/base.html:118
+#: templates/attendance/qr_cards.html:9 templates/identity/student_form.html:8
+#: templates/ranks/bulk_promote.html:7 templates/ranks/bulk_promote.html:30
+#: templates/students/list.html:4 templates/students/list.html:9
+msgid "Students"
+msgstr "学员"
+
+#: apps/core/help_views.py:146
+msgid "Adding people, their guardians, their grades, and their photos."
+msgstr "添加学员、填写监护人信息、记录段位和上传照片。"
+
+#: apps/core/help_views.py:149
+msgid "Adding a student"
+msgstr "添加学员"
+
+#: apps/core/help_views.py:151 templates/identity/student_form.html:4
+#: templates/identity/student_form.html:10 templates/students/list.html:23
+msgid "Add a student"
+msgstr "添加学员"
+
+#: apps/core/help_views.py:153
+msgid "Tap Students, then Add a student."
+msgstr "点击“学员”，然后点击“添加学员”。"
+
+#: apps/core/help_views.py:154
+msgid "Fill in their name and date of birth. Everything else can wait."
+msgstr "填写姓名和出生日期，其余信息都可以以后再补。"
+
+#: apps/core/help_views.py:155
+msgid "Choose the dojo they train at."
+msgstr "选择学员就读的道场。"
+
+#: apps/core/help_views.py:156
+msgid "Save. The styles that dojo teaches are applied to them automatically."
+msgstr "保存后，该道场教授的武术流派会自动关联到该学员名下。"
+
+#: apps/core/help_views.py:159
+msgid "Date of birth matters more than it looks: it decides whether they go on the junior or adult belt ladder."
+msgstr "出生日期比看起来更重要：它决定学员进入少儿组还是成人组的段位晋升表。"
+
+#: apps/core/help_views.py:163
+msgid "Adding a parent or guardian"
+msgstr "添加家长或监护人"
+
+#: apps/core/help_views.py:165 apps/core/help_views.py:180
+#: apps/core/help_views.py:194
+msgid "Open Students"
+msgstr "打开“学员”"
+
+#: apps/core/help_views.py:167
+msgid "Open the student, then find the Guardians section."
+msgstr "打开学员页面，找到“监护人”一栏。"
+
+#: apps/core/help_views.py:168
+msgid "Tap Add guardian and fill in their details."
+msgstr "点击“添加监护人”并填写详细信息。"
+
+#: apps/core/help_views.py:170
+msgid "Say whether that person has custody — it decides who may be contacted and who may collect the child."
+msgstr "标明该联系人是否拥有监护权——这决定了可以联系谁以及谁可以接走孩子。"
+
+#: apps/core/help_views.py:174
+msgid "Parents cannot sign in yet. The parent portal is still being built, so for now guardian details are for your reference and contact only."
+msgstr "家长目前还不能登录系统。家长端仍在开发中，目前监护人资料仅作留档与联系使用。"
+
+#: apps/core/help_views.py:178
+msgid "Recording a grading"
+msgstr "记录考级晋升"
+
+#: apps/core/help_views.py:182
+msgid "Open the student and find their style, under Grades."
+msgstr "打开学员页面，在“段位”下方找到对应流派。"
+
+#: apps/core/help_views.py:183
+msgid "Tap grade next to the style they were graded in."
+msgstr "点击该流派旁的“评定段位”。"
+
+#: apps/core/help_views.py:184
+msgid "Choose the new belt and the date it was awarded."
+msgstr "选择新获得的腰带或段位以及授予日期。"
+
+#: apps/core/help_views.py:185
+msgid "Save."
+msgstr "保存。"
+
+#: apps/core/help_views.py:188
+msgid "You can only pick belts that are on that student's own ladder, and the system records who awarded it and when. That is deliberate — a grading is a record, not a note."
+msgstr "您只能选择该学员所属晋升表上的段位，且系统会记录授予人及授予日期。这是刻意设计的——考级晋升是正式记录，而不只是一条备注。"
+
+#: apps/core/help_views.py:192
+msgid "Adding a student's photo"
+msgstr "添加学员照片"
+
+#: apps/core/help_views.py:196
+msgid "Open the student and find the Photo section."
+msgstr "打开学员页面，找到“照片”一栏。"
+
+#: apps/core/help_views.py:197
+msgid "You will be asked for photo consent first if it has not been given."
+msgstr "如果尚未记录拍照授权，系统会先请您完成授权同意。"
+
+#: apps/core/help_views.py:198
+msgid "Once consent is recorded, upload the photo."
+msgstr "记录授权后，即可上传照片。"
+
+#: apps/core/help_views.py:201
+msgid "A student's photo cannot be stored without consent on file, and it stops being visible the moment consent is withdrawn. This is not an inconvenience to work around — it is the reason you are allowed to hold children's photographs at all."
+msgstr "没有授权记录时无法保存学员照片；一旦撤回授权，照片也会立即停止显示。这并不是故意刁难，而是确保您合法保管未成年人照片的依据。"
+
+#: apps/core/help_views.py:208
+msgid "Staff and what they can see"
+msgstr "员工及其权限范围"
+
+#: apps/core/help_views.py:209
+msgid "Adding instructors and admins, and controlling what each of them can do."
+msgstr "添加教练和管理员，并控制每人可以执行的操作。"
+
+#: apps/core/help_views.py:212
+msgid "Adding a member of staff"
+msgstr "添加员工"
+
+#: apps/core/help_views.py:214 templates/identity/org_settings.html:118
+msgid "Add staff"
+msgstr "添加员工"
+
+#: apps/core/help_views.py:216
+msgid "Go to Settings."
+msgstr "前往“设置”。"
+
+#: apps/core/help_views.py:217
+msgid "In the Staff section, tap ADD STAFF."
+msgstr "在“员工”一栏中点击“添加员工”。"
+
+#: apps/core/help_views.py:218
+msgid "Fill in their name and email — the email is what they sign in with."
+msgstr "填写姓名和邮箱——邮箱是对方登录账号的凭据。"
+
+#: apps/core/help_views.py:220
+msgid "Tick every role that applies. Somebody can be both an admin and an instructor."
+msgstr "勾选所有适用的角色。同一人可以同时兼任管理员和教练。"
+
+#: apps/core/help_views.py:222
+msgid "Choose whether the roles apply to one dojo or the whole organisation."
+msgstr "选择这些角色仅适用于单个道场，还是整个机构。"
+
+#: apps/core/help_views.py:225
+msgid "Then issue them a temporary password from their page so they can sign in."
+msgstr "随后从对方个人页面签发一个临时密码，以便其登录系统。"
+
+#: apps/core/help_views.py:229
+msgid "Changing what somebody can do"
+msgstr "修改员工权限"
+
+#: apps/core/help_views.py:233
+msgid "Go to Settings and tap their name in the Staff list."
+msgstr "前往“设置”，在“员工”列表中点击对方姓名。"
+
+#: apps/core/help_views.py:234
+msgid "Under Roles, add a role or tap revoke to take one away."
+msgstr "在“角色”下方，添加新角色或点击“撤销”收回已有角色。"
+
+#: apps/core/help_views.py:237
+msgid "Revoking keeps the history — the system remembers who held what and until when, which is exactly what you will be asked months later if something goes wrong."
+msgstr "撤销角色仍会保留历史记录——系统会记住谁在何时担任过什么角色，几个月后若需核查问题时就能一目了然。"
+
+#: apps/core/help_views.py:244
+msgid "Setting up your organisation"
+msgstr "设置您的机构"
+
+#: apps/core/help_views.py:245
+msgid "Dojos, styles, and belts — the things to get right before anything else."
+msgstr "道场、流派与腰带段位——最先需要配置好的基础项目。"
+
+#: apps/core/help_views.py:248
+msgid "What a style is"
+msgstr "什么是流派"
+
+#: apps/core/help_views.py:252
+msgid "A style is what you teach — Goju Ryu, Shotokan, Boxing."
+msgstr "流派就是您教授的项目，例如刚柔流、松涛馆、拳击。"
+
+#: apps/core/help_views.py:254
+msgid "Each style has its own set of belts, and a student is graded separately in each."
+msgstr "每个流派都有各自的腰带体系，学员的段位会按流派分别评定。"
+
+#: apps/core/help_views.py:256
+msgid "A style can be marked unranked if it does not use belts at all."
+msgstr "如果某个项目完全不用腰带或段位，可将该流派设为“无段位”。"
+
+#: apps/core/help_views.py:259
+msgid "Somebody training in two styles has two separate grades and neither affects the other."
+msgstr "同时学习两个流派的学员会有两套独立的段位记录，互不影响。"
+
+#: apps/core/help_views.py:263
+msgid "Adding a dojo"
+msgstr "添加道场"
+
+#: apps/core/help_views.py:265 templates/identity/dojo_form.html:4
+#: templates/identity/dojo_form.html:11 templates/identity/org_settings.html:85
+msgid "Add a dojo"
+msgstr "添加道场"
+
+#: apps/core/help_views.py:267
+msgid "Go to Settings, then ADD A DOJO."
+msgstr "前往“设置”，然后点击“添加道场”。"
+
+#: apps/core/help_views.py:268
+msgid "Give it a name and choose its time zone."
+msgstr "填写名称并选择所在时区。"
+
+#: apps/core/help_views.py:269
+msgid "Tick the styles taught there."
+msgstr "勾选该道场教授的流派。"
+
+#: apps/core/help_views.py:272
+msgid "The time zone matters: a class at 18:30 is at 18:30 where the dojo is, not where you happen to be sitting."
+msgstr "时区非常重要：18:30 的课指的是道场当地时间的 18:30，而不是您此刻所在地区的 18:30。"
+
+#: apps/core/help_views.py:276
+msgid "Setting up belts"
+msgstr "设置腰带段位"
+
+#: apps/core/help_views.py:280
+msgid "Go to Settings and tap the style."
+msgstr "前往“设置”，点击对应流派。"
+
+#: apps/core/help_views.py:281
+msgid "Add the belts in order, lowest first."
+msgstr "按顺序添加腰带，从最低级别开始。"
+
+#: apps/core/help_views.py:283
+msgid "If juniors and adults follow different belts, make a separate ladder for each."
+msgstr "如果少儿和成人使用不同的腰带体系，请分别为两者创建独立晋升表。"
+
+#: apps/core/help_views.py:287
+msgid "Different dojos teaching the same style can use different belts — set up a ladder for that dojo and it takes precedence."
+msgstr "教授同一流派的不同道场可以使用不同腰带——为该道场单独设置晋升表即可优先使用。"
+
+#: apps/core/help_views.py:294
+msgid "Bringing in existing records"
+msgstr "导入已有档案"
+
+#: apps/core/help_views.py:295
+msgid "Moving students, attendance, or grades in from a spreadsheet."
+msgstr "从电子表格批量迁移学员、考勤或考级历史。"
+
+#: apps/core/help_views.py:298
+msgid "Importing a spreadsheet"
+msgstr "导入电子表格"
+
+#: apps/core/help_views.py:300
+msgid "Open Import"
+msgstr "打开“导入”"
+
+#: apps/core/help_views.py:302
+msgid "Save your spreadsheet as a CSV file."
+msgstr "将您的电子表格保存为 CSV 文件。"
+
+#: apps/core/help_views.py:303
+msgid "Tap Import and choose the file."
+msgstr "点击“导入”并选择该文件。"
+
+#: apps/core/help_views.py:305
+msgid "Tell it which of your columns is the name, which is the date of birth, and so on. It will guess, and you correct it."
+msgstr "告诉系统哪一列是姓名、哪一列是出生日期等等。系统会先自动猜测，您核对修正即可。"
+
+#: apps/core/help_views.py:307
+msgid "It shows you exactly what would happen before anything is saved."
+msgstr "在真正保存任何内容之前，系统会先展示执行后的结果预览。"
+
+#: apps/core/help_views.py:308
+msgid "If it looks right, confirm."
+msgstr "确认无误后点击提交即可。"
+
+#: apps/core/help_views.py:311
+msgid "Nothing is saved until you confirm. If a row has a problem it tells you which row and why, and the rest still come through."
+msgstr "在您点击确认之前不会保存任何数据。如果某一行有错误，系统会说明行号和原因，其余无误的行仍可正常导入。"
+
+#: apps/core/models.py:123
+#, python-format
+msgid "%(field)s belongs to a different organisation than %(reference)s. A record may not span two organisations."
+msgstr "%(field)s 属于与 %(reference)s 不同的机构。同一条记录不能跨两个机构。"
+
+#: apps/core/models.py:184
+msgid "scope"
+msgstr "范围"
+
+#: apps/core/models.py:187
+msgid "key"
+msgstr "键名"
+
+#: apps/core/models.py:188
+msgid "value"
+msgstr "值"
+
+#: apps/core/models.py:191
+msgid "setting"
+msgstr "设置项"
+
+#: apps/core/models.py:192
+msgid "settings"
+msgstr "设置项"
+
+#: apps/core/models.py:227
+msgid "organisation data key"
+msgstr "机构数据密钥"
+
+#: apps/core/models.py:228
+msgid "organisation data keys"
+msgstr "机构数据密钥"
+
+#: apps/core/models.py:255
+msgid "Signed waiver"
+msgstr "已签署的免责声明"
+
+#: apps/core/models.py:256
+msgid "Medical letter"
+msgstr "医疗证明"
+
+#: apps/core/models.py:257
+msgid "Identity document"
+msgstr "身份证件"
+
+#: apps/core/models.py:258
+msgid "Certificate"
+msgstr "证书"
+
+#: apps/core/models.py:259
+msgid "Photograph"
+msgstr "照片"
+
+#: apps/core/models.py:274 apps/identity/profile_forms.py:86
+#: templates/identity/_profile_panels.html:30
+msgid "Profile picture"
+msgstr "头像照片"
+
+#: apps/core/models.py:280
+msgid "Event image"
+msgstr "活动图片"
+
+#: apps/core/models.py:284
+msgid "Event attachment"
+msgstr "活动附件"
+
+#: apps/core/models.py:285 apps/events/models.py:47 apps/identity/models.py:621
+msgid "Other"
+msgstr "其他"
+
+#: apps/core/models.py:309 apps/events/models.py:68 apps/imports/models.py:60
+msgid "kind"
+msgstr "类型"
+
+#: apps/core/models.py:311
+msgid "file name"
+msgstr "文件名"
+
+#: apps/core/models.py:326
+msgid "document"
+msgstr "文档"
+
+#: apps/core/models.py:327
+msgid "documents"
+msgstr "文档"
+
+#: apps/core/models.py:379 templates/imports/wizard.html:183
+msgid "Created"
+msgstr "创建"
+
+#: apps/core/models.py:380 templates/imports/wizard.html:187
+msgid "Updated"
+msgstr "更新"
+
+#: apps/core/models.py:381
+msgid "Deleted"
+msgstr "删除"
+
+#: apps/core/models.py:382
+msgid "Viewed"
+msgstr "查看"
+
+#: apps/core/models.py:383
+msgid "Signed in"
+msgstr "登录"
+
+#: apps/core/models.py:384
+msgid "Sign-in failed"
+msgstr "登录失败"
+
+#: apps/core/models.py:385
+msgid "Signed out"
+msgstr "退出登录"
+
+#: apps/core/models.py:386
+msgid "Exported"
+msgstr "导出"
+
+#: apps/core/models.py:387
+msgid "Permission changed"
+msgstr "权限变更"
+
+#: apps/core/models.py:422
+msgid "audit log entry"
+msgstr "审计日志条目"
+
+#: apps/core/models.py:423
+msgid "audit log entries"
+msgstr "审计日志条目"
+
+#: apps/core/note_authoring.py:98 apps/identity/forms.py:504
+msgid "A note cannot be empty."
+msgstr "备注内容不能为空。"
+
+#: apps/core/note_authoring.py:101
+#, python-format
+msgid "A note must be at most %(limit)s characters."
+msgstr "备注长度不能超过 %(limit)s 个字符。"
+
+#: apps/core/notes.py:139
+msgid "Student"
+msgstr "学员"
+
+#: apps/core/notes.py:140
+msgid "Session"
+msgstr "课程节次"
+
+#: apps/core/notes.py:141
+msgid "Enrollment"
+msgstr "注册记录"
+
+#: apps/core/notes.py:142
+msgid "Invoice"
+msgstr "账单"
+
+#: apps/core/notes.py:145
+msgid "Private — author only"
+msgstr "私密 — 仅创建者可见"
+
+#: apps/core/notes.py:146
+msgid "Instructors at this dojo"
+msgstr "本道场教练可见"
+
+#: apps/core/notes.py:147
+msgid "Dojo and org administrators"
+msgstr "道场与机构管理员可见"
+
+#: apps/core/notes.py:148
+msgid "Student's guardians can read it"
+msgstr "学员监护人可查看"
+
+#: apps/core/notes.py:155
+msgid "Safeguarding — named role only"
+msgstr "安全保护 — 仅指定角色可见"
+
+#: apps/core/notes.py:164
+msgid "subject type"
+msgstr "对象类型"
+
+#: apps/core/notes.py:169
+msgid "subject id"
+msgstr "对象 ID"
+
+#: apps/core/notes.py:183
+msgid "body"
+msgstr "正文"
+
+#: apps/core/notes.py:185
+msgid "visibility"
+msgstr "可见范围"
+
+#: apps/core/notes.py:190
+msgid "pinned"
+msgstr "已置顶"
+
+#: apps/core/notes.py:198 apps/identity/models.py:632
+#: apps/identity/models.py:969 apps/staffing/models.py:144
+#: apps/staffing/models.py:236
+msgid "notes"
+msgstr "备注"
+
+#: apps/core/relations.py:37
+#, python-format
+msgid "'%(name)s' belongs to another organisation."
+msgstr "“%(name)s”属于另一个机构。"
+
+#: apps/core/sessions.py:74
+msgid "You were signed out automatically for security. Please sign in again."
+msgstr "为了保护账号安全，系统已自动将您退出登录。请重新登录。"
+
+#: apps/core/uploads.py:65 apps/core/uploads.py:66
+msgid "SVG files can contain scripts and are not accepted. Export as PNG or JPEG."
+msgstr "SVG 文件可能包含脚本，系统不予接受。请导出为 PNG 或 JPEG。"
+
+#: apps/core/uploads.py:67 apps/core/uploads.py:68
+msgid "HTML files are not accepted."
+msgstr "不接受 HTML 文件。"
+
+#: apps/core/uploads.py:69
+msgid "Executable files are not accepted."
+msgstr "不接受可执行程序文件。"
+
+#: apps/core/uploads.py:70
+msgid "Script files are not accepted."
+msgstr "不接受脚本文件。"
+
+#: apps/core/uploads.py:71
+msgid "Archives are not accepted. Upload the documents individually."
+msgstr "不接受压缩包文件。请逐个上传文档。"
+
+#: apps/core/uploads.py:109
+msgid "The file is empty."
+msgstr "文件内容为空。"
+
+#: apps/core/uploads.py:112
+#, python-format
+msgid "The file is %(size)s MB; the limit is %(limit)s MB."
+msgstr "文件大小为 %(size)s MB；上限为 %(limit)s MB。"
+
+#: apps/core/uploads.py:126
+msgid "Unrecognised file type. Accepted: PDF, JPEG, PNG, GIF, WebP."
+msgstr "无法识别的文件格式。支持的格式：PDF、JPEG、PNG、GIF、WebP。"
+
+#: apps/core/uploads.py:133
+#, python-format
+msgid "The file is a %(actual)s but is named %(ext)s. Rename it to match."
+msgstr "该文件实际为 %(actual)s 格式，但扩展名为 %(ext)s。请改回匹配的文件名。"
+
+#: apps/core/uploads.py:181
+msgid "The image could not be processed and was not accepted."
+msgstr "无法处理该图片，未能上传。"
+
+#: apps/events/forms.py:17
+msgid "Poster or photo"
+msgstr "海报或照片"
+
+#: apps/events/forms.py:20
+msgid "Optional. Shown at the top of the invitation."
+msgstr "可选。将显示在邀请函顶部。"
+
+#: apps/events/forms.py:23
+msgid "Payment QR code"
+msgstr "收款二维码"
+
+#: apps/events/forms.py:26
+msgid "Optional. A screenshot of the QR code from your banking app."
+msgstr "可选。您银行应用中的收款二维码截图。"
+
+#: apps/events/forms.py:34 templates/events/detail.html:82
+#: templates/events/public.html:95
+msgid "Price"
+msgstr "费用"
+
+#: apps/events/forms.py:39
+msgid "Leave empty or 0 if it is free. Shown on the form; no money is taken here."
+msgstr "如免费请留空或填 0。仅显示在表单上，本页不会在线收款。"
+
+#: apps/events/forms.py:86
+msgid "Event name"
+msgstr "活动名称"
+
+#: apps/events/forms.py:87
+msgid "What kind"
+msgstr "活动类型"
+
+#: apps/events/forms.py:88 apps/identity/forms.py:190
+#: apps/identity/models.py:282 apps/identity/org_forms.py:233
+#: apps/identity/org_forms.py:314 apps/identity/org_forms.py:410
+#: templates/attendance/summary.html:47 templates/scheduling/calendar.html:45
+msgid "Dojo"
+msgstr "道场"
+
+#: apps/events/forms.py:89
+msgid "One-line summary"
+msgstr "一句话简介"
+
+#: apps/events/forms.py:90 templates/events/detail.html:69
+#: templates/identity/_profile_panels.html:45
+msgid "Details"
+msgstr "详情介绍"
+
+#: apps/events/forms.py:91
+msgid "Starts"
+msgstr "开始时间"
+
+#: apps/events/forms.py:92
+msgid "Ends"
+msgstr "结束时间"
+
+#: apps/events/forms.py:93
+msgid "Place"
+msgstr "地点名称"
+
+#: apps/events/forms.py:94
+msgid "Address"
+msgstr "详细地址"
+
+#: apps/events/forms.py:95
+msgid "Plus Code"
+msgstr "Plus Code 位置码"
+
+#: apps/events/forms.py:96
+msgid "Payment link"
+msgstr "付款链接"
+
+#: apps/events/forms.py:97 apps/identity/forms.py:59
+msgid "Currency"
+msgstr "货币"
+
+#: apps/events/forms.py:98
+msgid "How to pay"
+msgstr "付款方式说明"
+
+#: apps/events/forms.py:99
+msgid "Places available"
+msgstr "开放名额"
+
+#: apps/events/forms.py:100
+msgid "Replies close"
+msgstr "报名截止时间"
+
+#: apps/events/forms.py:101
+msgid "Who can see the form"
+msgstr "谁可以查看表单"
+
+#: apps/events/forms.py:104
+msgid "Leave blank for a whole-organisation event."
+msgstr "如果面向全机构举办，请留空。"
+
+#: apps/events/forms.py:105
+msgid "One line, shown at the top of the invitation."
+msgstr "简短一行说明，显示在邀请函顶部。"
+
+#: apps/events/forms.py:107
+msgid "Optional. In Google Maps, tap the place — the Plus Code is the short code under its name, like HW4C+8Q. Include the town after it."
+msgstr "可选。在 Google 地图中点击地点——名称下方的短代码即为 Plus Code，例如 HW4C+8Q。请在后面附上城市名称。"
+
+#: apps/events/forms.py:111
+msgid "Optional. A link from your banking app — ABA Pay, KHQR, or similar. It is shown on the invitation; no payment is taken or confirmed here."
+msgstr "可选。来自银行或支付应用的付款链接，如 ABA Pay、KHQR 等。仅展示在邀请函中，此处不收款也不核验到账。"
+
+#: apps/events/forms.py:114
+msgid "For example: pay at the door, or bank transfer details."
+msgstr "例如：现场现金付款，或银行转账账户信息。"
+
+#: apps/events/forms.py:115 apps/events/models.py:125
+msgid "0 means no limit."
+msgstr "0 表示不限制名额。"
+
+#: apps/events/forms.py:117
+msgid "\"Anyone with the link\" gives a secret address and asks search engines to ignore it. \"Public\" can be found by anyone."
+msgstr "“持链接者可见”会生成隐藏地址并请求搜索引擎不收录；“公开”则所有人都能搜到。"
+
+#: apps/events/forms.py:150
+msgid "The link must start with http:// or https://."
+msgstr "链接必须以 http:// 或 https:// 开头。"
+
+#: apps/events/forms.py:184
+msgid "Your name"
+msgstr "您的姓名"
+
+#: apps/events/forms.py:185 apps/events/views.py:465
+#: apps/identity/org_forms.py:224 apps/identity/org_forms.py:297
+#: templates/auth/login.html:40 templates/auth/password_reset_request.html:17
+#: templates/identity/_profile_panels.html:57
+msgid "Email"
+msgstr "邮箱"
+
+#: apps/events/forms.py:186 apps/events/views.py:466
+#: apps/identity/org_forms.py:227 templates/identity/_profile_panels.html:61
+msgid "Phone"
+msgstr "手机号码"
+
+#: apps/events/forms.py:187
+msgid "How many of you are coming"
+msgstr "参加人数"
+
+#: apps/events/forms.py:188 templates/events/form_builder.html:21
+msgid "Anything we should know"
+msgstr "其他需要告知的事项"
+
+#: apps/events/forms.py:191
+msgid "Either an email or a phone number is enough."
+msgstr "填写邮箱或手机号其中之一即可。"
+
+#: apps/events/forms.py:209
+msgid "Between 1 and 50 people."
+msgstr "人数需在 1 至 50 人之间。"
+
+#: apps/events/forms.py:304
+msgid "Question"
+msgstr "问题内容"
+
+#: apps/events/forms.py:305
+msgid "Answer type"
+msgstr "回答类型"
+
+#: apps/events/forms.py:306
+msgid "Hint below the question"
+msgstr "问题下方的提示语"
+
+#: apps/events/forms.py:307
+msgid "Options"
+msgstr "选项列表"
+
+#: apps/events/forms.py:308
+msgid "They must answer this"
+msgstr "此项必须填写"
+
+#: apps/events/forms.py:311
+msgid "What you want to ask — \"Current grade\", \"Any allergies?\""
+msgstr "您想问什么 — 如“当前段位”、“是否有过敏史？”"
+
+#: apps/events/forms.py:312
+msgid "Only for \"Pick one\". One option per line."
+msgstr "仅适用于“单项选择”。每行填写一个选项。"
+
+#: apps/events/forms.py:320 apps/events/models.py:272
+msgid "Give at least two options, one per line."
+msgstr "请至少提供两个选项，每行一个。"
+
+#: apps/events/models.py:43
+msgid "Grading"
+msgstr "考级晋升"
+
+#: apps/events/models.py:44
+msgid "Competition"
+msgstr "比赛"
+
+#: apps/events/models.py:45
+msgid "Seminar or course"
+msgstr "研讨会或讲习班"
+
+#: apps/events/models.py:46
+msgid "Social"
+msgstr "聚会交流"
+
+#: apps/events/models.py:51
+msgid "Anyone with the link"
+msgstr "持链接者可见"
+
+#: apps/events/models.py:53
+msgid "Public — anyone can find it"
+msgstr "公开 — 任何人都能找到"
+
+#: apps/events/models.py:67 apps/events/models.py:294
+#: apps/identity/models.py:46 apps/identity/models.py:84
+#: apps/identity/models.py:573 apps/identity/models.py:909
+#: apps/ranks/models.py:32 apps/ranks/models.py:104 apps/ranks/models.py:162
+#: apps/scheduling/models.py:31 apps/scheduling/models.py:207
+msgid "name"
+msgstr "名称"
+
+#: apps/events/models.py:69
+msgid "summary"
+msgstr "简介"
+
+#: apps/events/models.py:70
+msgid "details"
+msgstr "详情"
+
+#: apps/events/models.py:72 apps/scheduling/models.py:350
+msgid "starts at"
+msgstr "开始时间"
+
+#: apps/events/models.py:73 apps/scheduling/models.py:351
+msgid "ends at"
+msgstr "结束时间"
+
+#: apps/events/models.py:75
+msgid "place"
+msgstr "地点"
+
+#: apps/events/models.py:76 apps/identity/models.py:87
+#: apps/identity/models.py:149
+msgid "address"
+msgstr "地址"
+
+#: apps/events/models.py:83
+msgid "plus code"
+msgstr "Plus Code"
+
+#: apps/events/models.py:87
+msgid "latitude"
+msgstr "纬度"
+
+#: apps/events/models.py:90
+msgid "longitude"
+msgstr "经度"
+
+#: apps/events/models.py:96
+msgid "price"
+msgstr "费用"
+
+#: apps/events/models.py:97 apps/identity/models.py:61
+#: apps/identity/models.py:93 apps/staffing/models.py:55
+msgid "currency"
+msgstr "货币"
+
+#: apps/events/models.py:98
+msgid "how to pay"
+msgstr "付款方式"
+
+#: apps/events/models.py:106
+msgid "payment link"
+msgstr "付款链接"
+
+#: apps/events/models.py:125
+msgid "places"
+msgstr "名额"
+
+#: apps/events/models.py:127
+msgid "replies close"
+msgstr "报名截止"
+
+#: apps/events/models.py:129 templates/events/list.html:34
+msgid "published"
+msgstr "已发布"
+
+#: apps/events/models.py:131
+msgid "who can see it"
+msgstr "可见范围"
+
+#: apps/events/models.py:141
+msgid "event"
+msgstr "活动"
+
+#: apps/events/models.py:142
+msgid "events"
+msgstr "活动"
+
+#: apps/events/models.py:154
+msgid "The end cannot be before the start."
+msgstr "结束时间不能早于开始时间。"
+
+#: apps/events/models.py:159
+msgid "Enter both latitude and longitude, or neither."
+msgstr "纬度和经度必须同时填写，或同时留空。"
+
+#: apps/events/models.py:169
+msgid "Free"
+msgstr "免费"
+
+#: apps/events/models.py:223
+msgid "Short answer"
+msgstr "简短文本"
+
+#: apps/events/models.py:224
+msgid "Long answer"
+msgstr "长文本"
+
+#: apps/events/models.py:225
+msgid "Number"
+msgstr "数字"
+
+#: apps/events/models.py:226
+msgid "Pick one"
+msgstr "单项选择"
+
+#: apps/events/models.py:227
+msgid "Tick box"
+msgstr "复选框"
+
+#: apps/events/models.py:234
+msgid "File upload — proof of payment, say"
+msgstr "文件上传 — 例如付款凭证"
+
+#: apps/events/models.py:237 apps/events/models.py:356
+msgid "question"
+msgstr "问题"
+
+#: apps/events/models.py:239
+msgid "answer type"
+msgstr "回答类型"
+
+#: apps/events/models.py:241
+msgid "hint"
+msgstr "提示语"
+
+#: apps/events/models.py:242 templates/events/form_builder.html:33
+msgid "required"
+msgstr "必填"
+
+#: apps/events/models.py:245
+msgid "options"
+msgstr "选项"
+
+#: apps/events/models.py:246 apps/ranks/models.py:159
+msgid "order"
+msgstr "排序"
+
+#: apps/events/models.py:249
+msgid "event form question"
+msgstr "活动表单问题"
+
+#: apps/events/models.py:250
+msgid "event form questions"
+msgstr "活动表单问题"
+
+#: apps/events/models.py:290
+msgid "Coming"
+msgstr "参加"
+
+#: apps/events/models.py:291 templates/attendance/roster.html:27
+msgid "Cancelled"
+msgstr "已取消"
+
+#: apps/events/models.py:295 apps/identity/models.py:146
+#: apps/identity/models.py:226
+msgid "email"
+msgstr "邮箱"
+
+#: apps/events/models.py:296 apps/identity/models.py:147
+#: apps/identity/models.py:910
+msgid "phone"
+msgstr "手机"
+
+#: apps/events/models.py:297
+msgid "how many people"
+msgstr "人数"
+
+#: apps/events/models.py:298
+msgid "anything we should know"
+msgstr "其他说明"
+
+#: apps/events/models.py:308
+msgid "answers"
+msgstr "回答内容"
+
+#: apps/events/models.py:311
+msgid "RSVP"
+msgstr "报名回复"
+
+#: apps/events/models.py:312
+msgid "RSVPs"
+msgstr "报名回复"
+
+#: apps/events/models.py:328
+msgid "Give an email address or a phone number so we can reach you."
+msgstr "请提供电子邮箱或手机号码，以便我们与您联系。"
+
+#: apps/events/models.py:331
+msgid "At least one person."
+msgstr "至少 1 人。"
+
+#: apps/events/models.py:360
+msgid "RSVP attachment"
+msgstr "报名附件"
+
+#: apps/events/models.py:361
+msgid "RSVP attachments"
+msgstr "报名附件"
+
+#: apps/events/plus_codes.py:51
+msgid "That does not look like a Plus Code. It should look like HW4C+8Q, followed by the town — for example \"HW4C+8Q Phnom Penh\"."
+msgstr "这看起来不像有效的 Plus Code。格式应为 HW4C+8Q 后接城市名称 — 例如“HW4C+8Q Phnom Penh”。"
+
+#: apps/events/plus_codes.py:64
+msgid "Add the town after the code, like \"HW4C+8Q Phnom Penh\" — a short Plus Code on its own points at the wrong place."
+msgstr "请在代码后加上城市名称，例如“HW4C+8Q Phnom Penh” — 仅填短码可能会定位到错误地点。"
+
+#: apps/events/public_access.py:109
+#, python-format
+msgid "That file is too big. The limit is %(mb)s MB."
+msgstr "该文件过大。上限为 %(mb)s MB。"
+
+#: apps/events/views.py:107
+msgid "Event created. Publish it when you are ready to share it."
+msgstr "活动已创建。准备好分享时请点击发布。"
+
+#: apps/events/views.py:131
+msgid "Event updated."
+msgstr "活动已更新。"
+
+#: apps/events/views.py:214
+msgid "Event published — the link works now."
+msgstr "活动已发布 — 分享链接现已生效。"
+
+#: apps/events/views.py:216
+msgid "Event unpublished — the link no longer works."
+msgstr "活动已取消发布 — 原链接已失效。"
+
+#: apps/events/views.py:236
+msgid "New link issued. The previous one has stopped working."
+msgstr "已生成新链接，旧链接已停止使用。"
+
+#: apps/events/views.py:252
+msgid "Reply deleted."
+msgstr "已删除该条回复。"
+
+#: apps/events/views.py:312 templates/events/public.html:165
+msgid "Replies for this event are closed."
+msgstr "本活动已停止接受报名回复。"
+
+#: apps/events/views.py:380
+msgid "(deleted question)"
+msgstr "（已删除的问题）"
+
+#: apps/events/views.py:393
+msgid "Yes"
+msgstr "是"
+
+#: apps/events/views.py:393
+msgid "No"
+msgstr "否"
+
+#: apps/events/views.py:464 apps/identity/forms.py:214
+#: templates/events/attendees.html:45
+#: templates/identity/_profile_panels.html:53
+msgid "Name"
+msgstr "姓名"
+
+#: apps/events/views.py:467 templates/events/attendees.html:47
+msgid "People"
+msgstr "人数"
+
+#: apps/events/views.py:468 apps/identity/forms.py:192
+msgid "Status"
+msgstr "状态"
+
+#: apps/events/views.py:469
+msgid "Replied"
+msgstr "回复时间"
+
+#: apps/events/views.py:470 templates/events/attendees.html:59
+#: templates/students/_detail_tab.html:11 templates/students/detail.html:96
+msgid "Notes"
+msgstr "备注"
+
+#: apps/events/views.py:519
+msgid "Question added to the form."
+msgstr "已向表单添加问题。"
+
+#: apps/events/views.py:553
+msgid "Question removed from the form."
+msgstr "已从表单中移除该问题。"
+
+#: apps/identity/admin.py:90
+msgid "Soft-delete selected people"
+msgstr "软删除所选人员"
+
+#: apps/identity/consent.py:57
+msgid "The configured self-consent age must be between 13 and 18."
+msgstr "设置的自主同意年龄必须在 13 至 18 岁之间。"
+
+#: apps/identity/consent.py:63
+msgid "Self-consent must be signed by the subject."
+msgstr "自主同意必须由本人签署。"
+
+#: apps/identity/consent.py:66
+msgid "This person is too young to consent for themselves."
+msgstr "该人员年龄尚小，不能由本人签署同意。"
+
+#: apps/identity/consent.py:71
+msgid "Unsupported consent capacity."
+msgstr "不支持的签署身份类型。"
+
+#: apps/identity/consent.py:78
+msgid "The signer is not a verified custodial guardian."
+msgstr "签署人不是经过核实的法定监护人。"
+
+#: apps/identity/consent.py:83
+msgid "The signer is not recorded as a parent."
+msgstr "签署人未被记录为家长。"
+
+#: apps/identity/consent.py:136
+msgid "Unknown consent type."
+msgstr "未知的授权同意类型。"
+
+#: apps/identity/consent.py:139
+msgid "The policy belongs to another organisation."
+msgstr "该条款属于另一个机构。"
+
+#: apps/identity/consent.py:141
+msgid "The policy type or version does not match."
+msgstr "条款类型或版本不匹配。"
+
+#: apps/identity/consent.py:143
+msgid "This policy version is no longer active."
+msgstr "该版本条款已不再有效。"
+
+#: apps/identity/consent.py:148
+msgid "A version of at most 64 characters is required."
+msgstr "需要提供不超过 64 个字符的版本号。"
+
+#: apps/identity/consent.py:150
+msgid "An IP address is required."
+msgstr "需要提供 IP 地址。"
+
+#: apps/identity/consent.py:152
+msgid "The signer must enter their name."
+msgstr "签署人必须填写姓名。"
+
+#: apps/identity/consent.py:154
+msgid "Signature name is too long."
+msgstr "签名姓名过长。"
+
+#: apps/identity/consent.py:157 apps/identity/consent.py:159
+msgid "A versioned waiver document is required."
+msgstr "需要提供带版本号的免责声明文件。"
+
+#: apps/identity/consent.py:162
+msgid "A waiver document may only evidence waiver consent."
+msgstr "免责声明文件仅可用于免责条款同意书的凭证。"
+
+#: apps/identity/consent.py:180
+msgid "There is no prior consent to revoke."
+msgstr "此前没有可供撤回的同意记录。"
+
+#: apps/identity/consent_views.py:62
+#, python-format
+msgid "%(name)s — self"
+msgstr "%(name)s — 本人"
+
+#: apps/identity/consent_views.py:82
+#, python-format
+msgid "%(name)s — %(capacity)s"
+msgstr "%(name)s — %(capacity)s"
+
+#: apps/identity/consent_views.py:92
+msgid "I confirm that I am revoking this consent."
+msgstr "我确认我要撤回此项授权同意。"
+
+#: apps/identity/consent_views.py:95
+msgid "I explicitly consent to the collection and use of the medical information described above. This is separate from all other terms."
+msgstr "我明确同意按上述说明收集和使用医疗信息。本授权独立于所有其他条款。"
+
+#: apps/identity/consent_views.py:100
+msgid "I explicitly consent to photographs and video being used exactly as described above. This is separate from all other terms."
+msgstr "我明确同意严格按上述说明使用照片和视频。本授权独立于所有其他条款。"
+
+#: apps/identity/consent_views.py:103
+msgid "I have read this exact waiver version and agree to it."
+msgstr "我已阅读此确切版本的免责声明并同意其内容。"
+
+#: apps/identity/consent_views.py:124
+msgid "Unknown consent decision."
+msgstr "未知的同意决定。"
+
+#: apps/identity/consent_views.py:135
+msgid "Choose an authorised signer."
+msgstr "请选择一位获授权的签署人。"
+
+#: apps/identity/consent_views.py:157
+#, python-format
+msgid "Consent recorded for %(name)s."
+msgstr "已为 %(name)s 记录授权同意。"
+
+#: apps/identity/forms.py:30
+msgid "Organisation or school name"
+msgstr "机构或武馆名称"
+
+#: apps/identity/forms.py:35
+msgid "Web address short name (auto-filled)"
+msgstr "网址短名称（自动填充）"
+
+#: apps/identity/forms.py:41
+msgid "Structure"
+msgstr "组织架构"
+
+#: apps/identity/forms.py:47
+msgid "Country code"
+msgstr "国家/地区代码"
+
+#: apps/identity/forms.py:53
+msgid "Time zone"
+msgstr "时区"
+
+#: apps/identity/forms.py:65
+msgid "First dojo name"
+msgstr "首个道场名称"
+
+#: apps/identity/forms.py:70
+msgid "City or town"
+msgstr "城市或城镇"
+
+#: apps/identity/forms.py:76
+msgid "First name"
+msgstr "名"
+
+#: apps/identity/forms.py:81
+msgid "Last name"
+msgstr "姓"
+
+#: apps/identity/forms.py:87
+msgid "Email for signing in"
+msgstr "登录用电子邮箱"
+
+#: apps/identity/forms.py:93
+msgid "Password (at least 12 characters)"
+msgstr "密码（至少 12 个字符）"
+
+#: apps/identity/forms.py:99
+msgid "Repeat password"
+msgstr "重复密码"
+
+#: apps/identity/forms.py:105
+msgid "Setup token"
+msgstr "安装口令"
+
+#: apps/identity/forms.py:162
+msgid "Signing as"
+msgstr "签署人身份"
+
+#: apps/identity/forms.py:164
+msgid "Type the signer's full name"
+msgstr "输入签署人全名"
+
+#: apps/identity/forms.py:166
+msgid "This typed name is stored as the signature evidence."
+msgstr "此处输入的姓名将作为签名凭证保存。"
+
+#: apps/identity/forms.py:189
+msgid "Name, email, or phone"
+msgstr "姓名、邮箱或电话"
+
+#: apps/identity/forms.py:191
+msgid "Rank"
+msgstr "段位"
+
+#: apps/identity/forms.py:193
+msgid "Minimum age"
+msgstr "最低年龄"
+
+#: apps/identity/forms.py:194
+msgid "Maximum age"
+msgstr "最高年龄"
+
+#: apps/identity/forms.py:196
+msgid "No attendance for"
+msgstr "未上课时长"
+
+#: apps/identity/forms.py:199
+msgid "Any time"
+msgstr "任意时间"
+
+#: apps/identity/forms.py:200
+msgid "7 days"
+msgstr "7 天"
+
+#: apps/identity/forms.py:201
+msgid "14 days"
+msgstr "14 天"
+
+#: apps/identity/forms.py:202
+msgid "21 days"
+msgstr "21 天"
+
+#: apps/identity/forms.py:203
+msgid "30 days"
+msgstr "30 天"
+
+#: apps/identity/forms.py:204
+msgid "60 days"
+msgstr "60 天"
+
+#: apps/identity/forms.py:205
+msgid "90 days"
+msgstr "90 天"
+
+#: apps/identity/forms.py:208
+msgid "Unsigned current waiver"
+msgstr "未签署当前免责声明"
+
+#: apps/identity/forms.py:209
+msgid "Expired licence"
+msgstr "会员证已过期"
+
+#: apps/identity/forms.py:223
+msgid "Any status"
+msgstr "任何状态"
+
+#: apps/identity/forms.py:239
+msgid "Minimum age cannot exceed maximum age."
+msgstr "最低年龄不能大于最高年龄。"
+
+#: apps/identity/forms.py:266
+msgid "Segment name"
+msgstr "分组名称"
+
+#: apps/identity/forms.py:283
+msgid "New status"
+msgstr "新状态"
+
+#: apps/identity/forms.py:285 apps/identity/forms.py:327
+msgid "Administrative hold reason"
+msgstr "行政停训原因"
+
+#: apps/identity/forms.py:289
+msgid "Required for a hold. Keep medical details in the protected medical record."
+msgstr "停训操作必须填写原因。医疗细节请保存在受保护的医疗档案中。"
+
+#: apps/identity/forms.py:310 apps/identity/forms.py:358
+#: apps/identity/lifecycle.py:74
+msgid "Enter an administrative reason for the hold."
+msgstr "请输入停训的行政原因。"
+
+#: apps/identity/forms.py:324
+msgid "Place on hold"
+msgstr "设为停训"
+
+#: apps/identity/forms.py:324
+msgid "Resume training"
+msgstr "恢复训练"
+
+#: apps/identity/forms.py:331
+msgid "Required when placing students on hold. Keep medical details in protected records."
+msgstr "将学员设为停训时必填。医疗细节请保存在受保护档案中。"
+
+#: apps/identity/forms.py:355 apps/identity/lifecycle.py:128
+#: apps/ranks/forms.py:95 apps/ranks/promotions.py:167
+#, python-format
+msgid "Select at most %(limit)s students at once."
+msgstr "一次最多只能选择 %(limit)s 名学员。"
+
+#: apps/identity/forms.py:370 templates/students/photo_upload.html:4
+#: templates/students/photo_upload.html:8
+msgid "Student photograph"
+msgstr "学员照片"
+
+#: apps/identity/forms.py:371
+msgid "JPEG, PNG, GIF, or WebP. Metadata, including GPS, is removed."
+msgstr "支持 JPEG、PNG、GIF 或 WebP。包含 GPS 在内的元数据都会被移除。"
+
+#: apps/identity/forms.py:386
+msgid "Link an existing guardian"
+msgstr "关联已有监护人"
+
+#: apps/identity/forms.py:389
+msgid "Use this when the same guardian is already attached to a sibling."
+msgstr "当同一位监护人已关联到其兄弟姐妹时使用。"
+
+#: apps/identity/forms.py:391 apps/identity/org_forms.py:207
+#: apps/identity/org_forms.py:286
+msgid "Given name"
+msgstr "名"
+
+#: apps/identity/forms.py:392 apps/identity/org_forms.py:212
+#: apps/identity/org_forms.py:291
+msgid "Family name"
+msgstr "姓"
+
+#: apps/identity/forms.py:396 templates/students/_detail_tab.html:52
+msgid "Primary contact"
+msgstr "主要联系人"
+
+#: apps/identity/forms.py:397 templates/students/_detail_tab.html:52
+msgid "Emergency contact"
+msgstr "紧急联系人"
+
+#: apps/identity/forms.py:399 templates/students/_detail_tab.html:52
+msgid "Financially responsible"
+msgstr "财务负责人"
+
+#: apps/identity/forms.py:401
+msgid "Has custody"
+msgstr "拥有监护权"
+
+#: apps/identity/forms.py:403
+msgid "Safeguarding notes"
+msgstr "安全保护备注"
+
+#: apps/identity/forms.py:407
+msgid "Encrypted. Record only information needed to manage this relationship."
+msgstr "已加密。请仅记录管理此关系所必需的信息。"
+
+#: apps/identity/forms.py:441
+msgid "Enter a given name for the new guardian."
+msgstr "请输入新监护人的名字。"
+
+#: apps/identity/forms.py:443 apps/identity/forms.py:448
+#: apps/identity/guardians.py:43
+msgid "Enter an email address, a phone number, or both."
+msgstr "请输入邮箱地址或手机号码（或两者都填）。"
+
+#: apps/identity/forms.py:446 apps/identity/guardians.py:41
+msgid "Enter the guardian's given name."
+msgstr "请输入监护人的名字。"
+
+#: apps/identity/forms.py:481
+msgid "Note"
+msgstr "备注"
+
+#: apps/identity/forms.py:485
+msgid "Who can read this"
+msgstr "谁可以查看此备注"
+
+#: apps/identity/forms.py:487
+msgid "Pin to the top of this student's record"
+msgstr "置顶到该学员档案顶部"
+
+#: apps/identity/forms.py:489
+msgid "Pinned notes also appear as an alert on the student's header."
+msgstr "置顶备注也会作为提醒显示在学员档案页眉处。"
+
+#: apps/identity/guardian_views.py:52
+msgid "Guardian added."
+msgstr "已添加监护人。"
+
+#: apps/identity/guardian_views.py:85
+msgid "Guardian updated."
+msgstr "已更新监护人信息。"
+
+#: apps/identity/guardian_views.py:105
+msgid "Guardian unlinked. The person's other records were retained."
+msgstr "已解除监护人关联。该人员的其他记录均已保留。"
+
+#: apps/identity/guardians.py:84 apps/identity/guardians.py:144
+msgid "Notes must be at most 255 characters."
+msgstr "备注长度不能超过 255 个字符。"
+
+#: apps/identity/guardians.py:89
+msgid "Guardian belongs to another organisation."
+msgstr "该监护人属于另一个机构。"
+
+#: apps/identity/guardians.py:100
+msgid "This guardian is already linked to the student."
+msgstr "该监护人已与本学员关联。"
+
+#: apps/identity/lifecycle.py:68
+msgid "Unknown student status."
+msgstr "未知的学员状态。"
+
+#: apps/identity/lifecycle.py:72
+msgid "Hold reason must be at most 200 characters."
+msgstr "停训原因不能超过 200 个字符。"
+
+#: apps/identity/lifecycle.py:86
+#, python-format
+msgid "%(from_status)s cannot transition directly to %(to_status)s."
+msgstr "%(from_status)s 不能直接变更为 %(to_status)s。"
+
+#: apps/identity/lifecycle.py:124 apps/ranks/promotions.py:163
+msgid "Select at least one student."
+msgstr "请至少选择一名学员。"
+
+#: apps/identity/lifecycle.py:138
+msgid "Bulk actions may only hold or resume students."
+msgstr "批量操作仅支持设为停训或恢复训练。"
+
+#: apps/identity/lifecycle.py:147
+#, python-format
+msgid "Every selected student must currently be %(status)s. No statuses were changed."
+msgstr "所有选中的学员当前都必须处于 %(status)s 状态。未修改任何状态。"
+
+#: apps/identity/lifecycle.py:228
+msgid "You cannot remove your own account."
+msgstr "不能移除您自己的账号。"
+
+#: apps/identity/lifecycle.py:256
+msgid "This is the last organisation administrator. Appoint another first."
+msgstr "这是最后一位机构管理员，请先指定另一位管理员。"
+
+#: apps/identity/medical.py:65
+msgid "Unknown medical field."
+msgstr "未知的医疗信息字段。"
+
+#: apps/identity/medical.py:71
+msgid "Must be true or false."
+msgstr "必须为是或否。"
+
+#: apps/identity/medical.py:75
+msgid "Must be text."
+msgstr "必须为文本内容。"
+
+#: apps/identity/medical.py:79
+#, python-format
+msgid "Must be at most %(limit)s characters."
+msgstr "长度不能超过 %(limit)s 个字符。"
+
+#: apps/identity/models.py:39
+msgid "Centrally managed branches"
+msgstr "集中管理的分馆模式"
+
+#: apps/identity/models.py:40
+msgid "Federation of independent dojos"
+msgstr "独立道场联盟模式"
+
+#: apps/identity/models.py:47 apps/identity/models.py:85
+msgid "slug"
+msgstr "短标识"
+
+#: apps/identity/models.py:49
+msgid "governance model"
+msgstr "管理模式"
+
+#: apps/identity/models.py:54
+msgid "Determines whether the organisation can see member dojos' finances and full student records. Changing this after setup moves data ownership and must be done as a deliberate migration."
+msgstr "决定总部机构是否可查看下属道场的财务数据和完整学员档案。设置完成后更改会改变数据归属权限，必须作为专门的迁移流程谨慎执行。"
+
+#: apps/identity/models.py:59 apps/identity/models.py:90
+#: apps/identity/models.py:152 apps/scheduling/models.py:209
+msgid "country"
+msgstr "国家/地区"
+
+#: apps/identity/models.py:60 apps/identity/models.py:92
+msgid "timezone"
+msgstr "时区"
+
+#: apps/identity/models.py:62 apps/identity/models.py:109
+#: apps/identity/models.py:159 apps/identity/models.py:231
+#: apps/identity/models.py:841
+msgid "active"
+msgstr "启用中"
+
+#: apps/identity/models.py:65
+msgid "organisation"
+msgstr "机构"
+
+#: apps/identity/models.py:66
+msgid "organisations"
+msgstr "机构"
+
+#: apps/identity/models.py:88 apps/identity/models.py:150
+msgid "address line 2"
+msgstr "地址第二行"
+
+#: apps/identity/models.py:89 apps/identity/models.py:151
+msgid "city"
+msgstr "城市"
+
+#: apps/identity/models.py:103 apps/staffing/models.py:44
+msgid "styles taught"
+msgstr "教授流派"
+
+#: apps/identity/models.py:106
+msgid "contact email"
+msgstr "联系邮箱"
+
+#: apps/identity/models.py:107
+msgid "contact phone"
+msgstr "联系电话"
+
+#: apps/identity/models.py:110
+msgid "opened on"
+msgstr "开馆日期"
+
+#: apps/identity/models.py:111
+msgid "closed on"
+msgstr "闭馆日期"
+
+#: apps/identity/models.py:114 apps/ranks/models.py:101
+msgid "dojo"
+msgstr "道场"
+
+#: apps/identity/models.py:115
+msgid "dojos"
+msgstr "道场"
+
+#: apps/identity/models.py:140
+msgid "given name"
+msgstr "名"
+
+#: apps/identity/models.py:141
+msgid "family name"
+msgstr "姓"
+
+#: apps/identity/models.py:142
+msgid "preferred name"
+msgstr "常用称呼"
+
+#: apps/identity/models.py:144
+msgid "date of birth"
+msgstr "出生日期"
+
+#: apps/identity/models.py:156
+msgid "language"
+msgstr "语言"
+
+#: apps/identity/models.py:162
+msgid "person"
+msgstr "人员"
+
+#: apps/identity/models.py:163
+msgid "people"
+msgstr "人员"
+
+#: apps/identity/models.py:232
+msgid "staff"
+msgstr "员工权限"
+
+#: apps/identity/models.py:233
+msgid "superuser"
+msgstr "超级管理员"
+
+#: apps/identity/models.py:243
+msgid "must change password"
+msgstr "必须修改密码"
+
+#: apps/identity/models.py:254
+msgid "user"
+msgstr "用户账号"
+
+#: apps/identity/models.py:255
+msgid "users"
+msgstr "用户账号"
+
+#: apps/identity/models.py:270
+msgid "Organisation administrator"
+msgstr "机构管理员"
+
+#: apps/identity/models.py:271
+msgid "Dojo administrator / head instructor"
+msgstr "道场管理员 / 总教练"
+
+#: apps/identity/models.py:272 apps/identity/models.py:471
+#: templates/scheduling/calendar.html:54
+msgid "Instructor"
+msgstr "教练"
+
+#: apps/identity/models.py:273
+msgid "Assistant instructor"
+msgstr "助教"
+
+#: apps/identity/models.py:274
+msgid "Front desk"
+msgstr "前台接待"
+
+#: apps/identity/models.py:275
+msgid "Safeguarding officer"
+msgstr "安全保护专员"
+
+#: apps/identity/models.py:276
+msgid "Parent / guardian"
+msgstr "家长 / 监护人"
+
+#: apps/identity/models.py:277
+msgid "Adult student"
+msgstr "成年学员"
+
+#: apps/identity/models.py:281
+msgid "Organisation"
+msgstr "机构"
+
+#: apps/identity/models.py:337
+msgid "role"
+msgstr "角色"
+
+#: apps/identity/models.py:349
+msgid "may view financial data"
+msgstr "可查看财务数据"
+
+#: apps/identity/models.py:350
+msgid "may export personal data"
+msgstr "可导出个人资料"
+
+#: apps/identity/models.py:358
+msgid "role assignment"
+msgstr "角色分配"
+
+#: apps/identity/models.py:359
+msgid "role assignments"
+msgstr "角色分配"
+
+#: apps/identity/models.py:415
+msgid "multi-factor credential"
+msgstr "多因素认证凭据"
+
+#: apps/identity/models.py:416
+msgid "multi-factor credentials"
+msgstr "多因素认证凭据"
+
+#: apps/identity/models.py:431
+msgid "A user needs an organisation-linked person before enabling MFA."
+msgstr "用户必须先关联机构内的人员档案，才能启用多因素认证。"
+
+#: apps/identity/models.py:434
+msgid "The user belongs to a different organisation."
+msgstr "该用户属于另一个机构。"
+
+#: apps/identity/models.py:453
+msgid "head instructor"
+msgstr "总教练"
+
+#: apps/identity/models.py:454 apps/identity/models.py:966
+#: apps/ranks/models.py:251
+msgid "started on"
+msgstr "开始日期"
+
+#: apps/identity/models.py:455 apps/identity/models.py:967
+#: apps/ranks/models.py:252
+msgid "ended on"
+msgstr "结束日期"
+
+#: apps/identity/models.py:460
+msgid "instructor assignment"
+msgstr "教练任职记录"
+
+#: apps/identity/models.py:461
+msgid "instructor assignments"
+msgstr "教练任职记录"
+
+#: apps/identity/models.py:471 apps/identity/org_forms.py:325
+msgid "Head instructor"
+msgstr "总教练"
+
+#: apps/identity/models.py:493
+msgid "Prospect"
+msgstr "意向咨询"
+
+#: apps/identity/models.py:494
+msgid "Trial"
+msgstr "体验学员"
+
+#: apps/identity/models.py:495 apps/identity/models.py:947
+#: apps/ranks/models.py:213
+msgid "Active"
+msgstr "在训"
+
+#: apps/identity/models.py:496 apps/identity/models.py:948
+msgid "On hold"
+msgstr "已停训"
+
+#: apps/identity/models.py:497
+msgid "Lapsed"
+msgstr "已流失"
+
+#: apps/identity/models.py:498
+msgid "Alumni"
+msgstr "往届学员"
+
+#: apps/identity/models.py:515
+msgid "joined on"
+msgstr "入会日期"
+
+#: apps/identity/models.py:516 apps/identity/models.py:968
+msgid "hold reason"
+msgstr "停训原因"
+
+#: apps/identity/models.py:521
+msgid "medical notes"
+msgstr "医疗备注"
+
+#: apps/identity/models.py:522
+msgid "allergies"
+msgstr "过敏史"
+
+#: apps/identity/models.py:523
+msgid "medical conditions"
+msgstr "健康状况"
+
+#: apps/identity/models.py:524
+msgid "medications"
+msgstr "正在服用的药物"
+
+#: apps/identity/models.py:525
+msgid "doctor contact"
+msgstr "主治医生联系方式"
+
+#: apps/identity/models.py:526
+msgid "do not spar"
+msgstr "禁止实战对抗"
+
+#: apps/identity/models.py:528
+msgid "shirt size"
+msgstr "文化衫尺码"
+
+#: apps/identity/models.py:529
+msgid "gi size"
+msgstr "道服尺码"
+
+#: apps/identity/models.py:532
+msgid "federation licence number"
+msgstr "协会注册证号"
+
+#: apps/identity/models.py:534
+msgid "licence expires on"
+msgstr "证件到期日期"
+
+#: apps/identity/models.py:539
+msgid "student profile"
+msgstr "学员档案"
+
+#: apps/identity/models.py:540
+msgid "student profiles"
+msgstr "学员档案"
+
+#: apps/identity/models.py:575
+msgid "filters"
+msgstr "筛选条件"
+
+#: apps/identity/models.py:583
+msgid "student segment"
+msgstr "学员分组"
+
+#: apps/identity/models.py:584
+msgid "student segments"
+msgstr "学员分组"
+
+#: apps/identity/models.py:616
+msgid "Mother"
+msgstr "母亲"
+
+#: apps/identity/models.py:617
+msgid "Father"
+msgstr "父亲"
+
+#: apps/identity/models.py:618
+msgid "Guardian"
+msgstr "监护人"
+
+#: apps/identity/models.py:619
+msgid "Grandparent"
+msgstr "祖父母 / 外祖父母"
+
+#: apps/identity/models.py:620
+msgid "Sibling"
+msgstr "兄弟姐妹"
+
+#: apps/identity/models.py:625 apps/identity/models.py:911
+msgid "relationship"
+msgstr "亲属关系"
+
+#: apps/identity/models.py:627
+msgid "primary contact"
+msgstr "主要联系人"
+
+#: apps/identity/models.py:628 apps/identity/models.py:921
+msgid "emergency contact"
+msgstr "紧急联系人"
+
+#: apps/identity/models.py:629
+msgid "financially responsible"
+msgstr "财务负责人"
+
+#: apps/identity/models.py:630
+msgid "has custody"
+msgstr "拥有监护权"
+
+#: apps/identity/models.py:637
+msgid "guardian link"
+msgstr "监护人关联"
+
+#: apps/identity/models.py:638
+msgid "guardian links"
+msgstr "监护人关联"
+
+#: apps/identity/models.py:683
+msgid "Photo and video"
+msgstr "照片与视频"
+
+#: apps/identity/models.py:684
+msgid "Marketing"
+msgstr "宣传营销"
+
+#: apps/identity/models.py:685
+msgid "Data processing"
+msgstr "数据处理"
+
+#: apps/identity/models.py:686
+msgid "Medical data"
+msgstr "医疗健康数据"
+
+#: apps/identity/models.py:687
+msgid "Liability waiver"
+msgstr "免责声明书"
+
+#: apps/identity/models.py:690
+msgid "Self"
+msgstr "本人"
+
+#: apps/identity/models.py:691
+msgid "Parent"
+msgstr "家长"
+
+#: apps/identity/models.py:692
+msgid "Legal guardian"
+msgstr "法定监护人"
+
+#: apps/identity/models.py:695 apps/identity/models.py:824
+msgid "consent type"
+msgstr "授权类型"
+
+#: apps/identity/models.py:696 apps/identity/models.py:826
+msgid "version"
+msgstr "版本"
+
+#: apps/identity/models.py:697 apps/identity/models.py:783
+msgid "granted"
+msgstr "已同意"
+
+#: apps/identity/models.py:698
+msgid "recorded at"
+msgstr "记录时间"
+
+#: apps/identity/models.py:704 apps/scheduling/models.py:48
+msgid "capacity"
+msgstr "签署身份"
+
+#: apps/identity/models.py:705
+msgid "IP address"
+msgstr "IP 地址"
+
+#: apps/identity/models.py:706
+msgid "user agent"
+msgstr "浏览器标识"
+
+#: apps/identity/models.py:707
+msgid "signature name"
+msgstr "签名姓名"
+
+#: apps/identity/models.py:733
+msgid "consent record"
+msgstr "授权同意记录"
+
+#: apps/identity/models.py:734
+msgid "consent records"
+msgstr "授权同意记录"
+
+#: apps/identity/models.py:756
+msgid "A consent may only supersede the same person, type, and version."
+msgstr "新同意记录只能覆盖同一人、同一类型和同一版本的旧记录。"
+
+#: apps/identity/models.py:760
+msgid "The document belongs to a different person."
+msgstr "该文件属于其他人。"
+
+#: apps/identity/models.py:762
+msgid "Waiver consent requires a waiver document."
+msgstr "签署免责同意书需要关联一份免责声明文件。"
+
+#: apps/identity/models.py:765
+msgid "The policy type and version do not match the decision."
+msgstr "条款类型和版本与本次决定不匹配。"
+
+#: apps/identity/models.py:767
+msgid "The evidence document does not match the policy."
+msgstr "凭证文件与该条款不匹配。"
+
+#: apps/identity/models.py:783
+msgid "revoked"
+msgstr "已撤回"
+
+#: apps/identity/models.py:827
+msgid "title"
+msgstr "标题"
+
+#: apps/identity/models.py:829
+msgid "document text"
+msgstr "条款正文"
+
+#: apps/identity/models.py:831
+msgid "Plain text shown verbatim to the signer."
+msgstr "将原封不动向签署人显示的纯文本内容。"
+
+#: apps/identity/models.py:840
+msgid "published at"
+msgstr "发布时间"
+
+#: apps/identity/models.py:846
+msgid "consent policy"
+msgstr "授权条款"
+
+#: apps/identity/models.py:847
+msgid "consent policies"
+msgstr "授权条款"
+
+#: apps/identity/models.py:865
+msgid "Enter document text or attach a document."
+msgstr "请输入条款正文或上传附件文件。"
+
+#: apps/identity/models.py:867
+msgid "Consent policy attachments must be waiver documents."
+msgstr "免责声明条款的附件必须是免责声明文件。"
+
+#: apps/identity/models.py:913
+msgid "priority"
+msgstr "优先级"
+
+#: apps/identity/models.py:915
+msgid "1 = try first"
+msgstr "1 = 最先联系"
+
+#: apps/identity/models.py:922
+msgid "emergency contacts"
+msgstr "紧急联系人"
+
+#: apps/identity/models.py:949 apps/ranks/models.py:218
+msgid "Ended"
+msgstr "已结束"
+
+#: apps/identity/models.py:958
+msgid "primary dojo"
+msgstr "所属主道场"
+
+#: apps/identity/models.py:974
+msgid "enrolment"
+msgstr "在籍注册"
+
+#: apps/identity/models.py:975
+msgid "enrolments"
+msgstr "在籍注册"
+
+#: apps/identity/models.py:1053
+msgid "effective on"
+msgstr "生效日期"
+
+#: apps/identity/models.py:1054 apps/scheduling/models.py:159
+msgid "reason"
+msgstr "原因"
+
+#: apps/identity/models.py:1066
+msgid "transfer record"
+msgstr "转馆记录"
+
+#: apps/identity/models.py:1067
+msgid "transfer records"
+msgstr "转馆记录"
+
+#: apps/identity/org_forms.py:30
+msgid "Style name"
+msgstr "流派名称"
+
+#: apps/identity/org_forms.py:30 templates/identity/style_form.html:24
+msgid "This style uses ranks"
+msgstr "该流派采用段位制"
+
+#: apps/identity/org_forms.py:43
+msgid "This organisation already teaches a style by that name."
+msgstr "本机构已教授同名流派。"
+
+#: apps/identity/org_forms.py:58
+msgid "These belts apply to"
+msgstr "此套腰带适用于"
+
+#: apps/identity/org_forms.py:64
+msgid "Used at"
+msgstr "使用道场"
+
+#: apps/identity/org_forms.py:70
+msgid "Belt levels"
+msgstr "腰带等级"
+
+#: apps/identity/org_forms.py:74
+msgid "One per line, lowest grade first — 10th Kyu, 9th Kyu, and so on. Leave empty to add them later. Colours and minimum waits are set afterwards on the belt screen."
+msgstr "每行一级，从最低级开始 — 如 10th Kyu、9th Kyu 等。可先留空稍后添加；颜色和最短间隔时间将在之后的腰带设置页中填写。"
+
+#: apps/identity/org_forms.py:87 apps/ranks/ladder_views.py:73
+msgid "All dojos (organisation default)"
+msgstr "所有道场（机构默认）"
+
+#: apps/identity/org_forms.py:96
+#, python-format
+msgid "'%(name)s' is listed twice."
+msgstr "“%(name)s”重复出现了。"
+
+#: apps/identity/org_forms.py:109
+msgid "This style is marked unranked, so it cannot have belts. Tick 'uses ranks', or clear these."
+msgstr "该流派已标记为无段位，因此不能包含腰带级别。请勾选“采用段位制”，或清空此处。"
+
+#: apps/identity/org_forms.py:127 apps/identity/org_forms.py:320
+#: templates/identity/staff_form.html:46
+msgid "Styles taught"
+msgstr "教授的流派"
+
+#: apps/identity/org_forms.py:132
+msgid "Enrolling a student here gives them a track for each of these, so this decides what members are recorded as training."
+msgstr "学员在此注册后会自动获得这些流派的学习轨迹，因此这决定了学员档案中记录其训练的项目。"
+
+#: apps/identity/org_forms.py:160
+msgid "Short name used in links. Left blank, it is made from the name."
+msgstr "用于网址的短名称。如果留空，将根据名称自动生成。"
+
+#: apps/identity/org_forms.py:178
+msgid "A short name is required."
+msgstr "必须填写短名称。"
+
+#: apps/identity/org_forms.py:183
+msgid "Another dojo already uses that short name."
+msgstr "已有另一个道场使用了该短名称。"
+
+#: apps/identity/org_forms.py:197
+#, python-format
+msgid "'%(name)s' is not a known timezone. Use a name like Asia/Phnom_Penh."
+msgstr "“%(name)s”不是已知的时区名称。请使用类似 Asia/Phnom_Penh 的格式。"
+
+#: apps/identity/org_forms.py:218
+msgid "Date of birth"
+msgstr "出生日期"
+
+#: apps/identity/org_forms.py:221
+msgid "Used to place them on a junior or adult ladder where a style has both."
+msgstr "当某个流派同时有少儿组和成人组时，用于自动分配至对应的晋升表。"
+
+#: apps/identity/org_forms.py:236
+msgid "They get a style track for everything this dojo teaches."
+msgstr "系统会为其添加该道场教授的全部流派轨迹。"
+
+#: apps/identity/org_forms.py:239
+msgid "Joined on"
+msgstr "入会日期"
+
+#: apps/identity/org_forms.py:251
+msgid "A date of birth cannot be in the future."
+msgstr "出生日期不能晚于今天。"
+
+#: apps/identity/org_forms.py:299
+msgid "They sign in with this. It must be unique."
+msgstr "对方将使用此地址登录，必须唯一。"
+
+#: apps/identity/org_forms.py:302 templates/identity/person_detail.html:44
+#: templates/identity/staff_form.html:28
+msgid "Roles"
+msgstr "角色"
+
+#: apps/identity/org_forms.py:305
+msgid "Somebody may hold more than one — an admin who also teaches, say."
+msgstr "一人可担任多个角色 — 例如兼任教练的管理员。"
+
+#: apps/identity/org_forms.py:308
+msgid "These roles apply to"
+msgstr "这些角色适用于"
+
+#: apps/identity/org_forms.py:309 apps/identity/org_forms.py:405
+msgid "One dojo"
+msgstr "单个道场"
+
+#: apps/identity/org_forms.py:309 apps/identity/org_forms.py:405
+#: templates/identity/person_detail.html:52
+msgid "The whole organisation"
+msgstr "整个机构"
+
+#: apps/identity/org_forms.py:327
+msgid "Pay"
+msgstr "薪酬方式"
+
+#: apps/identity/org_forms.py:333 templates/attendance/summary.html:51
+msgid "Rate"
+msgstr "薪资标准"
+
+#: apps/identity/org_forms.py:340
+msgid "Per hour or per class, depending on the pay type. Only for roles that teach."
+msgstr "按小时或按课时计薪，取决于薪酬方式。仅适用于教学角色。"
+
+#: apps/identity/org_forms.py:357
+msgid "Somebody already signs in with that address."
+msgstr "已有其他人使用该地址登录。"
+
+#: apps/identity/org_forms.py:371
+msgid "Choose which dojo these roles apply to."
+msgstr "请选择这些角色所属的道场。"
+
+#: apps/identity/org_forms.py:380 apps/identity/org_forms.py:426
+msgid "An organisation administrator applies to the whole organisation."
+msgstr "机构管理员适用于整个机构。"
+
+#: apps/identity/org_forms.py:387
+msgid "A role that teaches must be attached to a dojo."
+msgstr "教学角色必须关联到具体的道场。"
+
+#: apps/identity/org_forms.py:390
+msgid "Choose how this person is paid."
+msgstr "请选择该人员的薪酬计算方式。"
+
+#: apps/identity/org_forms.py:399
+msgid "Role"
+msgstr "角色"
+
+#: apps/identity/org_forms.py:404
+msgid "Applies to"
+msgstr "适用范围"
+
+#: apps/identity/org_forms.py:423
+msgid "Choose which dojo this role applies to."
+msgstr "请选择此角色适用的道场。"
+
+#: apps/identity/org_views.py:152
+#, python-format
+msgid "%(style)s belts"
+msgstr "%(style)s腰带体系"
+
+#: apps/identity/org_views.py:161
+#, python-format
+msgid "Added %(name)s with %(count)s belt(s)."
+msgstr "已添加 %(name)s（包含 %(count)s 个腰带级别）。"
+
+#: apps/identity/org_views.py:164 apps/identity/org_views.py:343
+#: apps/ranks/ladder_views.py:170 apps/ranks/ladder_views.py:223
+#, python-format
+msgid "Added %(name)s."
+msgstr "已添加 %(name)s。"
+
+#: apps/identity/org_views.py:190
+#, python-format
+msgid "%(name)s has rank ladders, so it cannot be marked unranked. Remove the ladders first if it really does not grade."
+msgstr "%(name)s 已设有段位晋升表，因此不能标记为无段位。如果该流派确实不设考级，请先删除现有晋升表。"
+
+#: apps/identity/org_views.py:202
+#, python-format
+msgid "%(name)s now %(state)s ranks."
+msgstr "%(name)s 现已%(state)s段位制。"
+
+#: apps/identity/org_views.py:203
+msgid "uses"
+msgstr "启用"
+
+#: apps/identity/org_views.py:203
+msgid "does not use"
+msgstr "停用"
+
+#: apps/identity/org_views.py:232
+#, python-format
+msgid "Created %(name)s."
+msgstr "已创建 %(name)s。"
+
+#: apps/identity/org_views.py:281
+#, python-format
+msgid "Saved. %(count)s existing member(s) gained a style track."
+msgstr "已保存。%(count)s 名现有学员已获得该流派学习轨迹。"
+
+#: apps/identity/org_views.py:283
+msgid "Saved."
+msgstr "已保存。"
+
+#: apps/identity/org_views.py:462
+#, python-format
+msgid "Added %(name)s with %(count)s role(s). They cannot sign in until they set a password — send them the 'forgot password' link."
+msgstr "已添加 %(name)s 并分配了 %(count)s 个角色。对方需先设置密码才能登录 — 请将“忘记密码”链接发送给对方。"
+
+#: apps/identity/org_views.py:516
+msgid "They already hold that role."
+msgstr "对方已拥有该角色。"
+
+#: apps/identity/org_views.py:523
+msgid "Restored that role."
+msgstr "已恢复该角色。"
+
+#: apps/identity/org_views.py:533
+msgid "Role added."
+msgstr "已添加角色。"
+
+#: apps/identity/org_views.py:560
+#, python-format
+msgid "%(name)s has no sign-in."
+msgstr "%(name)s 尚未开通登录账号。"
+
+#: apps/identity/org_views.py:569
+msgid "Use the password screen to change your own password."
+msgstr "请使用“修改密码”页面更改您自己的密码。"
+
+#: apps/identity/org_views.py:614
+msgid "This is the last organisation administrator. Add another first."
+msgstr "这是最后一位机构管理员，请先添加另一位管理员。"
+
+#: apps/identity/org_views.py:621
+msgid "Role revoked."
+msgstr "已撤销角色。"
+
+#: apps/identity/org_views.py:639
+msgid "Use your Security page to turn off your own two-step verification."
+msgstr "请前往“安全”页面关闭您自己的两步验证。"
+
+#: apps/identity/org_views.py:647
+msgid "Two-step verification is not active on this account."
+msgstr "该账号未启用两步验证。"
+
+#: apps/identity/org_views.py:660
+#, python-format
+msgid "Two-step verification has been reset for %(name)s."
+msgstr "已为 %(name)s 重置两步验证。"
+
+#: apps/identity/password_reset.py:30
+msgid "If an active account matches that email address, password reset instructions have been sent."
+msgstr "如果存在与该邮箱匹配的启用中账号，系统已发送密码重置说明。"
+
+#: apps/identity/password_reset.py:32
+msgid "This password reset link is invalid or has expired."
+msgstr "该密码重置链接无效或已过期。"
+
+#: apps/identity/password_reset.py:46
+msgid "A password reset was requested for this email address, but no active BokyDojo account matches it. No action is needed."
+msgstr "有人请求重置此邮箱对应的密码，但没有匹配的启用中 BokyDojo 账号。您无需采取任何操作。"
+
+#: apps/identity/password_reset.py:55
+#, python-format
+msgid ""
+"A password reset was requested for your BokyDojo account.\n"
+"\n"
+"Use this single-use link within 30 minutes:\n"
+"%(url)s\n"
+"\n"
+"If you did not request this, no action is needed."
+msgstr ""
+"您的 BokyDojo 账号收到了一次密码重置请求。\n"
+"\n"
+"请在 30 分钟内使用此一次性链接：\n"
+"%(url)s\n"
+"\n"
+"如果这不是您本人操作，无需进行任何处理。"
+
+#: apps/identity/password_reset.py:61
+msgid "Reset your BokyDojo password"
+msgstr "重置您的 BokyDojo 密码"
+
+#: apps/identity/password_reset.py:126
+msgid "The two passwords do not match."
+msgstr "两次输入的密码不一致。"
+
+#: apps/identity/passwords.py:97
+msgid "Give this to them directly — in person, or by a channel you trust. It is shown once and is not stored anywhere; if it is lost, issue another. They must choose their own password before they can use anything."
+msgstr "请亲自或通过您信任的渠道将此密码直接交给本人。它仅在此处显示一次，系统不会另行保存；如不慎遗失，请重新签发一个。对方必须先设置自己的密码才能使用其他功能。"
+
+#: apps/identity/photo_views.py:79
+msgid "Student photograph updated."
+msgstr "学员照片已更新。"
+
+#: apps/identity/photos.py:94
+msgid "Current explicit photo consent is required before uploading a photograph."
+msgstr "上传照片前，必须先记录当前有效的拍照授权同意。"
+
+#: apps/identity/photos.py:101 apps/identity/profiles.py:122
+msgid "Upload a JPEG, PNG, GIF, or WebP image."
+msgstr "请上传 JPEG、PNG、GIF 或 WebP 格式的图片。"
+
+#: apps/identity/profile_forms.py:44
+msgid "What they are actually called, if it differs."
+msgstr "日常称呼（如与正式姓名不同）。"
+
+#: apps/identity/profile_forms.py:45
+msgid "Include the country code if they are not local."
+msgstr "若非本地号码，请包含国家/地区区号。"
+
+#: apps/identity/profile_forms.py:52
+msgid "They sign in with this address."
+msgstr "对方将使用此地址登录系统。"
+
+#: apps/identity/profile_forms.py:54
+msgid "Contact address. They have no login yet."
+msgstr "联系邮箱，对方目前尚无登录账号。"
+
+#: apps/identity/profile_forms.py:61
+msgid "Somebody who signs in needs an email address."
+msgstr "需要登录系统的用户必须填写邮箱地址。"
+
+#: apps/identity/profile_forms.py:71
+msgid "Another account already uses this address."
+msgstr "已有另一个账号使用了该邮箱地址。"
+
+#: apps/identity/profile_forms.py:88
+msgid "A head-and-shoulders photo. JPEG, PNG, GIF, or WebP."
+msgstr "头肩部正面照片，支持 JPEG、PNG、GIF 或 WebP。"
+
+#: apps/identity/profile_views.py:45
+msgid "Details updated."
+msgstr "个人资料已更新。"
+
+#: apps/identity/profile_views.py:121
+msgid "Profile picture updated."
+msgstr "头像已更新。"
+
+#: apps/identity/profile_views.py:123
+msgid "That file could not be used as a picture."
+msgstr "无法将该文件用作图片。"
+
+#: apps/identity/removal_views.py:37
+#, python-format
+msgid "%(name)s has been archived. Their record and history are kept."
+msgstr "%(name)s 已归档。其个人档案和历史记录均已完整保留。"
+
+#: apps/identity/removal_views.py:52
+msgid "Back on the active roll."
+msgstr "已恢复至在训名册。"
+
+#: apps/identity/removal_views.py:81
+#, python-format
+msgid "%(name)s has been removed. You can undo this from Removed people."
+msgstr "已移除 %(name)s。您可在“已移除人员”中撤回此操作。"
+
+#: apps/identity/removal_views.py:139
+#, python-format
+msgid "%(name)s is back."
+msgstr "%(name)s 已恢复。"
+
+#: apps/identity/segments.py:33
+msgid "Enter a segment name."
+msgstr "请输入分组名称。"
+
+#: apps/identity/segments.py:39
+msgid "You already have the maximum of 50 saved segments."
+msgstr "您保存的分组已达到 50 个的上限。"
+
+#: apps/identity/segments.py:41 apps/identity/segments.py:63
+msgid "You already have a segment with this name."
+msgstr "您已经保存过同名分组。"
+
+#: apps/identity/setup.py:146
+msgid "Your dojo is ready! Sign in with the email and password you just created."
+msgstr "您的道场已就绪！请使用刚刚创建的邮箱和密码登录。"
+
+#: apps/identity/student_filters.py:27
+msgid "Saved filters must be an object."
+msgstr "保存的筛选条件必须为对象格式。"
+
+#: apps/identity/student_filters.py:30
+msgid "Saved filters contain unknown fields."
+msgstr "保存的筛选条件包含未知字段。"
+
+#: apps/identity/student_filters.py:33
+msgid "Saved filter values must be text."
+msgstr "保存的筛选条件值必须为文本。"
+
+#: apps/identity/student_filters.py:35
+msgid "A saved filter value is too long."
+msgstr "某项保存的筛选条件值过长。"
+
+#: apps/identity/student_views.py:335
+msgid "Student segment saved."
+msgstr "学员分组已保存。"
+
+#: apps/identity/student_views.py:337
+msgid "Choose at least one valid filter before saving."
+msgstr "保存前请至少选择一个有效筛选条件。"
+
+#: apps/identity/student_views.py:339
+msgid "Enter a valid segment name and filters."
+msgstr "请输入有效的分组名称和筛选条件。"
+
+#: apps/identity/student_views.py:351
+msgid "Student segment deleted."
+msgstr "已删除学员分组。"
+
+#: apps/identity/student_views.py:376
+#, python-format
+msgid "%(count)s student statuses updated."
+msgstr "已更新 %(count)s 名学员的状态。"
+
+#: apps/identity/student_views.py:411
+#, python-format
+msgid "Student status changed to %(status)s."
+msgstr "学员状态已变更为%(status)s。"
+
+#: apps/identity/student_views.py:451
+#, python-format
+msgid "Note saved: %(visibility)s."
+msgstr "备注已保存：%(visibility)s。"
+
+#: apps/identity/student_views.py:603
+msgid "Do not spar"
+msgstr "禁止实战对抗"
+
+#: apps/identity/student_views.py:605
+msgid "Membership is on hold"
+msgstr "会籍暂停中"
+
+#: apps/identity/student_views.py:608
+msgid "Federation licence has expired"
+msgstr "协会会员证已过期"
+
+#: apps/identity/student_views.py:613
+msgid "No attendance in the last 21 days"
+msgstr "过去 21 天内无出勤记录"
+
+#: apps/identity/student_views.py:626
+msgid "Current waiver is unsigned"
+msgstr "当前免责声明未签署"
+
+#: apps/identity/views.py:56
+msgid "That email and password combination is not recognised."
+msgstr "该邮箱与密码组合无法匹配。"
+
+#: apps/identity/views.py:57
+msgid "That verification code is not valid."
+msgstr "该验证码无效。"
+
+#: apps/identity/views.py:166 apps/identity/views.py:240
+#: apps/identity/views.py:279 apps/identity/views.py:329
+#: apps/identity/views.py:395 apps/identity/views.py:455
+#, python-format
+msgid "Too many attempts. Try again in about %(minutes)s minute(s)."
+msgstr "尝试次数过多，请约 %(minutes)s 分钟后再试。"
+
+#: apps/identity/views.py:314
+msgid "Two-step verification has been turned off."
+msgstr "两步验证已关闭。"
+
+#: apps/identity/views.py:555
+msgid "Password changed."
+msgstr "密码已修改。"
+
+#: apps/imports/attendance.py:86
+#, python-format
+msgid "'%(value)s' is not an attendance status. Use one of: %(allowed)s."
+msgstr "“%(value)s”不是有效的出勤状态。请使用以下之一：%(allowed)s。"
+
+#: apps/imports/attendance.py:123
+#, python-format
+msgid "No class was scheduled at %(dojo)s on %(date)s. Attendance cannot create one — check the date, or generate the sessions first."
+msgstr "%(dojo)s 在 %(date)s 没有安排任何课程。导入考勤无法自动创建课程 — 请核对日期或先生成课程安排。"
+
+#: apps/imports/attendance.py:137 apps/imports/attendance.py:154
+msgid "one-off"
+msgstr "单次课"
+
+#: apps/imports/attendance.py:142
+#, python-format
+msgid "No class called '%(name)s' on %(date)s. That day has: %(available)s."
+msgstr "%(date)s 没有名为“%(name)s”的课程。当天安排有：%(available)s。"
+
+#: apps/imports/attendance.py:159
+#, python-format
+msgid "%(count)s classes ran on %(date)s (%(available)s). Add a class column so each row says which one."
+msgstr "%(date)s 共有 %(count)s 节课（%(available)s）。请添加课程列以标明每条记录对应的课程。"
+
+#: apps/imports/attendance.py:202
+msgid "A date is required."
+msgstr "必须提供日期。"
+
+#: apps/imports/attendance.py:204
+msgid "Attendance cannot be recorded for the future."
+msgstr "不能提前记录未来日期的考勤。"
+
+#: apps/imports/csv_source.py:47
+#, python-format
+msgid "That file is larger than the %(limit)s MB import limit."
+msgstr "该文件超过了 %(limit)s MB 的导入限制。"
+
+#: apps/imports/csv_source.py:51
+msgid "That file is empty."
+msgstr "该文件为空。"
+
+#: apps/imports/csv_source.py:59
+msgid "That file is not readable as text. Export it as CSV (UTF-8) and try again."
+msgstr "无法将该文件作为文本读取。请导出为 CSV（UTF-8）后重试。"
+
+#: apps/imports/csv_source.py:121
+msgid "That file has no header row."
+msgstr "该文件缺少表头行。"
+
+#: apps/imports/csv_source.py:125
+msgid "That file has no column names in its first row."
+msgstr "该文件第一行没有列名。"
+
+#: apps/imports/csv_source.py:133
+#, python-format
+msgid "These column names appear more than once: %(names)s."
+msgstr "以下列名出现了多次：%(names)s。"
+
+#: apps/imports/csv_source.py:143
+#, python-format
+msgid "That file has more than %(limit)s rows. Split it and import in parts."
+msgstr "该文件超过 %(limit)s 行。请拆分后分批导入。"
+
+#: apps/imports/csv_source.py:160
+msgid "That file has a header row but no data."
+msgstr "该文件只有表头行，没有数据行。"
+
+#: apps/imports/engine.py:121
+#, python-format
+msgid "These fields are not part of this import: %(names)s."
+msgstr "以下字段不属于本次导入范围：%(names)s。"
+
+#: apps/imports/engine.py:130
+#, python-format
+msgid "These fields are mapped from more than one column: %(names)s."
+msgstr "以下字段重复映射了多个列：%(names)s。"
+
+#: apps/imports/engine.py:139
+#, python-format
+msgid "These required fields are not mapped: %(names)s."
+msgstr "以下必填字段尚未映射：%(names)s。"
+
+#: apps/imports/engine.py:199
+msgid "Not enough information to identify this row."
+msgstr "信息不足，无法识别该行记录。"
+
+#: apps/imports/models.py:31
+msgid "students and guardians"
+msgstr "学员与监护人"
+
+#: apps/imports/models.py:32
+msgid "historical attendance"
+msgstr "历史考勤"
+
+#: apps/imports/models.py:33
+msgid "rank history"
+msgstr "段位晋升历史"
+
+#: apps/imports/models.py:44 apps/scheduling/models.py:336
+msgid "completed"
+msgstr "已完成"
+
+#: apps/imports/models.py:45
+msgid "failed"
+msgstr "失败"
+
+#: apps/imports/models.py:61
+msgid "filename"
+msgstr "文件名"
+
+#: apps/imports/models.py:65 apps/imports/models.py:99
+msgid "dry run"
+msgstr "试运行预览"
+
+#: apps/imports/models.py:73
+msgid "column mapping"
+msgstr "列映射"
+
+#: apps/imports/models.py:75
+msgid "rows"
+msgstr "总行数"
+
+#: apps/imports/models.py:76
+msgid "created"
+msgstr "新增"
+
+#: apps/imports/models.py:77
+msgid "updated"
+msgstr "更新"
+
+#: apps/imports/models.py:78
+msgid "skipped"
+msgstr "跳过"
+
+#: apps/imports/models.py:79
+msgid "errors"
+msgstr "错误数"
+
+#: apps/imports/models.py:85
+msgid "row outcomes"
+msgstr "逐行结果"
+
+#: apps/imports/models.py:89
+msgid "failure reason"
+msgstr "失败原因"
+
+#: apps/imports/models.py:94
+msgid "import run"
+msgstr "导入任务"
+
+#: apps/imports/models.py:95
+msgid "import runs"
+msgstr "导入任务"
+
+#: apps/imports/models.py:99
+msgid "import"
+msgstr "导入"
+
+#: apps/imports/models.py:124
+msgid "entity type"
+msgstr "实体类型"
+
+#: apps/imports/models.py:127
+msgid "source key"
+msgstr "来源主键"
+
+#: apps/imports/models.py:132
+msgid "object id"
+msgstr "对象 ID"
+
+#: apps/imports/models.py:137
+msgid "imported record"
+msgstr "已导入记录"
+
+#: apps/imports/models.py:138
+msgid "imported records"
+msgstr "已导入记录"
+
+#: apps/imports/ranks.py:63
+msgid "none"
+msgstr "无"
+
+#: apps/imports/ranks.py:66
+#, python-format
+msgid "No style called '%(name)s'. This organisation has: %(available)s."
+msgstr "没有名为“%(name)s”的流派。本机构现有流派：%(available)s。"
+
+#: apps/imports/ranks.py:78
+msgid "This organisation teaches more than one style. Add a style column."
+msgstr "本机构教授多个流派，请添加流派列。"
+
+#: apps/imports/ranks.py:84
+msgid "A rank is required."
+msgstr "必须填写段位。"
+
+#: apps/imports/ranks.py:98
+#, python-format
+msgid "No rank called '%(name)s' in %(style)s."
+msgstr "%(style)s 中没有名为“%(name)s”的段位。"
+
+#: apps/imports/ranks.py:108
+#, python-format
+msgid "'%(name)s' exists on more than one ladder (%(ladders)s). The student's existing track decides which; give them one first, or import the ladders separately."
+msgstr "“%(name)s”存在于多个晋升表中（%(ladders)s）。系统需要依据学员现有的流派轨迹来判定归属；请先为其建立轨迹，或分别导入不同晋升表。"
+
+#: apps/imports/ranks.py:186
+msgid "An award date is required."
+msgstr "必须填写授予日期。"
+
+#: apps/imports/students.py:100
+#, python-format
+msgid "'%(value)s' is not a date this importer recognises. Use YYYY-MM-DD. Month/day/year is not accepted because it cannot be told apart from day/month/year."
+msgstr "“%(value)s”不是本导入器支持的日期格式。请使用 YYYY-MM-DD。因无法区分月/日/年与日/月/年，系统不接受月/日/年格式。"
+
+#: apps/imports/students.py:127
+#, python-format
+msgid "'%(value)s' is not a student status. Use one of: %(allowed)s."
+msgstr "“%(value)s”不是有效的学员状态。请使用以下之一：%(allowed)s。"
+
+#: apps/imports/students.py:185
+msgid "A given name is required."
+msgstr "必须填写名字。"
+
+#: apps/imports/subjects.py:64
+#, python-format
+msgid "No student was imported with id '%(id)s'. Import the students file first, or correct the id."
+msgstr "尚未导入编号为“%(id)s”的学员。请先导入学员档案文件，或更正该编号。"
+
+#: apps/imports/subjects.py:82
+msgid "This row does not say which student it is about."
+msgstr "该行未指明是哪位学员。"
+
+#: apps/imports/subjects.py:98
+#, python-format
+msgid "No student here matches '%(name)s'."
+msgstr "此处没有学员匹配“%(name)s”。"
+
+#: apps/imports/subjects.py:107
+#, python-format
+msgid "More than one student matches '%(name)s'. Add a date of birth or a student id column so the rows are unambiguous."
+msgstr "有多位学员匹配“%(name)s”。请增加出生日期列或学员编号列，以便明确区分。"
+
+#: apps/imports/subjects.py:120
+#, python-format
+msgid "%(name)s is not a student."
+msgstr "%(name)s 不是学员。"
+
+#: apps/imports/views.py:154
+msgid "Choose which dojo this file belongs to."
+msgstr "请选择此文件所属的道场。"
+
+#: apps/imports/views.py:159
+msgid "Choose a CSV file to import."
+msgstr "请选择要导入的 CSV 文件。"
+
+#: apps/imports/views.py:162
+msgid "That file is too large to import."
+msgstr "文件过大，无法导入。"
+
+#: apps/imports/views.py:216
+msgid "That upload has expired. Choose the file again."
+msgstr "上传的文件已过期，请重新选择文件。"
+
+#: apps/imports/views.py:255
+#, python-format
+msgid "Imported %(created)s new and updated %(updated)s existing student(s)."
+msgstr "已导入 %(created)s 名新学员，并更新了 %(updated)s 名现有学员。"
+
+#: apps/ranks/forms.py:18
+msgid "New rank"
+msgstr "新段位"
+
+#: apps/ranks/forms.py:20 apps/ranks/forms.py:57
+msgid "Promotion date"
+msgstr "晋升日期"
+
+#: apps/ranks/forms.py:25
+msgid "Certificate number"
+msgstr "证书编号"
+
+#: apps/ranks/forms.py:28
+msgid "Promotion notes"
+msgstr "晋升备注"
+
+#: apps/ranks/forms.py:45 apps/ranks/forms.py:85 apps/ranks/promotions.py:81
+msgid "A promotion date cannot be in the future."
+msgstr "晋升日期不能晚于今天。"
+
+#: apps/ranks/forms.py:55
+msgid "Target rank"
+msgstr "目标段位"
+
+#: apps/ranks/forms.py:62
+msgid "Shared promotion note"
+msgstr "统一晋升备注"
+
+#: apps/ranks/forms.py:66
+msgid "Applied to every selected award. Do not include medical information."
+msgstr "将应用至本次选中的所有晋升记录。请勿包含医疗健康信息。"
+
+#: apps/ranks/ladder_views.py:66
+msgid "Name for this set of belts"
+msgstr "此套腰带体系的名称"
+
+#: apps/ranks/ladder_views.py:88
+#, python-format
+msgid "There is already a %(kind)s set of belts for %(where)s."
+msgstr "%(where)s 已存在一套%(kind)s腰带体系。"
+
+#: apps/ranks/ladder_views.py:91 apps/ranks/ladder_views.py:106
+#: templates/ranks/style_detail.html:35
+msgid "all dojos"
+msgstr "所有道场"
+
+#: apps/ranks/ladder_views.py:110
+#, python-format
+msgid "%(where)s already has age-specific belts for this style. A set for everyone cannot sit alongside them — remove those first, or add this one as adult or junior."
+msgstr "%(where)s 已为该流派设置了分年龄段腰带体系。不能同时存在全年龄通用的体系 — 请先删除分年龄体系，或将此体系设为成人组或少儿组。"
+
+#: apps/ranks/ladder_views.py:119
+#, python-format
+msgid "%(where)s already has one set of belts for everyone in this style. Remove it before adding age-specific sets."
+msgstr "%(where)s 已为该流派设置了一套全年龄通用的腰带体系。添加分年龄段体系前请先将其移除。"
+
+#: apps/ranks/ladder_views.py:147
+msgid "Free text — 'white', 'brown with black stripe'."
+msgstr "自由文本 — 如“白带”、“棕带黑杠”。"
+
+#: apps/ranks/ladder_views.py:149
+msgid "Read by the grading eligibility engine later; safe to leave at zero."
+msgstr "供后续晋升资格判断使用；现阶段保持为 0 即可。"
+
+#: apps/ranks/ladder_views.py:278
+msgid "Positions must be whole numbers."
+msgstr "排序位置必须为整数。"
+
+#: apps/ranks/ladder_views.py:287
+msgid "Order saved."
+msgstr "排序已保存。"
+
+#: apps/ranks/ladder_views.py:318
+#, python-format
+msgid "%(name)s has been awarded, so it cannot be removed. A grade somebody holds is a record, not a setting."
+msgstr "已有学员获得 %(name)s，因此无法删除。已授予的段位属于历史记录，而非可随意删除的设置。"
+
+#: apps/ranks/ladder_views.py:328
+#, python-format
+msgid "Removed %(name)s."
+msgstr "已移除 %(name)s。"
+
+#: apps/ranks/models.py:39
+msgid "uses ranks"
+msgstr "采用段位制"
+
+#: apps/ranks/models.py:41
+msgid "Turn off for arts with no grading, such as boxing or fitness classes."
+msgstr "对于不设考级晋升的项目（如拳击或体能课），请关闭此项。"
+
+#: apps/ranks/models.py:45
+msgid "style"
+msgstr "流派"
+
+#: apps/ranks/models.py:46
+msgid "styles"
+msgstr "流派"
+
+#: apps/ranks/models.py:71
+msgid "Everyone"
+msgstr "所有人"
+
+#: apps/ranks/models.py:72
+msgid "Adult"
+msgstr "成人"
+
+#: apps/ranks/models.py:73
+msgid "Junior"
+msgstr "少儿"
+
+#: apps/ranks/models.py:102
+msgid "Leave empty for the organisation's default belts for this style."
+msgstr "留空则使用机构为此流派设定的默认腰带体系。"
+
+#: apps/ranks/models.py:106
+msgid "applies to"
+msgstr "适用对象"
+
+#: apps/ranks/models.py:112
+msgid "rank ladder"
+msgstr "段位晋升表"
+
+#: apps/ranks/models.py:113
+msgid "rank ladders"
+msgstr "段位晋升表"
+
+#: apps/ranks/models.py:160
+msgid "Defines progression within a ladder. Unique per ladder."
+msgstr "定义晋升表内的级别顺序，同一表内不能重复。"
+
+#: apps/ranks/models.py:163
+msgid "belt colour"
+msgstr "腰带颜色"
+
+#: apps/ranks/models.py:165
+msgid "stripe count"
+msgstr "杠数"
+
+#: apps/ranks/models.py:169
+msgid "min months at previous rank"
+msgstr "上一级最短停留月数"
+
+#: apps/ranks/models.py:173
+msgid "min classes since previous rank"
+msgstr "上一级以来最少出勤课次"
+
+#: apps/ranks/models.py:177
+msgid "min age"
+msgstr "最低年龄"
+
+#: apps/ranks/models.py:182
+msgid "rank"
+msgstr "段位"
+
+#: apps/ranks/models.py:183
+msgid "ranks"
+msgstr "段位"
+
+#: apps/ranks/models.py:216
+msgid "Moved to another ladder"
+msgstr "已转至其他晋升表"
+
+#: apps/ranks/models.py:258
+msgid "student style track"
+msgstr "学员流派轨迹"
+
+#: apps/ranks/models.py:259
+msgid "student style tracks"
+msgstr "学员流派轨迹"
+
+#: apps/ranks/models.py:285
+msgid "ungraded"
+msgstr "无段位"
+
+#: apps/ranks/models.py:311
+msgid "This rank belongs to a different ladder than the track."
+msgstr "该段位不属于此学习轨迹所使用的晋升表。"
+
+#: apps/ranks/models.py:329
+msgid "A transfer must stay within the same style."
+msgstr "转换晋升表必须保持在同一流派内。"
+
+#: apps/ranks/models.py:392
+msgid "Awarded here"
+msgstr "本馆授予"
+
+#: apps/ranks/models.py:394
+msgid "Recognised from another organisation"
+msgstr "认可他馆/他机构段位"
+
+#: apps/ranks/models.py:396
+msgid "Provisionally recognised"
+msgstr "暂予认可"
+
+#: apps/ranks/models.py:398
+msgid "Honorary"
+msgstr "荣誉段位"
+
+#: apps/ranks/models.py:405 apps/staffing/models.py:235
+msgid "awarded on"
+msgstr "授予日期"
+
+#: apps/ranks/models.py:415
+msgid "recognition"
+msgstr "认证来源"
+
+#: apps/ranks/models.py:422
+msgid "awarding organisation"
+msgstr "发证机构"
+
+#: apps/ranks/models.py:441
+msgid "rank award"
+msgstr "段位授予记录"
+
+#: apps/ranks/models.py:442
+msgid "rank awards"
+msgstr "段位授予记录"
+
+#: apps/ranks/models.py:454
+msgid " (revoked)"
+msgstr "（已撤销）"
+
+#: apps/ranks/models.py:489
+msgid "This rank is not on the ladder this track follows."
+msgstr "该段位不在本学习轨迹遵循的晋升表中。"
+
+#: apps/ranks/models.py:499
+msgid "Name the organisation that awarded this grade."
+msgstr "请填写授予该段位的机构名称。"
+
+#: apps/ranks/models.py:509
+msgid "A reason is required."
+msgstr "必须填写原因。"
+
+#: apps/ranks/promotions.py:79
+msgid "This track belongs to a different student."
+msgstr "此学习轨迹属于另一名学员。"
+
+#: apps/ranks/promotions.py:90
+msgid "Only an active style track can be promoted."
+msgstr "只有处于启用状态的流派轨迹才能办理晋升。"
+
+#: apps/ranks/promotions.py:93
+msgid "The promotion date cannot be before the track started."
+msgstr "晋升日期不能早于该学习轨迹的开始日期。"
+
+#: apps/ranks/promotions.py:104
+msgid "Choose a rank from this track's ladder."
+msgstr "请从此轨迹对应的晋升表中选择段位。"
+
+#: apps/ranks/promotions.py:106
+msgid "Choose a rank above the student's current rank."
+msgstr "请选择高于学员当前段位的级别。"
+
+#: apps/ranks/promotions.py:109
+msgid "This rank is above your grading ceiling."
+msgstr "该段位超出了您的考级评定权限上限。"
+
+#: apps/ranks/promotions.py:120
+msgid "The promotion date cannot predate the latest active award."
+msgstr "晋升日期不能早于最近一次有效的段位授予日期。"
+
+#: apps/ranks/promotions.py:180
+msgid "Choose a rank from this organisation."
+msgstr "请从本机构中选择一个段位。"
+
+#: apps/ranks/promotions.py:188
+msgid "All students must belong to one organisation."
+msgstr "所有学员必须属于同一个机构。"
+
+#: apps/ranks/promotions.py:204
+#, python-format
+msgid "%(student)s has no active track on the selected rank ladder. No promotions were recorded."
+msgstr "%(student)s 在所选晋升表中没有启用中的轨迹。未记录任何晋升。"
+
+#: apps/ranks/views.py:61
+msgid "Promotion recorded."
+msgstr "晋升已记录。"
+
+#: apps/ranks/views.py:95
+#, python-format
+msgid "%(count)s promotions recorded."
+msgstr "已记录 %(count)s 条晋升。"
+
+#: apps/ranks/views.py:137 templates/identity/_profile_panels.html:99
+#: templates/students/detail.html:24 templates/students/list.html:140
+msgid "Ungraded"
+msgstr "暂无段位"
+
+#: apps/ranks/views.py:139 templates/students/list.html:143
+msgid "No active rank track"
+msgstr "暂无有效段位轨迹"
+
+#: apps/ranks/views.py:146
+msgid "No style"
+msgstr "无流派"
+
+#: apps/ranks/views.py:147
+msgid "No active track"
+msgstr "无有效轨迹"
+
+#: apps/scheduling/admin.py:53
+msgid "marked"
+msgstr "已记录考勤"
+
+#: apps/scheduling/class_types.py:48
+msgid "Class types must be a list of tags."
+msgstr "课程类型必须为标签列表。"
+
+#: apps/scheduling/class_types.py:56
+#, python-format
+msgid "Class type %(tag)r is not text."
+msgstr "课程类型 %(tag)r 不是文本类型。"
+
+#: apps/scheduling/class_types.py:60
+#, python-format
+msgid "Class type '%(tag)s' is listed twice."
+msgstr "课程类型“%(tag)s”重复出现了。"
+
+#: apps/scheduling/class_types.py:71
+#, python-format
+msgid "Class type '%(tag)s' is not recognised — did you mean '%(near)s'? Tags are case-sensitive."
+msgstr "未识别课程类型“%(tag)s” — 您是否想输入“%(near)s”？标签区分大小写。"
+
+#: apps/scheduling/class_types.py:80
+#, python-format
+msgid "Class type '%(tag)s' is not one of this organisation's class types (%(allowed)s)."
+msgstr "课程类型“%(tag)s”不在本机构配置的课程类型之中（%(allowed)s）。"
+
+#: apps/scheduling/class_types.py:83
+msgid "none configured"
+msgstr "尚未配置"
+
+#: apps/scheduling/edits.py:127
+msgid "This class has already started and cannot be rescheduled."
+msgstr "该课程已经开始，无法调整时间。"
+
+#: apps/scheduling/edits.py:130
+msgid "Only a scheduled class can be moved."
+msgstr "只有处于已排课状态的课程才能调整时间。"
+
+#: apps/scheduling/edits.py:135
+msgid "Move the class to a time in the future."
+msgstr "请将课程调整到未来的时间。"
+
+#: apps/scheduling/edits.py:141
+msgid "A class must last at least a minute."
+msgstr "课程时长至少必须为 1 分钟。"
+
+#: apps/scheduling/edits.py:192
+msgid "This field cannot be changed here."
+msgstr "此处无法修改该字段。"
+
+#: apps/scheduling/edits.py:195
+msgid "Nothing to change."
+msgstr "没有任何需要更改的内容。"
+
+#: apps/scheduling/edits.py:204
+msgid "Choose a date after today; edit today's class as one occurrence."
+msgstr "请选择今天之后的日期；如需调整今天的课程，请按单次课修改。"
+
+#: apps/scheduling/edits.py:207
+msgid "This template has already ended by then."
+msgstr "此课程模板在该日期前已经结束。"
+
+#: apps/scheduling/instructors.py:83
+msgid "That person belongs to another organisation."
+msgstr "该人员属于另一个机构。"
+
+#: apps/scheduling/instructors.py:85
+msgid "That person is not an instructor here."
+msgstr "该人员不是本机构教练。"
+
+#: apps/scheduling/instructors.py:89
+msgid "Somebody cannot cover for themselves."
+msgstr "不能由自己代自己的课。"
+
+#: apps/scheduling/instructors.py:95
+msgid "That person is not scheduled to teach this class."
+msgstr "该人员未安排教授本节课程。"
+
+#: apps/scheduling/instructors.py:102
+msgid "They are already on this class."
+msgstr "对方已在本节课的教练名单中。"
+
+#: apps/scheduling/instructors.py:140
+msgid "That person is not teaching this class."
+msgstr "该人员当前未教授此课程。"
+
+#: apps/scheduling/instructors.py:164
+msgid "They are not on this class."
+msgstr "对方不在本节课的名单中。"
+
+#: apps/scheduling/models.py:40
+msgid "recurrence rule"
+msgstr "重复规则"
+
+#: apps/scheduling/models.py:42
+msgid "RFC 5545 recurrence rule, e.g. FREQ=WEEKLY;BYDAY=MO,WE,FR"
+msgstr "RFC 5545 重复规则，例如 FREQ=WEEKLY;BYDAY=MO,WE,FR"
+
+#: apps/scheduling/models.py:44
+msgid "start time"
+msgstr "开始时间"
+
+#: apps/scheduling/models.py:45
+msgid "duration (minutes)"
+msgstr "时长（分钟）"
+
+#: apps/scheduling/models.py:46 apps/scheduling/models.py:363
+msgid "room"
+msgstr "教室/场地"
+
+#: apps/scheduling/models.py:67
+msgid "minimum age"
+msgstr "最低年龄"
+
+#: apps/scheduling/models.py:72
+msgid "maximum age"
+msgstr "最高年龄"
+
+#: apps/scheduling/models.py:76
+msgid "active from"
+msgstr "启用自"
+
+#: apps/scheduling/models.py:78
+msgid "active until"
+msgstr "启用至"
+
+#: apps/scheduling/models.py:83
+msgid "counts toward"
+msgstr "计入类别"
+
+#: apps/scheduling/models.py:86
+msgid "Tags such as [\"kata\", \"kihon\"] used for grading eligibility."
+msgstr "用于晋升资格统计的标签，例如 [\"kata\", \"kihon\"]。"
+
+#: apps/scheduling/models.py:92
+msgid "class template"
+msgstr "课程模板"
+
+#: apps/scheduling/models.py:93
+msgid "class templates"
+msgstr "课程模板"
+
+#: apps/scheduling/models.py:157
+msgid "starts on"
+msgstr "开始日期"
+
+#: apps/scheduling/models.py:158
+msgid "ends on"
+msgstr "结束日期"
+
+#: apps/scheduling/models.py:161
+msgid "suppress billing"
+msgstr "暂停计费"
+
+#: apps/scheduling/models.py:163
+msgid "When set, billing is paused for this closure period."
+msgstr "勾选后，在该闭馆放假期间将暂停产生账单。"
+
+#: apps/scheduling/models.py:169
+msgid "closure period"
+msgstr "闭馆期间"
+
+#: apps/scheduling/models.py:170
+msgid "closure periods"
+msgstr "闭馆期间"
+
+#: apps/scheduling/models.py:198
+msgid "manual"
+msgstr "手动添加"
+
+#: apps/scheduling/models.py:199
+msgid "imported"
+msgstr "导入"
+
+#: apps/scheduling/models.py:200
+msgid "builtin"
+msgstr "系统内置"
+
+#: apps/scheduling/models.py:208
+msgid "date"
+msgstr "日期"
+
+#: apps/scheduling/models.py:211
+msgid "source"
+msgstr "来源"
+
+#: apps/scheduling/models.py:216
+msgid "external id"
+msgstr "外部编号"
+
+#: apps/scheduling/models.py:218
+msgid "recurring annually"
+msgstr "每年重复"
+
+#: apps/scheduling/models.py:220
+msgid "Fixed-date holidays such as 1 January. Lunar holidays are False."
+msgstr "固定公历日期的节假日，如 1 月 1 日；农历假日请设为否。"
+
+#: apps/scheduling/models.py:226
+msgid "holiday"
+msgstr "节假日"
+
+#: apps/scheduling/models.py:227
+msgid "holidays"
+msgstr "节假日"
+
+#: apps/scheduling/models.py:248
+msgid "closed"
+msgstr "闭馆放假"
+
+#: apps/scheduling/models.py:249
+msgid "open"
+msgstr "正常开馆"
+
+#: apps/scheduling/models.py:250
+msgid "reduced schedule"
+msgstr "精简课表"
+
+#: apps/scheduling/models.py:263
+msgid "observance"
+msgstr "假日安排状态"
+
+#: apps/scheduling/models.py:280
+msgid "holiday observance"
+msgstr "假日营业安排"
+
+#: apps/scheduling/models.py:281
+msgid "holiday observances"
+msgstr "假日营业安排"
+
+#: apps/scheduling/models.py:334
+msgid "scheduled"
+msgstr "已排课"
+
+#: apps/scheduling/models.py:335 templates/attendance/today.html:25
+#: templates/scheduling/calendar.html:190
+msgid "cancelled"
+msgstr "已取消"
+
+#: apps/scheduling/models.py:359
+msgid "cancellation reason"
+msgstr "取消原因"
+
+#: apps/scheduling/models.py:373
+msgid "moved from"
+msgstr "原时间"
+
+#: apps/scheduling/models.py:378
+msgid "class session"
+msgstr "课程节次"
+
+#: apps/scheduling/models.py:379
+msgid "class sessions"
+msgstr "课程节次"
+
+#: apps/scheduling/models.py:458
+msgid "template instructor"
+msgstr "模板授课教练"
+
+#: apps/scheduling/models.py:459
+msgid "template instructors"
+msgstr "模板授课教练"
+
+#: apps/scheduling/models.py:506 templates/scheduling/calendar.html:178
+msgid "substitute"
+msgstr "代课教练"
+
+#: apps/scheduling/models.py:520
+msgid "session instructor"
+msgstr "节次授课教练"
+
+#: apps/scheduling/models.py:521
+msgid "session instructors"
+msgstr "节次授课教练"
+
+#: apps/scheduling/schedule_forms.py:27
+msgid "Monday"
+msgstr "星期一"
+
+#: apps/scheduling/schedule_forms.py:28
+msgid "Tuesday"
+msgstr "星期二"
+
+#: apps/scheduling/schedule_forms.py:29
+msgid "Wednesday"
+msgstr "星期三"
+
+#: apps/scheduling/schedule_forms.py:30
+msgid "Thursday"
+msgstr "星期四"
+
+#: apps/scheduling/schedule_forms.py:31
+msgid "Friday"
+msgstr "星期五"
+
+#: apps/scheduling/schedule_forms.py:32
+msgid "Saturday"
+msgstr "星期六"
+
+#: apps/scheduling/schedule_forms.py:33
+msgid "Sunday"
+msgstr "星期日"
+
+#: apps/scheduling/schedule_forms.py:61
+msgid "Days"
+msgstr "上课日"
+
+#: apps/scheduling/schedule_forms.py:64
+msgid "Tick every day this class runs."
+msgstr "勾选每周开设此课程的日期。"
+
+#: apps/scheduling/schedule_forms.py:94
+msgid "Class name"
+msgstr "课程名称"
+
+#: apps/scheduling/schedule_forms.py:95 apps/staffing/grade_forms.py:37
+#: templates/identity/org_settings.html:35
+msgid "Style"
+msgstr "流派"
+
+#: apps/scheduling/schedule_forms.py:96
+msgid "Starts at"
+msgstr "上课时间"
+
+#: apps/scheduling/schedule_forms.py:97
+msgid "Length (minutes)"
+msgstr "时长（分钟）"
+
+#: apps/scheduling/schedule_forms.py:98
+msgid "Room"
+msgstr "教室/场地"
+
+#: apps/scheduling/schedule_forms.py:99
+msgid "Maximum students"
+msgstr "人数上限"
+
+#: apps/scheduling/schedule_forms.py:100
+msgid "Youngest age"
+msgstr "最小年龄"
+
+#: apps/scheduling/schedule_forms.py:101
+msgid "Oldest age"
+msgstr "最大年龄"
+
+#: apps/scheduling/schedule_forms.py:102
+msgid "Runs from"
+msgstr "开课周期自"
+
+#: apps/scheduling/schedule_forms.py:103
+msgid "Runs until"
+msgstr "开课周期至"
+
+#: apps/scheduling/schedule_forms.py:106
+msgid "What people call it — \"Kids Beginners\", \"Adult Sparring\"."
+msgstr "常用叫法 — 如“少儿基础班”、“成人对抗课”。"
+
+#: apps/scheduling/schedule_forms.py:107
+msgid "Leave at 0 for no limit."
+msgstr "填 0 表示不限制人数。"
+
+#: apps/scheduling/schedule_forms.py:108
+msgid "Leave at 0 if any age may attend."
+msgstr "填 0 表示所有年龄均可参加。"
+
+#: apps/scheduling/schedule_forms.py:109
+msgid "Leave at 0 for no upper limit."
+msgstr "填 0 表示不设年龄上限。"
+
+#: apps/scheduling/schedule_forms.py:110
+msgid "Leave empty if it runs indefinitely."
+msgstr "如果长期开设，请留空。"
+
+#: apps/scheduling/schedule_forms.py:132
+msgid "The oldest age cannot be below the youngest."
+msgstr "最大年龄不能低于最小年龄。"
+
+#: apps/scheduling/schedule_forms.py:137
+msgid "The end date cannot be before the start date."
+msgstr "结束日期不能早于开始日期。"
+
+#: apps/scheduling/schedule_views.py:80
+msgid "Class added to the timetable."
+msgstr "已将课程添加到课表。"
+
+#: apps/scheduling/schedule_views.py:107
+msgid "Timetable updated."
+msgstr "课表已更新。"
+
+#: apps/scheduling/schedule_views.py:138
+msgid "Class removed from the timetable from today."
+msgstr "已自今日起将该课程从课表中移除。"
+
+#: apps/scheduling/schedule_views.py:185
+#, python-format
+msgid "Calendar filled in — %(count)s class(es) added."
+msgstr "日历已填充 — 共添加 %(count)s 节课程。"
+
+#: apps/staffing/grade_forms.py:32
+msgid "for example, 5th Dan"
+msgstr "例如：黑带五段"
+
+#: apps/staffing/grade_forms.py:38
+msgid "Grade"
+msgstr "段位"
+
+#: apps/staffing/grade_forms.py:39
+msgid "…or type the grade"
+msgstr "……或手动输入段位"
+
+#: apps/staffing/grade_forms.py:40
+msgid "Awarded on"
+msgstr "授予日期"
+
+#: apps/staffing/grade_forms.py:43
+msgid "Pick from the belts set up for this style."
+msgstr "请从为此流派设置的腰带中选择。"
+
+#: apps/staffing/grade_forms.py:44
+msgid "Use this if the grade is not on any of your ladders."
+msgstr "若该段位不在您的任何晋升表中，请使用此项。"
+
+#: apps/staffing/grade_forms.py:45
+msgid "Optional."
+msgstr "可选。"
+
+#: apps/staffing/grade_forms.py:80
+msgid "They already have a grade recorded in this style. Remove it first."
+msgstr "对方在此流派中已有段位记录，请先将其移除。"
+
+#: apps/staffing/grade_forms.py:100
+msgid "They are already graded in this style as a student. Record the promotion there instead so there is one answer, not two."
+msgstr "对方已作为学员拥有该流派的段位记录。请在学员档案处记录晋升，以便保持唯一准确的数据源。"
+
+#: apps/staffing/grade_views.py:49
+msgid "Grade recorded."
+msgstr "段位已记录。"
+
+#: apps/staffing/grade_views.py:65
+msgid "Grade removed."
+msgstr "段位已移除。"
+
+#: apps/staffing/models.py:24
+msgid "Hourly"
+msgstr "按小时"
+
+#: apps/staffing/models.py:25
+msgid "Per class"
+msgstr "按课时"
+
+#: apps/staffing/models.py:26
+msgid "Salary"
+msgstr "固定月薪"
+
+#: apps/staffing/models.py:27
+msgid "Volunteer"
+msgstr "志愿义务"
+
+#: apps/staffing/models.py:34
+msgid "bio"
+msgstr "个人简介"
+
+#: apps/staffing/models.py:47
+msgid "pay type"
+msgstr "计薪方式"
+
+#: apps/staffing/models.py:52
+msgid "pay rate (minor units)"
+msgstr "薪酬标准（最小货币单位）"
+
+#: apps/staffing/models.py:56
+msgid "employment started on"
+msgstr "入职日期"
+
+#: apps/staffing/models.py:66
+msgid "instructor profile"
+msgstr "教练档案"
+
+#: apps/staffing/models.py:67
+msgid "instructor profiles"
+msgstr "教练档案"
+
+#: apps/staffing/models.py:90 templates/attendance/kiosk.html:23
+#: templates/attendance/kiosk_scan.html:13 templates/attendance/summary.html:48
+msgid "Class"
+msgstr "常规课"
+
+#: apps/staffing/models.py:91
+msgid "Admin"
+msgstr "行政事务"
+
+#: apps/staffing/models.py:92
+msgid "Private lesson"
+msgstr "私教课"
+
+#: apps/staffing/models.py:93
+msgid "Event"
+msgstr "活动"
+
+#: apps/staffing/models.py:94
+msgid "Travel"
+msgstr "差旅"
+
+#: apps/staffing/models.py:97
+msgid "Draft"
+msgstr "草稿"
+
+#: apps/staffing/models.py:98
+msgid "Submitted"
+msgstr "已提交"
+
+#: apps/staffing/models.py:99
+msgid "Approved"
+msgstr "已批准"
+
+#: apps/staffing/models.py:100
+msgid "Rejected"
+msgstr "已驳回"
+
+#: apps/staffing/models.py:112
+msgid "session id"
+msgstr "课程节次 ID"
+
+#: apps/staffing/models.py:114
+msgid "category"
+msgstr "类别"
+
+#: apps/staffing/models.py:118
+msgid "started at"
+msgstr "开始时间"
+
+#: apps/staffing/models.py:119
+msgid "ended at"
+msgstr "结束时间"
+
+#: apps/staffing/models.py:120
+msgid "minutes"
+msgstr "分钟数"
+
+#: apps/staffing/models.py:135
+msgid "pay rate snapshot (minor units)"
+msgstr "快照薪资标准（最小货币单位）"
+
+#: apps/staffing/models.py:140
+msgid "pay rate snapshot currency"
+msgstr "快照薪资货币"
+
+#: apps/staffing/models.py:147
+msgid "time entry"
+msgstr "工时记录"
+
+#: apps/staffing/models.py:148
+msgid "time entries"
+msgstr "工时记录"
+
+#: apps/staffing/models.py:188
+msgid "ended_at must be after started_at."
+msgstr "结束时间必须晚于开始时间。"
+
+#: apps/staffing/models.py:234 templates/identity/_profile_panels.html:106
+msgid "grade"
+msgstr "段位"
+
+#: apps/staffing/models.py:239
+msgid "staff grade"
+msgstr "员工段位"
+
+#: apps/staffing/models.py:240
+msgid "staff grades"
+msgstr "员工段位"
+
+#: apps/staffing/models.py:273
+msgid "Choose a rank from the list or type one, not both."
+msgstr "请从列表中选择段位或手动输入其中之一，不要同时填写。"
+
+#: apps/staffing/models.py:276
+msgid "Enter the grade they hold."
+msgstr "请输入对方持有的段位。"
+
+#: apps/staffing/models.py:280
+msgid "That grade belongs to a different style."
+msgstr "该段位属于另一个流派。"
+
+#: templates/app/base.html:11
+msgid "Skip to main content"
+msgstr "跳转到主要内容"
+
+#: templates/app/base.html:20
+msgid "Primary navigation"
+msgstr "主导航栏"
+
+#: templates/app/base.html:22 templates/app/base.html:112
+#: templates/attendance/catch_up.html:8 templates/attendance/roster.html:19
+#: templates/attendance/today.html:4 templates/consent/medical.html:7
+#: templates/consent/waiver.html:7 templates/scheduling/calendar.html:83
+msgid "Today"
+msgstr "今日"
+
+#: templates/app/base.html:24 templates/app/base.html:115
+#: templates/scheduling/calendar.html:20 templates/scheduling/calendar.html:23
+msgid "Timetable"
+msgstr "课表"
+
+#: templates/app/base.html:28 templates/app/base.html:136
+#: templates/imports/wizard.html:22
+msgid "Import"
+msgstr "导入"
+
+#: templates/app/base.html:30 templates/app/base.html:134
+msgid "Timesheet"
+msgstr "工时表"
+
+#: templates/app/base.html:32 templates/app/base.html:135
+#: templates/events/detail.html:8 templates/events/list.html:4
+#: templates/events/list.html:8
+msgid "Events"
+msgstr "活动"
+
+#: templates/app/base.html:34 templates/app/base.html:133
+msgid "Reports"
+msgstr "报表"
+
+#: templates/app/base.html:36 templates/app/base.html:137
+msgid "Settings"
+msgstr "设置"
+
+#: templates/app/base.html:44 templates/app/base.html:45
+msgid "Change text size"
+msgstr "调整文字大小"
+
+#: templates/app/base.html:52 templates/app/base.html:54
+msgid "Account"
+msgstr "账户"
+
+#: templates/app/base.html:58 templates/app/base.html:140
+msgid "Profile"
+msgstr "个人资料"
+
+#: templates/app/base.html:60 templates/app/base.html:138
+#: templates/help/guide.html:8 templates/help/index.html:10
+#: templates/help/index.html:13
+msgid "Help"
+msgstr "帮助"
+
+#: templates/app/base.html:61 templates/app/base.html:142
+#: templates/auth/mfa_setup.html:18 templates/auth/mfa_setup.html:109
+#: templates/auth/mfa_setup.html:196
+#: templates/auth/password_reset_confirm.html:25
+msgid "Change password"
+msgstr "修改密码"
+
+#: templates/app/base.html:62 templates/app/base.html:143
+msgid "Security"
+msgstr "安全设置"
+
+#: templates/app/base.html:63 templates/app/base.html:149
+#: templates/auth/login.html:75
+msgid "Language"
+msgstr "语言"
+
+#: templates/app/base.html:72 templates/app/base.html:159
+#: templates/attendance/kiosk.html:148
+msgid "Sign out"
+msgstr "退出登录"
+
+#: templates/app/base.html:85
+msgid "For additional security, please turn on two-step verification"
+msgstr "为了提升安全性，建议开启两步验证"
+
+#: templates/app/base.html:88
+msgid "Your account can see people's personal details, so a password on its own is thin protection. It takes about two minutes and needs only your phone."
+msgstr "您的账号可查看他人个人敏感信息，仅靠密码防护较薄弱。开启只需约两分钟，且仅需使用您的手机。"
+
+#: templates/app/base.html:91
+msgid "Turn it on"
+msgstr "立即开启"
+
+#: templates/app/base.html:109
+msgid "Mobile navigation"
+msgstr "移动端导航"
+
+#: templates/app/base.html:121
+msgid "More"
+msgstr "更多"
+
+#: templates/app/base.html:129
+msgid "Menu"
+msgstr "菜单"
+
+#: templates/app/base.html:130
+msgid "Close"
+msgstr "关闭"
+
+#: templates/app/base.html:147
+msgid "Text size"
+msgstr "字体大小"
+
+#: templates/attendance/catch_up.html:4 templates/attendance/catch_up.html:9
+#: templates/attendance/today.html:63
+msgid "Catch up attendance"
+msgstr "补记考勤"
+
+#: templates/attendance/catch_up.html:11 templates/attendance/today.html:67
+msgid "Recent classes with no attendance recorded."
+msgstr "近期尚未记录考勤的课程。"
+
+#: templates/attendance/catch_up.html:29
+msgid "Mark"
+msgstr "点名"
+
+#: templates/attendance/catch_up.html:36
+msgid "All recent classes have attendance recorded."
+msgstr "近期所有课程均已完成考勤记录。"
+
+#: templates/attendance/drop_off.html:4 templates/attendance/drop_off.html:7
+#: templates/attendance/summary.html:9 templates/ranks/report.html:17
+msgid "Drop-off alerts"
+msgstr "缺勤流失预警"
+
+#: templates/attendance/drop_off.html:9
+#, python-format
+msgid "Active students with no attendance in %(days)s days."
+msgstr "最近 %(days)s 天内未出勤的在训学员。"
+
+#: templates/attendance/drop_off.html:10 templates/attendance/summary.html:4
+#: templates/attendance/summary.html:7 templates/ranks/report.html:16
+msgid "Attendance summary"
+msgstr "考勤汇总"
+
+#: templates/attendance/drop_off.html:11 templates/attendance/summary.html:10
+#: templates/ranks/report.html:4 templates/ranks/report.html:9
+msgid "Active students by rank"
+msgstr "按段位统计在训学员"
+
+#: templates/attendance/drop_off.html:16
+msgid "Days of silence"
+msgstr "连续未上课天数"
+
+#: templates/attendance/drop_off.html:21 templates/attendance/summary.html:25
+#: templates/scheduling/calendar.html:63
+msgid "Apply"
+msgstr "应用"
+
+#: templates/attendance/drop_off.html:24 templates/attendance/summary.html:28
+#: templates/ranks/report.html:12
+msgid "CSV"
+msgstr "CSV"
+
+#: templates/attendance/drop_off.html:43
+msgid "never"
+msgstr "从未出勤"
+
+#: templates/attendance/drop_off.html:51
+msgid "Nobody has dropped off."
+msgstr "目前没有长时间未上课的学员。"
+
+#: templates/attendance/kiosk.html:16 templates/attendance/kiosk_scan.html:37
+msgid "Check in"
+msgstr "签到"
+
+#: templates/attendance/kiosk.html:40
+msgid "Tap your photo"
+msgstr "请点击您的照片"
+
+#: templates/attendance/kiosk.html:42
+msgid "You can also scan a printed QR card with this device's camera, then confirm the check-in."
+msgstr "您也可以用此设备的摄像头扫描打印好的二维码卡片，然后确认签到。"
+
+#: templates/attendance/kiosk.html:48
+#, python-brace-format
+msgid "{n} waiting to save"
+msgstr "{n} 条等待保存"
+
+#: templates/attendance/kiosk.html:49
+msgid "Offline — taps are saved on this device"
+msgstr "离线状态 — 点击已暂存在本设备上"
+
+#: templates/attendance/kiosk.html:50
+msgid "Some taps were not accepted — see the instructor"
+msgstr "部分签到未被系统接受 — 请联系教练"
+
+#: templates/attendance/kiosk.html:51
+msgid "Saved"
+msgstr "已保存"
+
+#: templates/attendance/kiosk.html:52
+#, python-brace-format
+msgid "Undo check-in for {name}?"
+msgstr "要撤销 {name} 的签到吗？"
+
+#: templates/attendance/kiosk.html:84
+msgid "in"
+msgstr "已签"
+
+#: templates/attendance/kiosk.html:91 templates/attendance/roster.html:54
+msgid "Nobody is enrolled at this dojo yet."
+msgstr "该道场目前还没有注册学员。"
+
+#: templates/attendance/kiosk.html:100
+msgid "Undo check-in?"
+msgstr "要撤销签到吗？"
+
+#: templates/attendance/kiosk.html:106
+msgid "Keep checked in"
+msgstr "保留签到"
+
+#: templates/attendance/kiosk.html:110
+msgid "Undo check-in"
+msgstr "撤销签到"
+
+#: templates/attendance/kiosk.html:120
+msgid "Instructor password to finish"
+msgstr "请输入教练密码以结束"
+
+#: templates/attendance/kiosk.html:127 templates/attendance/kiosk.html:132
+#: templates/auth/_setup_field.html:9 templates/auth/_setup_field.html:14
+#: templates/auth/login.html:54 templates/auth/login.html:59
+#: templates/auth/mfa_setup.html:37 templates/auth/mfa_setup.html:42
+#: templates/auth/mfa_setup.html:68 templates/auth/mfa_setup.html:73
+#: templates/auth/mfa_setup.html:95 templates/auth/mfa_setup.html:100
+#: templates/auth/password_change.html:34
+#: templates/auth/password_change.html:39 templates/scheduling/calendar.html:38
+msgid "Show"
+msgstr "显示"
+
+#: templates/attendance/kiosk.html:128 templates/auth/_setup_field.html:10
+#: templates/auth/login.html:55 templates/auth/mfa_setup.html:38
+#: templates/auth/mfa_setup.html:69 templates/auth/mfa_setup.html:96
+#: templates/auth/password_change.html:35
+msgid "Hide"
+msgstr "隐藏"
+
+#: templates/attendance/kiosk.html:136
+msgid "Finish"
+msgstr "结束"
+
+#: templates/attendance/kiosk.html:140
+msgid "Check-in stays open until you finish, so the device can be passed around safely."
+msgstr "在您主动结束前，签到界面将一直锁定开启，您可以放心把设备交给学员轮流使用。"
+
+#: templates/attendance/kiosk_scan.html:4
+msgid "Confirm check-in"
+msgstr "确认签到"
+
+#: templates/attendance/kiosk_scan.html:10
+msgid "QR card scanned"
+msgstr "已扫描二维码卡片"
+
+#: templates/attendance/kiosk_scan.html:22
+msgid "This student is already checked in."
+msgstr "该学员已完成签到。"
+
+#: templates/attendance/kiosk_scan.html:25
+msgid "Return to check-in"
+msgstr "返回签到界面"
+
+#: templates/attendance/kiosk_scan.html:30
+msgid "Attendance has already been recorded for this student. Confirming will mark them present."
+msgstr "该学员此前已有考勤记录。点击确认将其标记为出勤。"
+
+#: templates/attendance/kiosk_scan.html:33
+msgid "Confirm that this student is present."
+msgstr "确认该学员出勤。"
+
+#: templates/attendance/kiosk_scan.html:41 templates/events/form.html:28
+#: templates/identity/account_edit.html:34
+#: templates/identity/person_delete.html:63
+#: templates/identity/person_edit.html:34
+#: templates/scheduling/class_template_form.html:55
+#: templates/students/list.html:206
+msgid "Cancel"
+msgstr "取消"
+
+#: templates/attendance/qr_cards.html:4 templates/students/list.html:18
+msgid "Print QR cards"
+msgstr "打印二维码卡片"
+
+#: templates/attendance/qr_cards.html:10
+msgid "Printable QR cards"
+msgstr "可打印的二维码卡片"
+
+#: templates/attendance/qr_cards.html:12
+msgid "Print these cards, then scan them with the instructor's device while check-in is open. The scan page always asks for confirmation before recording attendance."
+msgstr "打印这些卡片，在开启自助签到时用教练设备扫描即可。扫码页面在保存考勤前总会先请您确认。"
+
+#: templates/attendance/qr_cards.html:14
+msgid "Use your browser's print command when you are ready."
+msgstr "准备好后，请使用浏览器的打印命令进行打印。"
+
+#: templates/attendance/qr_cards.html:18
+msgid "Student QR cards"
+msgstr "学员二维码卡片"
+
+#: templates/attendance/qr_cards.html:25
+#, python-format
+msgid "QR check-in card for %(name)s"
+msgstr "%(name)s 的二维码签到卡"
+
+#: templates/attendance/qr_cards.html:28
+msgid "Scan on the instructor's check-in device."
+msgstr "请在教练的签到设备上扫描此码。"
+
+#: templates/attendance/qr_cards.html:34
+msgid "No students are available for QR cards."
+msgstr "当前没有可生成二维码卡片的学员。"
+
+#: templates/attendance/roster.html:6
+msgid "Roster"
+msgstr "点名册"
+
+#: templates/attendance/roster.html:32
+msgid "This is a missed class. Record the whole roster from memory, then save."
+msgstr "这是一节之前漏点的课。请凭记忆勾选全班考勤，完成后点击保存。"
+
+#: templates/attendance/roster.html:45
+msgid "Let students check themselves in"
+msgstr "让学员自助签到"
+
+#: templates/attendance/roster.html:48
+msgid "Opens a full-screen grid of faces and locks this device to it, so you can pass it down the line. Your password ends it."
+msgstr "打开全屏照片墙并将设备锁定在该页面，方便排成一列依次点击。输入您的密码即可退出。"
+
+#: templates/attendance/roster.html:61
+msgid "All attendance saved"
+msgstr "所有考勤已保存"
+
+#: templates/attendance/roster.html:62
+msgid "Saving…"
+msgstr "正在保存…"
+
+#: templates/attendance/roster.html:63
+#, python-brace-format
+msgid "{n} waiting to save when online"
+msgstr "有 {n} 条将在联网后自动保存"
+
+#: templates/attendance/roster.html:64
+msgid "Offline — marks are saved on this device"
+msgstr "离线状态 — 考勤已暂存在本设备上"
+
+#: templates/attendance/roster.html:65
+#, python-brace-format
+msgid "{n} conflict(s) — reload to review"
+msgstr "发现 {n} 条冲突 — 请刷新页面核对"
+
+#: templates/attendance/roster.html:66
+msgid "Restored unsaved marks from this device"
+msgstr "已恢复本设备上尚未保存的考勤记录"
+
+#: templates/attendance/roster.html:73
+msgid "Checking sync state…"
+msgstr "正在检查同步状态…"
+
+#: templates/attendance/roster.html:77
+msgid "Discard conflicted offline changes and reload"
+msgstr "放弃存在冲突的离线修改并刷新页面"
+
+#: templates/attendance/roster.html:85
+msgid "Mark all present"
+msgstr "全部标为出勤"
+
+#: templates/attendance/roster.html:89 templates/scheduling/calendar.html:68
+#: templates/students/list.html:67 templates/students/list.html:101
+msgid "Clear"
+msgstr "清空"
+
+#: templates/attendance/roster.html:97
+#, python-brace-format
+msgid "{marked} of {total} marked"
+msgstr "已标记 {marked} / {total}"
+
+#: templates/attendance/roster.html:98
+#, python-format
+msgid "%(marked)s of %(total)s marked"
+msgstr "已标记 %(marked)s / %(total)s"
+
+#: templates/attendance/roster.html:107
+msgid "visiting"
+msgstr "访客"
+
+#: templates/attendance/roster.html:142
+msgid "Save attendance"
+msgstr "保存考勤"
+
+#: templates/attendance/roster.html:147
+msgid "You can view this roster but not change it."
+msgstr "您可以查看此点名册，但无权修改。"
+
+#: templates/attendance/summary.html:15
+msgid "From"
+msgstr "开始日期"
+
+#: templates/attendance/summary.html:20
+msgid "To"
+msgstr "结束日期"
+
+#: templates/attendance/summary.html:34
+msgid "Attendance rate"
+msgstr "出勤率"
+
+#: templates/attendance/summary.html:37
+#, python-format
+msgid "%(attended)s attended of %(total)s records"
+msgstr "共 %(total)s 条记录，出勤 %(attended)s 次"
+
+#: templates/attendance/summary.html:49
+msgid "Attended"
+msgstr "已出勤"
+
+#: templates/attendance/summary.html:69
+msgid "No attendance recorded in this period."
+msgstr "此时间段内暂无考勤记录。"
+
+#: templates/attendance/today.html:7
+msgid "Today's classes"
+msgstr "今日课程"
+
+#: templates/attendance/today.html:28
+#, python-format
+msgid "%(count)s marked"
+msgstr "已标记 %(count)s 人"
+
+#: templates/attendance/today.html:31
+msgid "Take attendance"
+msgstr "开始点名"
+
+#: templates/attendance/today.html:39
+msgid "No classes scheduled today."
+msgstr "今天没有安排课程。"
+
+#: templates/attendance/today.html:45
+msgid "Find a student"
+msgstr "查找学员"
+
+#: templates/attendance/today.html:47 templates/attendance/today.html:49
+msgid "Student name or phone"
+msgstr "学员姓名或手机号"
+
+#: templates/attendance/today.html:52 templates/students/list.html:63
+msgid "Search"
+msgstr "搜索"
+
+#: templates/attendance/today.html:61
+msgid "Not yet marked"
+msgstr "尚未点名"
+
+#: templates/auth/first_run.html:9 templates/auth/first_run.html:13
+msgid "Set up BokyDojo"
+msgstr "初始化设置 BokyDojo"
+
+#: templates/auth/first_run.html:14
+msgid "Create your school, first dojo, and administrator account."
+msgstr "创建您的机构、首个道场以及管理员账号。"
+
+#: templates/auth/first_run.html:23
+msgid "Your school and dojo"
+msgstr "您的机构与道场"
+
+#: templates/auth/first_run.html:28
+msgid "Region and advanced defaults"
+msgstr "地区与高级默认设置"
+
+#: templates/auth/first_run.html:42
+msgid "Owner account"
+msgstr "管理员账号"
+
+#: templates/auth/first_run.html:54
+msgid "Deployment verification"
+msgstr "部署验证"
+
+#: templates/auth/first_run.html:59
+msgid "Create installation"
+msgstr "完成创建"
+
+#: templates/auth/login.html:6 templates/auth/login.html:66
+#: templates/auth/password_reset_complete.html:11
+msgid "Sign in"
+msgstr "登录"
+
+#: templates/auth/login.html:18
+msgid "Dojo management"
+msgstr "道场管理"
+
+#: templates/auth/login.html:47
+msgid "Password"
+msgstr "密码"
+
+#: templates/auth/login.html:70
+msgid "Forgot your password?"
+msgstr "忘记密码？"
+
+#: templates/auth/login.html:71
+msgid "Set up this installation"
+msgstr "初始化此系统"
+
+#: templates/auth/mfa_challenge.html:4 templates/auth/mfa_challenge.html:9
+msgid "Verification code"
+msgstr "验证码"
+
+#: templates/auth/mfa_challenge.html:10
+msgid "Enter the six-digit code from your authenticator app, or a recovery code."
+msgstr "请输入身份验证器应用中的 6 位数字验证码，或输入一个备用恢复码。"
+
+#: templates/auth/mfa_challenge.html:18
+msgid "Code"
+msgstr "验证码"
+
+#: templates/auth/mfa_challenge.html:22
+msgid "Verify"
+msgstr "验证"
+
+#: templates/auth/mfa_challenge.html:26
+msgid "Lost your phone?"
+msgstr "手机不在身边或遗失了？"
+
+#: templates/auth/mfa_challenge.html:28
+msgid "You can type one of your printed backup recovery codes into the box above instead of the 6-digit number."
+msgstr "您可以在上方输入框中填入任一打印保存的备用恢复码，代替 6 位动态数字。"
+
+#: templates/auth/mfa_challenge.html:29
+msgid "If you do not have your backup codes, ask a dojo administrator to open your profile and reset two-step verification."
+msgstr "如果您手边也没有备用恢复码，请联系道场管理员打开您的个人档案并为您重置两步验证。"
+
+#: templates/auth/mfa_challenge.html:32
+#: templates/auth/password_reset_request.html:24
+msgid "Back to sign in"
+msgstr "返回登录页面"
+
+#: templates/auth/mfa_recovery_codes.html:6
+msgid "Recovery codes"
+msgstr "恢复码"
+
+#: templates/auth/mfa_recovery_codes.html:11
+msgid "Save your recovery codes"
+msgstr "保存您的备用恢复码"
+
+#: templates/auth/mfa_recovery_codes.html:13
+msgid "These codes are shown once. Store them somewhere secure; each code can be used only once."
+msgstr "这些恢复码仅显示这一次。请妥善保存在安全的地方；每个恢复码只能使用一次。"
+
+#: templates/auth/mfa_recovery_codes.html:20
+msgid "Print backup codes"
+msgstr "打印备用恢复码"
+
+#: templates/auth/mfa_recovery_codes.html:22
+msgid "I have saved them"
+msgstr "我已妥善保存"
+
+#: templates/auth/mfa_setup.html:14
+msgid "Two-step verification is active on this account."
+msgstr "本账号已开启两步验证。"
+
+#: templates/auth/mfa_setup.html:17 templates/auth/mfa_setup.html:108
+#: templates/auth/mfa_setup.html:195
+msgid "Return to BokyDojo"
+msgstr "返回 BokyDojo"
+
+#: templates/auth/mfa_setup.html:22 templates/auth/mfa_setup.html:47
+msgid "Generate new backup codes"
+msgstr "重新生成备用恢复码"
+
+#: templates/auth/mfa_setup.html:28
+msgid "This replaces any old backup codes with a fresh printable list."
+msgstr "这会作废所有旧备用码，并生成一份全新的可打印列表。"
+
+#: templates/auth/mfa_setup.html:31 templates/auth/mfa_setup.html:62
+#: templates/auth/mfa_setup.html:89
+msgid "Current password"
+msgstr "当前密码"
+
+#: templates/auth/mfa_setup.html:53 templates/auth/mfa_setup.html:78
+msgid "Turn off two-step verification"
+msgstr "关闭两步验证"
+
+#: templates/auth/mfa_setup.html:59
+msgid "Enter your current password to turn off two-step verification on this account."
+msgstr "请输入当前密码，以在本账号上关闭两步验证。"
+
+#: templates/auth/mfa_setup.html:83
+msgid "Add an authenticator app to protect this account."
+msgstr "添加身份验证器应用来保护您的账号。"
+
+#: templates/auth/mfa_setup.html:104
+msgid "Set up authenticator"
+msgstr "设置身份验证器"
+
+#: templates/auth/mfa_setup.html:123
+msgid "Scan the square below with an app on your phone. It will then show you a 6-digit code that changes every 30 seconds."
+msgstr "请使用手机上的验证器应用扫描下方方框二维码。之后它会每 30 秒生成一个变化一次的 6 位数字代码。"
+
+#: templates/auth/mfa_setup.html:128
+msgid "What's this? — step-by-step help"
+msgstr "这是什么？ — 一步步图文指南"
+
+#: templates/auth/mfa_setup.html:132
+msgid "This adds a second lock to your account. Even if somebody learns your password, they still cannot get in without your phone."
+msgstr "这能为您的账号加上第二把锁。即使别人知道了您的密码，没有您的手机依然无法登录。"
+
+#: templates/auth/mfa_setup.html:134
+msgid "On your phone, once:"
+msgstr "在手机上只需操作一次："
+
+#: templates/auth/mfa_setup.html:137
+msgid "Open the app store — the App Store on an iPhone, the Play Store on an Android phone."
+msgstr "打开应用商店 — iPhone 请打开 App Store，安卓手机请打开 Play Store 或系统应用市场。"
+
+#: templates/auth/mfa_setup.html:139
+msgid "Search for Google Authenticator and install it. It is free. Microsoft Authenticator or Authy work exactly the same way if you already have one."
+msgstr "搜索 Google Authenticator（或“谷歌验证器”）并安装，它是免费的。如果您已经有 Microsoft Authenticator 或 Authy，用法完全相同。"
+
+#: templates/auth/mfa_setup.html:141
+msgid "Open the app. If it asks you to sign in to a Google account, you can skip that."
+msgstr "打开应用。如果它提示您登录 Google 账号，可以直接跳过。"
+
+#: templates/auth/mfa_setup.html:143
+msgid "Then, to add this account:"
+msgstr "接下来添加本账号："
+
+#: templates/auth/mfa_setup.html:146
+msgid "In the app, tap the + button, then choose \\"
+msgstr ""
+
+#: templates/auth/mfa_setup.html:148
+msgid "Point your phone's camera at the square on this page."
+msgstr "将手机摄像头对准本页面上的二维码方框。"
+
+#: templates/auth/mfa_setup.html:150
+msgid "The app now shows a 6-digit number. Type it into the box below and press the button."
+msgstr "此时应用上会显示一个 6 位数字。把它输入下方输入框并点击按钮即可。"
+
+#: templates/auth/mfa_setup.html:153
+msgid "That's it. From now on, when you sign in, open the app and type whatever 6-digit number it is showing at that moment."
+msgstr "大功告成！今后每次登录时，只需打开该应用并输入当时显示的 6 位数字即可。"
+
+#: templates/auth/mfa_setup.html:156
+msgid "Two things worth knowing"
+msgstr "两点小提示"
+
+#: templates/auth/mfa_setup.html:158
+msgid "The number changes every 30 seconds — that is normal, just use the one showing right now. And if your camera will not scan, tap \\"
+msgstr ""
+
+#: templates/auth/mfa_setup.html:168
+msgid "QR code for setting up two-step verification"
+msgstr "用于设置两步验证的二维码"
+
+#: templates/auth/mfa_setup.html:172
+msgid "Can't scan it? Type this instead"
+msgstr "无法扫码？请改为手动输入此密钥"
+
+#: templates/auth/mfa_setup.html:175
+msgid "Advanced provisioning URI"
+msgstr "高级配置 URI"
+
+#: templates/auth/mfa_setup.html:186
+msgid "The 6-digit code from your app"
+msgstr "应用显示的 6 位数字验证码"
+
+#: templates/auth/mfa_setup.html:191
+msgid "Verify and enable"
+msgstr "验证并启用"
+
+#: templates/auth/password_change.html:6 templates/auth/password_change.html:9
+msgid "Choose a password"
+msgstr "请设置您自己的密码"
+
+#: templates/auth/password_change.html:13
+msgid "You are signed in with a temporary password."
+msgstr "您当前使用的是临时密码登录。"
+
+#: templates/auth/password_change.html:14
+msgid "Somebody else issued it and knows what it is, so choose your own before carrying on."
+msgstr "由于该临时密码是由他人签发并知晓的，继续使用前请先改为您自己的新密码。"
+
+#: templates/auth/password_change.html:17
+msgid "Change the password you sign in with."
+msgstr "修改您用于登录的密码。"
+
+#: templates/auth/password_change.html:47
+msgid "Save password"
+msgstr "保存密码"
+
+#: templates/auth/password_reset_complete.html:4
+#: templates/auth/password_reset_complete.html:9
+msgid "Password changed"
+msgstr "密码已修改"
+
+#: templates/auth/password_reset_complete.html:10
+msgid "Your password has been changed. Sign in with the new password."
+msgstr "您的密码已成功修改，请使用新密码重新登录。"
+
+#: templates/auth/password_reset_confirm.html:4
+#: templates/auth/password_reset_confirm.html:9
+msgid "Choose a new password"
+msgstr "设置新密码"
+
+#: templates/auth/password_reset_confirm.html:16
+msgid "New password"
+msgstr "新密码"
+
+#: templates/auth/password_reset_confirm.html:21
+msgid "Confirm new password"
+msgstr "确认新密码"
+
+#: templates/auth/password_reset_request.html:4
+#: templates/auth/password_reset_request.html:9
+msgid "Reset password"
+msgstr "重置密码"
+
+#: templates/auth/password_reset_request.html:13
+msgid "Enter your account email address. If this dojo does not use email, ask an organisation administrator to issue a temporary password instead."
+msgstr "请输入您的账号邮箱地址。如果本道场未使用邮箱登录，请联系机构管理员为您签发一个临时密码。"
+
+#: templates/auth/password_reset_request.html:21
+msgid "Send reset instructions"
+msgstr "发送重置说明"
+
+#: templates/consent/_decision_form.html:32
+msgid "Record revocation"
+msgstr "记录撤回操作"
+
+#: templates/consent/_decision_form.html:37
+msgid "Record consent"
+msgstr "记录授权同意"
+
+#: templates/consent/_decision_form.html:43
+#, python-format
+msgid "No authorised signer is available. Add a custodial guardian, or the student must be at least %(age)s."
+msgstr "暂无可用授权签署人。请添加拥有监护权的监护人，或学员本人需年满 %(age)s 岁。"
+
+#: templates/consent/medical.html:4 templates/consent/medical.html:8
+#: templates/students/detail.html:19 templates/students/list.html:167
+msgid "Medical consent"
+msgstr "医疗信息授权"
+
+#: templates/consent/medical.html:12
+msgid "This is a separate, explicit medical-data decision. It does not grant a waiver, marketing permission, photo permission, or general terms."
+msgstr "这是专门且独立的医疗数据授权决定，并不代表签署免责声明、营销许可、拍照许可或其他通用条款。"
+
+#: templates/consent/medical.html:18 templates/consent/photo.html:18
+#: templates/consent/waiver.html:18
+#, python-format
+msgid "Version %(version)s"
+msgstr "版本 %(version)s"
+
+#: templates/consent/medical.html:25
+msgid "Current decision: consent granted."
+msgstr "当前状态：已授权同意。"
+
+#: templates/consent/medical.html:25
+msgid "Current decision: consent revoked."
+msgstr "当前状态：已撤回同意。"
+
+#: templates/consent/medical.html:26 templates/consent/photo.html:26
+#: templates/consent/waiver.html:32
+#, python-format
+msgid "Recorded %(at)s."
+msgstr "记录于 %(at)s。"
+
+#: templates/consent/photo.html:4 templates/students/detail.html:20
+msgid "Photo consent"
+msgstr "照片授权"
+
+#: templates/consent/photo.html:7 templates/students/photo_upload.html:7
+msgid "Student profile"
+msgstr "学员档案"
+
+#: templates/consent/photo.html:8
+msgid "Photo and video consent"
+msgstr "照片与视频使用授权"
+
+#: templates/consent/photo.html:12
+msgid "This is a separate, explicit decision. It does not grant medical consent, a liability waiver, marketing consent, or general terms."
+msgstr "这是专门且独立的授权决定，并不代表医疗数据授权、免责声明、营销许可或其他通用条款。"
+
+#: templates/consent/photo.html:25
+msgid "Current decision: photo consent granted."
+msgstr "当前状态：已同意照片授权。"
+
+#: templates/consent/photo.html:25
+msgid "Current decision: photo consent revoked. Existing photographs are no longer displayed."
+msgstr "当前状态：已撤回照片授权。现有照片已停止展示。"
+
+#: templates/consent/waiver.html:4 templates/consent/waiver.html:8
+msgid "Sign waiver"
+msgstr "签署免责声明"
+
+#: templates/consent/waiver.html:12
+msgid "Read this exact version before signing. A later document version requires a new decision."
+msgstr "签署前请阅读此确切版本的内容。若文档升级为新版本，需要重新签署。"
+
+#: templates/consent/waiver.html:24
+msgid "Download the attached waiver"
+msgstr "下载随附的免责声明文档"
+
+#: templates/consent/waiver.html:31
+msgid "Current decision: waiver accepted."
+msgstr "当前状态：已接受免责声明。"
+
+#: templates/consent/waiver.html:31
+msgid "Current decision: waiver revoked."
+msgstr "当前状态：已撤回免责声明。"
+
+#: templates/events/attendees.html:10 templates/events/attendees.html:17
+#: templates/events/detail.html:97
+msgid "Who is coming"
+msgstr "参加人员名单"
+
+#: templates/events/attendees.html:19
+msgid "Download spreadsheet"
+msgstr "下载电子表格"
+
+#: templates/events/attendees.html:28 templates/events/detail.html:113
+msgid "Replies"
+msgstr "报名回复"
+
+#: templates/events/attendees.html:32
+msgid "People expected"
+msgstr "预计总人数"
+
+#: templates/events/attendees.html:46
+msgid "Contact"
+msgstr "联系方式"
+
+#: templates/events/attendees.html:53
+msgid "no longer asked"
+msgstr "已不再询问"
+
+#: templates/events/attendees.html:58
+msgid "Attached"
+msgstr "已附文件"
+
+#: templates/events/attendees.html:74
+msgid "file"
+msgstr "文件"
+
+#: templates/events/attendees.html:84
+msgid "These people are not members — this is what they typed into the reply form."
+msgstr "这些人并非本馆正式会员 — 以下是他们在回复表单中填写的信息。"
+
+#: templates/events/attendees.html:88
+msgid "Nobody has replied yet."
+msgstr "目前还没有人回复。"
+
+#: templates/events/detail.html:13 templates/identity/_profile_panels.html:48
+#: templates/students/_detail_tab.html:52
+msgid "Edit"
+msgstr "编辑"
+
+#: templates/events/detail.html:27
+msgid "The invitation"
+msgstr "活动邀请函"
+
+#: templates/events/detail.html:30
+msgid "Share this link"
+msgstr "分享此链接"
+
+#: templates/events/detail.html:34
+msgid "This event is public: search engines are allowed to list it, and anybody may open it."
+msgstr "此活动为公开活动：允许搜索引擎收录，任何人都可以打开浏览。"
+
+#: templates/events/detail.html:38
+msgid "Only people you send this link to can open it, and search engines are asked to ignore it. Treat it like a password — anyone who has it can see the event and reply."
+msgstr "仅收到您此链接的人才能打开，且已设置屏蔽搜索引擎收录。请像保管密码一样保护好此链接 — 拥有它的人都能查看活动并报名。"
+
+#: templates/events/detail.html:43
+msgid "Not published yet. Nobody can open the link until you publish it."
+msgstr "尚未发布。在您点击发布之前，任何人都无法打开该链接。"
+
+#: templates/events/detail.html:52
+msgid "Unpublish"
+msgstr "取消发布"
+
+#: templates/events/detail.html:52
+msgid "Publish"
+msgstr "发布"
+
+#: templates/events/detail.html:58
+msgid "Issue a new link"
+msgstr "重新生成链接"
+
+#: templates/events/detail.html:62
+msgid "Issuing a new link stops the old one working — use it if a link went to the wrong people."
+msgstr "生成新链接会使旧链接立即失效 — 如果链接不小心发给了错误对象，请使用此操作。"
+
+#: templates/events/detail.html:72 templates/events/public.html:68
+msgid "When"
+msgstr "时间"
+
+#: templates/events/detail.html:78 templates/events/public.html:76
+msgid "Where"
+msgstr "地点"
+
+#: templates/events/detail.html:86
+msgid "Places"
+msgstr "名额"
+
+#: templates/events/detail.html:87
+msgid "coming"
+msgstr "人参加"
+
+#: templates/events/detail.html:93
+msgid "The reply form"
+msgstr "报名表单"
+
+#: templates/events/detail.html:99
+msgid "the list, and a spreadsheet to download"
+msgstr "查看名单并下载电子表格"
+
+#: templates/events/detail.html:104
+msgid "Change what the form asks"
+msgstr "修改表单询问内容"
+
+#: templates/events/detail.html:106
+msgid "add your own questions"
+msgstr "添加您自己的问题"
+
+#: templates/events/detail.html:126
+msgid "delete"
+msgstr "删除"
+
+#: templates/events/detail.html:133
+msgid "These people are not members — this is what they typed into the form. Delete a reply if somebody asks you to."
+msgstr "这些人并非本馆正式会员 — 以下是他们在表单中填写的内容。如对方提出请求，请删除对应回复。"
+
+#: templates/events/detail.html:136
+msgid "No replies yet."
+msgstr "暂无回复。"
+
+#: templates/events/form.html:4 templates/events/form.html:12
+#: templates/events/list.html:11
+msgid "Add an event"
+msgstr "添加活动"
+
+#: templates/events/form.html:9 templates/identity/account_edit.html:8
+#: templates/identity/person_edit.html:8
+msgid "Back"
+msgstr "返回"
+
+#: templates/events/form.html:12
+msgid "Edit event"
+msgstr "编辑活动"
+
+#: templates/events/form.html:15
+msgid "Everything here appears on the invitation, and nothing else does."
+msgstr "此处填写的所有内容都会展示在邀请函上，未填写的内容不会显示。"
+
+#: templates/events/form.html:26 templates/identity/account_edit.html:32
+#: templates/identity/dojo_form.html:50 templates/identity/person_edit.html:32
+#: templates/scheduling/class_template_form.html:53
+msgid "Save"
+msgstr "保存"
+
+#: templates/events/form_builder.html:4 templates/events/form_builder.html:10
+msgid "Reply form"
+msgstr "报名表单"
+
+#: templates/events/form_builder.html:12
+msgid "Everyone is asked for their name, contact details and how many are coming. Add anything else this event needs."
+msgstr "系统默认会询问姓名、联系方式和参加人数。请按活动需要添加其余问题。"
+
+#: templates/events/form_builder.html:16
+msgid "Always asked"
+msgstr "固定必填项"
+
+#: templates/events/form_builder.html:18
+msgid "Their name"
+msgstr "填写人姓名"
+
+#: templates/events/form_builder.html:19
+msgid "Email or phone"
+msgstr "邮箱或手机"
+
+#: templates/events/form_builder.html:20
+msgid "How many people are coming"
+msgstr "参加人数"
+
+#: templates/events/form_builder.html:26
+msgid "Your questions"
+msgstr "自定义问题"
+
+#: templates/events/form_builder.html:42
+#: templates/identity/_profile_panels.html:136
+#: templates/identity/dojo_form.html:108 templates/ranks/ladder_detail.html:67
+msgid "remove"
+msgstr "移除"
+
+#: templates/events/form_builder.html:47
+msgid "No extra questions yet."
+msgstr "尚未添加额外问题。"
+
+#: templates/events/form_builder.html:52
+msgid "Removing a question stops it being asked. Answers people already gave are kept and still appear in the list and the spreadsheet."
+msgstr "移除问题后，新报名的人将不再看到该问题；此前大家已填写的回答仍会保留在名单和导出的表格中。"
+
+#: templates/events/form_builder.html:66
+msgid "Add a question"
+msgstr "添加问题"
+
+#: templates/events/form_builder.html:68
+msgid "Ask only for what you actually need on the day. Anything you ask here is personal information given to you by someone outside your organisation, and you are responsible for keeping it."
+msgstr "请仅询问当天活动真正需要的信息。您在这里收集的信息来自机构外部人员的个人资料，您有责任妥善保管。"
+
+#: templates/events/form_builder.html:75
+msgid "Add question"
+msgstr "添加问题"
+
+#: templates/events/form_builder.html:82
+msgid "See the form as people will"
+msgstr "预览访客看到的表单"
+
+#: templates/events/list.html:16
+msgid "Gradings, competitions, seminars — anything with a date and a guest list. Each one can produce an invitation people reply to."
+msgstr "考级、比赛、讲习班 — 任何有日期和报名名单的活动，都可以生成邀请函供大家在线报名。"
+
+#: templates/events/list.html:19
+msgid "Coming up"
+msgstr "即将开始"
+
+#: templates/events/list.html:36
+msgid "draft"
+msgstr "草稿"
+
+#: templates/events/list.html:40
+#, python-format
+msgid "%(counter)s reply"
+msgid_plural "%(counter)s replies"
+msgstr[0] "%(counter)s 条回复"
+
+#: templates/events/list.html:46
+msgid "Nothing coming up."
+msgstr "近期没有活动。"
+
+#: templates/events/list.html:51
+msgid "Past"
+msgstr "已结束"
+
+#: templates/events/public.html:88
+msgid "Open in Google Maps"
+msgstr "在 Google 地图中打开"
+
+#: templates/events/public.html:108
+msgid "Pay with this link"
+msgstr "通过此链接付款"
+
+#: templates/events/public.html:113
+msgid "or scan to pay"
+msgstr "或扫码付款"
+
+#: templates/events/public.html:129
+msgid "Thank you — your reply has been received."
+msgstr "谢谢 — 您的报名回复已收到。"
+
+#: templates/events/public.html:131
+msgid "There is nothing else to do. Keep this page if you want the details to hand."
+msgstr "无需进行其他操作。如需随时查看详情，请保存或留存此页面。"
+
+#: templates/events/public.html:136
+msgid "Too many replies from here just now."
+msgstr "当前来自此处的提交过于频繁。"
+
+#: templates/events/public.html:137
+msgid "Please try again a little later."
+msgstr "请稍后再试。"
+
+#: templates/events/public.html:142
+msgid "Let us know you are coming"
+msgstr "告诉我们您要参加"
+
+#: templates/events/public.html:144
+msgid "We only use this to know who to expect."
+msgstr "我们收集这些信息仅用于统计预计到场人数与联系。"
+
+#: templates/events/public.html:160
+msgid "Send my reply"
+msgstr "发送我的回复"
+
+#: templates/help/index.html:15
+msgid "Step-by-step guides for everything in BokyDojo. Pick whatever you are trying to do."
+msgstr "BokyDojo 各项功能的分步使用指南。请点击您需要完成的操作。"
+
+#: templates/help/index.html:28
+msgid "Still stuck? Nothing here can break the system permanently — every change is recorded and can be undone by an administrator."
+msgstr "还是拿不准？这里的操作都不会永久破坏系统 — 每一项修改都会留下记录，管理员都可以撤销恢复。"
+
+#: templates/identity/_profile_panels.html:21
+#, python-format
+msgid "Goes by %(name)s"
+msgstr "常用称呼：%(name)s"
+
+#: templates/identity/_profile_panels.html:34
+msgid "Upload"
+msgstr "上传"
+
+#: templates/identity/_profile_panels.html:38
+msgid "JPEG, PNG, GIF, or WebP. Location data is stripped from the file when it is stored."
+msgstr "支持 JPEG、PNG、GIF 或 WebP。保存时会自动清除文件中的位置信息。"
+
+#: templates/identity/_profile_panels.html:78
+#: templates/identity/org_settings.html:83
+msgid "Dojos"
+msgstr "道场"
+
+#: templates/identity/_profile_panels.html:84
+msgid "Not attached to a dojo."
+msgstr "尚未归属任何道场。"
+
+#: templates/identity/_profile_panels.html:89
+msgid "Grades"
+msgstr "段位"
+
+#: templates/identity/_profile_panels.html:101
+msgid "Unranked style"
+msgstr "无段位流派"
+
+#: templates/identity/_profile_panels.html:147
+msgid "No style tracks yet — enrol them in a dojo and its styles apply."
+msgstr "尚无流派学习轨迹 — 请为其注册所属道场，该道场教授的流派就会自动添加。"
+
+#: templates/identity/_profile_panels.html:149
+msgid "No grade recorded."
+msgstr "暂无段位记录。"
+
+#: templates/identity/_profile_panels.html:162
+msgid "Record a grade"
+msgstr "记录段位"
+
+#: templates/identity/_profile_panels.html:172
+msgid "Save grade"
+msgstr "保存段位"
+
+#: templates/identity/_profile_panels.html:176
+msgid "Leave this alone for styles that do not use belts."
+msgstr "不设腰带段位的流派请保持此处不变。"
+
+#: templates/identity/_profile_panels.html:183
+msgid "Grades are awarded by an instructor or administrator."
+msgstr "段位由教练或管理员授予。"
+
+#: templates/identity/_profile_panels.html:187
+msgid "Which dojos somebody belongs to is set from the Dojos and Students pages."
+msgstr "人员所属的道场请在“道场”和“学员”页面中进行设置。"
+
+#: templates/identity/account.html:4 templates/identity/account.html:7
+msgid "My profile"
+msgstr "我的个人资料"
+
+#: templates/identity/account.html:10
+msgid "Security settings"
+msgstr "安全设置"
+
+#: templates/identity/account.html:11
+msgid "password and two-factor authentication."
+msgstr "密码与两步验证。"
+
+#: templates/identity/account_edit.html:4
+#: templates/identity/account_edit.html:10
+#: templates/identity/person_edit.html:4 templates/identity/person_edit.html:10
+msgid "Edit details"
+msgstr "编辑资料"
+
+#: templates/identity/dojo_form.html:8 templates/identity/org_settings.html:12
+#: templates/identity/org_settings.html:16 templates/identity/style_form.html:8
+#: templates/ranks/style_detail.html:8
+msgid "Organisation settings"
+msgstr "机构设置"
+
+#: templates/identity/dojo_form.html:32
+msgid "Styles taught here"
+msgstr "本道场教授的流派"
+
+#: templates/identity/dojo_form.html:42 templates/identity/staff_form.html:51
+msgid "No styles exist yet."
+msgstr "尚无任何流派。"
+
+#: templates/identity/dojo_form.html:43
+msgid "Add one first"
+msgstr "先添加一个流派"
+
+#: templates/identity/dojo_form.html:50
+msgid "Create dojo"
+msgstr "创建道场"
+
+#: templates/identity/dojo_form.html:68
+msgid "Weekly timetable"
+msgstr "每周固定课表"
+
+#: templates/identity/dojo_form.html:70
+#: templates/scheduling/class_template_form.html:4
+#: templates/scheduling/class_template_form.html:11
+msgid "Add a class"
+msgstr "添加课程"
+
+#: templates/identity/dojo_form.html:74
+msgid "The classes that run here every week. Adding one fills the calendar for the next couple of months."
+msgstr "每周在本道场循环开设的课程。添加一门课程会自动排好未来几个月的日历。"
+
+#: templates/identity/dojo_form.html:87
+msgid "ended"
+msgstr "已停课"
+
+#: templates/identity/dojo_form.html:89
+msgid "not started yet"
+msgstr "尚未开始"
+
+#: templates/identity/dojo_form.html:94
+msgid "No days set"
+msgstr "未设置上课日"
+
+#: templates/identity/dojo_form.html:103
+msgid "edit"
+msgstr "编辑"
+
+#: templates/identity/dojo_form.html:116
+msgid "No classes on the timetable yet."
+msgstr "课表中还没有课程。"
+
+#: templates/identity/dojo_form.html:125
+msgid "Fill the calendar now"
+msgstr "立即生成近期课表"
+
+#: templates/identity/dojo_form.html:128
+msgid "Classes appear automatically; use this if you want to see them straight away."
+msgstr "课程会自动陆续生成；如果您希望立刻看到，可点击此处手动生成。"
+
+#: templates/identity/org_settings.html:21
+msgid "Styles"
+msgstr "流派"
+
+#: templates/identity/org_settings.html:23 templates/identity/style_form.html:4
+#: templates/identity/style_form.html:10
+msgid "Add a style"
+msgstr "添加流派"
+
+#: templates/identity/org_settings.html:27
+msgid "The arts this organisation teaches. A dojo is tagged with the ones it runs, and enrolling a student there records them as training each one."
+msgstr "本机构教授的武术项目。为道场勾选所教授的流派后，在该道场注册的学员都会记录为正在训练对应项目。"
+
+#: templates/identity/org_settings.html:36
+msgid "Ranks"
+msgstr "段位"
+
+#: templates/identity/org_settings.html:37
+msgid "Ladders"
+msgstr "晋升表"
+
+#: templates/identity/org_settings.html:47
+msgid "graded"
+msgstr "采用段位制"
+
+#: templates/identity/org_settings.html:49
+#: templates/identity/org_settings.html:99
+msgid "unranked"
+msgstr "无段位制"
+
+#: templates/identity/org_settings.html:55
+msgid "no belts yet — define them"
+msgstr "暂无腰带 — 去设置"
+
+#: templates/identity/org_settings.html:65
+msgid "mark unranked"
+msgstr "设为无段位"
+
+#: templates/identity/org_settings.html:65
+msgid "mark graded"
+msgstr "设为段位制"
+
+#: templates/identity/org_settings.html:76
+msgid "No styles yet."
+msgstr "尚无任何流派。"
+
+#: templates/identity/org_settings.html:76
+msgid "Add the first one"
+msgstr "添加第一个流派"
+
+#: templates/identity/org_settings.html:89
+msgid "Each dojo teaches some of the styles above."
+msgstr "每个道场各自教授上方列出的部分流派。"
+
+#: templates/identity/org_settings.html:101
+msgid "no styles set — members here get no style track"
+msgstr "未设置流派 — 在此注册的成员不会获得任何流派轨迹"
+
+#: templates/identity/org_settings.html:108
+msgid "No dojos yet."
+msgstr "尚无道场。"
+
+#: templates/identity/org_settings.html:116
+msgid "Staff and roles"
+msgstr "员工与角色"
+
+#: templates/identity/org_settings.html:122
+msgid "Somebody may hold several roles — an administrator who also teaches, say."
+msgstr "一人可兼任多个角色 — 例如兼职授课的管理员。"
+
+#: templates/identity/org_settings.html:137
+msgid "no roles"
+msgstr "暂无角色"
+
+#: templates/identity/org_settings.html:145
+#, python-format
+msgid "%(counter)s role"
+msgid_plural "%(counter)s roles"
+msgstr[0] "%(counter)s 个角色"
+
+#: templates/identity/org_settings.html:149
+msgid "Nobody holds a staff role yet."
+msgstr "目前还没有人担任员工角色。"
+
+#: templates/identity/org_settings.html:157
+#: templates/identity/removed_people.html:4
+#: templates/identity/removed_people.html:10
+msgid "Removed people"
+msgstr "已移除人员"
+
+#: templates/identity/org_settings.html:159
+msgid "bring somebody back"
+msgstr "恢复某人"
+
+#: templates/identity/person_delete.html:12
+msgid "Remove"
+msgstr "移除"
+
+#: templates/identity/person_delete.html:19
+#, python-format
+msgid "Remove %(name)s?"
+msgstr "确定要移除 %(name)s 吗？"
+
+#: templates/identity/person_delete.html:21
+msgid "Read this before you confirm."
+msgstr "确认前请先阅读以下说明。"
+
+#: templates/identity/person_delete.html:26
+msgid "They disappear from the app"
+msgstr "对方会从日常界面中消失"
+
+#: templates/identity/person_delete.html:27
+msgid "Lists, searches, rosters and reports stop showing them."
+msgstr "各类列表、搜索结果、点名册与报表都将不再显示对方。"
+
+#: templates/identity/person_delete.html:30
+msgid "They cannot sign in any more"
+msgstr "对方将无法再登录"
+
+#: templates/identity/person_delete.html:31
+msgid "Any session they have open stops working straight away."
+msgstr "对方当前打开的任何会话都会立即失效。"
+
+#: templates/identity/person_delete.html:34
+msgid "Their history is kept"
+msgstr "其历史记录仍会保留"
+
+#: templates/identity/person_delete.html:36
+msgid "Attendance, grades and notes stay in the record. \\"
+msgstr ""
+
+#: templates/identity/person_delete.html:40
+msgid "You can undo this"
+msgstr "此操作随时可以撤销恢复"
+
+#: templates/identity/person_delete.html:41
+msgid "Settings has a list of removed people with a way to bring them back."
+msgstr "“设置”中有“已移除人员”列表，可随时将人员恢复回来。"
+
+#: templates/identity/person_delete.html:48
+msgid "This is a student — did you mean to archive them?"
+msgstr "对方是学员 — 您是想将其归档吗？"
+
+#: templates/identity/person_delete.html:50
+msgid "Archiving takes them off the active roll and leaves them findable. It is the usual thing to do when somebody stops training."
+msgstr "归档只是将其从在训名册移出，依然可以搜索查找到。学员暂停训练时通常应选择归档。"
+
+#: templates/identity/person_delete.html:53
+msgid "Go to their student page"
+msgstr "前往该学员页面"
+
+#: templates/identity/person_delete.html:61
+#, python-format
+msgid "Yes, remove %(name)s"
+msgstr "确定，移除 %(name)s"
+
+#: templates/identity/person_detail.html:22
+#: templates/identity/removed_people.html:8
+msgid "Organization settings"
+msgstr "机构设置"
+
+#: templates/identity/person_detail.html:34
+msgid "Temporary password"
+msgstr "临时密码"
+
+#: templates/identity/person_detail.html:57
+msgid "revoke"
+msgstr "撤销"
+
+#: templates/identity/person_detail.html:61
+msgid "No live roles."
+msgstr "暂无有效角色。"
+
+#: templates/identity/person_detail.html:67
+msgid "Add a role"
+msgstr "添加角色"
+
+#: templates/identity/person_detail.html:73
+msgid "Add role"
+msgstr "添加角色"
+
+#: templates/identity/person_detail.html:78
+msgid "Revoking keeps the record — who held what, and until when, is what an investigation asks months later."
+msgstr "撤销角色会保留历史记录 — 谁曾在何时拥有何种权限，日后若需追溯核查时都能完整查看。"
+
+#: templates/identity/person_detail.html:85
+msgid "Signing in"
+msgstr "登录"
+
+#: templates/identity/person_detail.html:87
+msgid "For an organisation with no email set up, or somebody locked out. They will have to choose their own password before they can use anything."
+msgstr "适用于未配置邮箱的机构或被锁定无法登录的员工。对方登录后必须先设定自己的新密码才能正常使用系统。"
+
+#: templates/identity/person_detail.html:92
+msgid "Issue a temporary password"
+msgstr "签发临时密码"
+
+#: templates/identity/person_detail.html:102
+msgid "If they lost their phone and backup codes, reset two-step verification so they can sign in with their password again."
+msgstr "如果对方遗失了手机且没有备用恢复码，请为其重置两步验证，以便他们用密码重新登录。"
+
+#: templates/identity/person_detail.html:107
+msgid "Reset two-step verification"
+msgstr "重置两步验证"
+
+#: templates/identity/person_detail.html:120
+msgid "Removing them"
+msgstr "移出人员"
+
+#: templates/identity/person_detail.html:122
+msgid "Takes them out of the app and stops their sign-in. Their history is kept and it can be undone."
+msgstr "将其从当前应用界面移除并停用其登录账号。历史记录仍完整保留且可撤销恢复。"
+
+#: templates/identity/person_detail.html:126
+msgid "Remove from the organisation"
+msgstr "从机构中移除"
+
+#: templates/identity/removed_people.html:12
+msgid "Everyone who has been removed. Their history is still in the record, and you can bring them back."
+msgstr "所有已被移除的人员列表。其历史档案依然保留，您随时可以恢复。"
+
+#: templates/identity/removed_people.html:21
+#, python-format
+msgid "Removed %(when)s"
+msgstr "移除于 %(when)s"
+
+#: templates/identity/removed_people.html:28
+msgid "bring back"
+msgstr "恢复"
+
+#: templates/identity/removed_people.html:33
+msgid "Nobody has been removed."
+msgstr "没有人被移除。"
+
+#: templates/identity/staff_form.html:4 templates/identity/staff_form.html:10
+msgid "Add a staff member"
+msgstr "添加员工"
+
+#: templates/identity/staff_form.html:8
+msgid "Staff"
+msgstr "员工"
+
+#: templates/identity/staff_form.html:12
+msgid "Somebody may hold several roles — an administrator who also teaches on Tuesdays is the ordinary case, not an exception."
+msgstr "一人可担任多个角色 — 例如每周二带课的管理员是十分常见的情况。"
+
+#: templates/identity/staff_form.html:39
+msgid "If they teach"
+msgstr "若需参与授课"
+
+#: templates/identity/staff_form.html:41
+msgid "Only needed for roles that take classes. Pay details and a dojo assignment are created so they can be put on a class and paid for it."
+msgstr "仅授课角色需要填写。系统会为其创建薪酬资料与道场任职记录，以便排课和统计课时费。"
+
+#: templates/identity/staff_form.html:44
+msgid "Head instructor at this dojo"
+msgstr "本道场总教练"
+
+#: templates/identity/staff_form.html:57
+msgid "They cannot sign in until they set a password. Send them the 'forgot password' link from the sign-in page."
+msgstr "对方必须先设置密码才能登录。请从登录页面复制“忘记密码”链接发送给对方。"
+
+#: templates/identity/staff_form.html:61
+msgid "Add staff member"
+msgstr "添加员工"
+
+#: templates/identity/student_form.html:12
+msgid "Just enough to put them on the roll. Guardians, medical details and consent are on their page afterwards."
+msgstr "只需填写最基本的信息即可先纳入在训名册。监护人、医疗档案和授权协议之后在个人页面补充即可。"
+
+#: templates/identity/student_form.html:22
+msgid "Add student"
+msgstr "添加学员"
+
+#: templates/identity/style_form.html:12
+msgid "An art this organisation teaches. Dojos are tagged with the styles they run, and enrolling a student there records them as training each one."
+msgstr "本机构教授的武术流派。道场会关联所授流派，学员在该道场注册后就会自动获得对应的训练轨迹。"
+
+#: templates/identity/style_form.html:27
+msgid "Leave unticked for arts with no grading — boxing, conditioning, open mat. Students still get a record that they train it; they simply have no belt."
+msgstr "若项目不设段位考级（如拳击、体能课、自由练习），请勿勾选。学员仍会保留训练项目记录，只是不显示腰带。"
+
+#: templates/identity/style_form.html:32
+msgid "Grading ladder"
+msgstr "段位晋升表"
+
+#: templates/identity/style_form.html:34
+msgid "Only for graded styles. You can add these later instead, but a graded style with no belts cannot grade anybody."
+msgstr "仅适用于采用段位制的流派。您可以稍后再添加腰带级别，但没有设置任何腰带的段位制流派无法进行考级晋升。"
+
+#: templates/identity/style_form.html:42
+msgid "Add style"
+msgstr "添加流派"
+
+#: templates/imports/wizard.html:19
+msgid "Import students"
+msgstr "导入学员"
+
+#: templates/imports/wizard.html:24
+msgid "Upload a spreadsheet exported from your old system. Nothing is written until you have seen what it would do."
+msgstr "上传从旧系统导出的电子表格。在您核对预览结果并确认之前，系统不会写入任何数据。"
+
+#: templates/imports/wizard.html:30
+msgid "File"
+msgstr "文件"
+
+#: templates/imports/wizard.html:32
+msgid "Columns"
+msgstr "列映射"
+
+#: templates/imports/wizard.html:34
+msgid "Result"
+msgstr "导入结果"
+
+#: templates/imports/wizard.html:45
+msgid "What is in the file"
+msgstr "文件内容类型"
+
+#: templates/imports/wizard.html:52
+msgid "Students first — attendance and grading history both refer to students that must already exist."
+msgstr "请先导入学员档案 — 考勤记录和段位历史都必须关联到已存在的学员。"
+
+#: templates/imports/wizard.html:56
+msgid "Came from"
+msgstr "数据来源"
+
+#: templates/imports/wizard.html:58
+msgid "Detect automatically"
+msgstr "自动识别"
+
+#: templates/imports/wizard.html:60
+msgid "unverified"
+msgstr "未经实测"
+
+#: templates/imports/wizard.html:64
+msgid "Presets marked unverified were built from ordinary column names, not from a real export of that product. Check the mapping on the next screen either way."
+msgstr "标有“未经实测”的预设是根据常见列名推断制作的，并非基于该产品的真实导出文件。无论哪种情况，请在下一步仔细核对列映射。"
+
+#: templates/imports/wizard.html:68
+msgid "Import into"
+msgstr "导入到道场"
+
+#: templates/imports/wizard.html:75
+msgid "CSV file"
+msgstr "CSV 文件"
+
+#: templates/imports/wizard.html:79
+msgid "Comma, semicolon or tab separated. Exports from Excel are fine, including UTF-8 with a byte-order mark."
+msgstr "支持逗号、分号或制表符分隔。从 Excel 导出的文件也可直接使用（包括带 BOM 的 UTF-8）。"
+
+#: templates/imports/wizard.html:83
+msgid "Read the file"
+msgstr "读取文件"
+
+#: templates/imports/wizard.html:88
+msgid "Dates must be unambiguous."
+msgstr "日期格式必须清晰无歧义。"
+
+#: templates/imports/wizard.html:90
+msgid "Use YYYY-MM-DD. Day/month/year is also read. Month/day/year is refused, because 03/04/2015 cannot be told apart from the other order and guessing would move a birthday by a month."
+msgstr "请使用 YYYY-MM-DD 格式。系统也支持 日/月/年 格式，但拒绝 月/日/年 格式，因为像 03/04/2015 这样的日期无法辨别，猜测可能导致生日月份出错。"
+
+#: templates/imports/wizard.html:95
+msgid "You do not have permission to import into any dojo."
+msgstr "您无权向任何道场导入数据。"
+
+#: templates/imports/wizard.html:103
+#, python-format
+msgid "%(counter)s row"
+msgid_plural "%(counter)s rows"
+msgstr[0] "%(counter)s 行"
+
+#: templates/imports/wizard.html:106
+msgid "We have guessed these from your column names. Check them — a wrong guess here is a wrong record later. Columns left unmapped are ignored."
+msgstr "系统已根据您的表头列名自动匹配了这些字段，请逐一检查 — 此处若匹配有误，导入后的档案也会出错。未映射的列将被忽略。"
+
+#: templates/imports/wizard.html:116
+#, python-format
+msgid "Recognised as: %(name)s."
+msgstr "识别为：%(name)s。"
+
+#: templates/imports/wizard.html:118
+msgid "This preset has not been checked against a real export from that product, so treat it as a starting point and confirm the columns below."
+msgstr "此预设尚未经过该产品真实导出文件验证，请仅将其作为初始参考并在下方核对每一列。"
+
+#: templates/imports/wizard.html:127
+msgid "Column in your file"
+msgstr "文件中的列"
+
+#: templates/imports/wizard.html:128
+msgid "Imports as"
+msgstr "导入为字段"
+
+#: templates/imports/wizard.html:129
+msgid "First rows"
+msgstr "前几行示例"
+
+#: templates/imports/wizard.html:140
+msgid "— ignore —"
+msgstr "— 忽略 —"
+
+#: templates/imports/wizard.html:158
+#, python-format
+msgid "Required: %(names)s."
+msgstr "必填：%(names)s。"
+
+#: templates/imports/wizard.html:164
+msgid "Preview — writes nothing"
+msgstr "预览结果 — 不会保存任何更改"
+
+#: templates/imports/wizard.html:167 templates/imports/wizard.html:256
+msgid "Start over"
+msgstr "重新开始"
+
+#: templates/imports/wizard.html:176
+msgid "Nothing has been written."
+msgstr "目前尚未写入任何数据。"
+
+#: templates/imports/wizard.html:177
+msgid "This is what importing the file would do. The import really ran and was then rolled back, so these numbers are not an estimate."
+msgstr "以下是正式导入后将发生的变化。系统已真实执行了一遍并完整回滚，因此这里的数字绝对准确，不是估算。"
+
+#: templates/imports/wizard.html:191
+msgid "Skipped"
+msgstr "已跳过"
+
+#: templates/imports/wizard.html:195
+msgid "Errors"
+msgstr "错误"
+
+#: templates/imports/wizard.html:201
+msgid "Rows needing attention"
+msgstr "需要留意的数据行"
+
+#: templates/imports/wizard.html:203
+msgid "Row numbers match your spreadsheet, counting the header as row 1."
+msgstr "行号与您的电子表格一致，表头算作第 1 行。"
+
+#: templates/imports/wizard.html:209
+msgid "Row"
+msgstr "行号"
+
+#: templates/imports/wizard.html:210
+msgid "Outcome"
+msgstr "处理结果"
+
+#: templates/imports/wizard.html:211
+msgid "Why"
+msgstr "原因"
+
+#: templates/imports/wizard.html:231
+msgid "Showing the first 200 rows. Download the report for all of them."
+msgstr "此处仅显示前 200 行，请下载报告查看完整结果。"
+
+#: templates/imports/wizard.html:247
+msgid "Import for real"
+msgstr "正式导入"
+
+#: templates/imports/wizard.html:253
+msgid "Download report"
+msgstr "下载报告"
+
+#: templates/imports/wizard.html:256
+msgid "Import another file"
+msgstr "再导入一个文件"
+
+#: templates/imports/wizard.html:262
+msgid "Re-importing a corrected copy of this file will update these students rather than duplicating them."
+msgstr "修正此文件后再次导入会直接更新对应学员信息，不会产生重复档案。"
+
+#: templates/offline.html:4
+msgid "Offline"
+msgstr "离线"
+
+#: templates/offline.html:9
+msgid "You are offline"
+msgstr "您当前处于离线状态"
+
+#: templates/offline.html:11
+msgid "Open attendance from a tab you already loaded. Saved marks will sync when your connection returns."
+msgstr "请打开此前已加载过的考勤标签页继续点名。保存的考勤会在联网后自动同步。"
+
+#: templates/offline.html:15
+msgid "Try again"
+msgstr "重试"
+
+#: templates/ranks/bulk_promote.html:4 templates/ranks/bulk_promote.html:8
+#: templates/students/list.html:28
+msgid "Bulk promotion"
+msgstr "批量晋升"
+
+#: templates/ranks/bulk_promote.html:9
+msgid "Record one rank for up to 30 students. Every selected student must have an active track on that rank's ladder."
+msgstr "一次为最多 30 名学员统一记录同一段位。所选每位学员都必须拥有该段位所在晋升表的启用中学习轨迹。"
+
+#: templates/ranks/bulk_promote.html:36
+msgid "No students are available in your scope."
+msgstr "您的权限范围内暂无可用学员。"
+
+#: templates/ranks/bulk_promote.html:41
+msgid "The batch is atomic: if any student is invalid, nobody is promoted."
+msgstr "本批量操作具有原子性：只要其中任何一位学员不符合条件，本次所有人均不会晋升。"
+
+#: templates/ranks/bulk_promote.html:42
+msgid "Record selected promotions"
+msgstr "为所选学员记录晋升"
+
+#: templates/ranks/ladder_detail.html:21
+#, python-format
+msgid "Used at %(name)s only"
+msgstr "仅限 %(name)s 使用"
+
+#: templates/ranks/ladder_detail.html:23
+msgid "The organisation's default for this style"
+msgstr "本机构该流派的默认体系"
+
+#: templates/ranks/ladder_detail.html:34
+msgid "Order"
+msgstr "顺序"
+
+#: templates/ranks/ladder_detail.html:35
+msgid "Belt"
+msgstr "腰带"
+
+#: templates/ranks/ladder_detail.html:36
+msgid "Colour"
+msgstr "颜色"
+
+#: templates/ranks/ladder_detail.html:37
+msgid "Minimum wait"
+msgstr "最短升级等待"
+
+#: templates/ranks/ladder_detail.html:53
+msgid "stripe(s)"
+msgstr "杠"
+
+#: templates/ranks/ladder_detail.html:59
+msgid "months"
+msgstr "个月"
+
+#: templates/ranks/ladder_detail.html:64
+msgid "Somebody holds this grade"
+msgstr "已有学员持有此段位"
+
+#: templates/ranks/ladder_detail.html:64
+msgid "in use"
+msgstr "使用中"
+
+#: templates/ranks/ladder_detail.html:76
+msgid "Save order"
+msgstr "保存顺序"
+
+#: templates/ranks/ladder_detail.html:95
+msgid "No belts yet. Add the lowest grade first."
+msgstr "尚无腰带级别。请先添加最低级。"
+
+#: templates/ranks/ladder_detail.html:101
+msgid "Add a belt"
+msgstr "添加腰带"
+
+#: templates/ranks/ladder_detail.html:103
+msgid "Added at the end. Add them from the lowest grade upwards, or fix the order afterwards."
+msgstr "新级别会添加到末尾。建议从最低级往上依次添加，或事后调整排序。"
+
+#: templates/ranks/ladder_detail.html:110
+msgid "Add belt"
+msgstr "添加腰带"
+
+#: templates/ranks/promote.html:4 templates/ranks/promote.html:8
+#: templates/ranks/promote.html:28
+msgid "Record promotion"
+msgstr "记录晋升"
+
+#: templates/ranks/promote.html:7 templates/students/_detail_tab.html:7
+#: templates/students/detail.html:96
+msgid "Rank history"
+msgstr "段位历史"
+
+#: templates/ranks/promote.html:12 templates/students/_detail_tab.html:8
+#, python-format
+msgid "Current rank: %(rank)s"
+msgstr "当前段位：%(rank)s"
+
+#: templates/ranks/promote.html:12
+msgid "This student is currently ungraded on this track."
+msgstr "该学员目前在此学习轨迹上尚未获得段位。"
+
+#: templates/ranks/promote.html:27
+msgid "This creates an immutable rank-history record. Corrections are made by revocation, never deletion."
+msgstr "这将生成一条不可篡改的段位历史记录。若需更正错误，只能通过撤回操作处理，无法直接删除。"
+
+#: templates/ranks/report.html:10
+#, python-format
+msgid "%(count)s active student in your scope"
+msgid_plural "%(count)s active students in your scope"
+msgstr[0] "您权限范围内共有 %(count)s 名在训学员"
+
+#: templates/ranks/report.html:32
+msgid "No active students are visible in your scope."
+msgstr "您的权限范围内暂无在训学员。"
+
+#: templates/ranks/style_detail.html:13
+msgid "Graded. Define the belts below."
+msgstr "采用段位制。请在下方定义腰带体系。"
+
+#: templates/ranks/style_detail.html:15
+msgid "Unranked — this style awards no grades, so it needs no belts."
+msgstr "无段位制 — 该流派不颁发段位，无需设置腰带。"
+
+#: templates/ranks/style_detail.html:22
+msgid "Sets of belts"
+msgstr "腰带体系"
+
+#: templates/ranks/style_detail.html:25
+msgid "One set is the organisation's default. A dojo that runs a different syllabus can have its own — students enrolling there are put on it automatically."
+msgstr "其中一套为机构默认体系。采用不同大纲的道场可以拥有各自独立的体系 — 在那里注册的学员会自动采用它。"
+
+#: templates/ranks/style_detail.html:39
+#, python-format
+msgid "%(counter)s belt"
+msgid_plural "%(counter)s belts"
+msgstr[0] "%(counter)s 个腰带"
+
+#: templates/ranks/style_detail.html:44
+msgid "No belts defined yet — nobody can be graded in this style."
+msgstr "尚未定义任何腰带 — 无法在该流派中为学员授予段位。"
+
+#: templates/ranks/style_detail.html:51
+msgid "Add a set of belts"
+msgstr "添加一套腰带"
+
+#: templates/ranks/style_detail.html:57
+msgid "Add"
+msgstr "添加"
+
+#: templates/scheduling/calendar.html:31 templates/staffing/timesheet.html:43
+#, python-format
+msgid "%(counter)s class"
+msgid_plural "%(counter)s classes"
+msgstr[0] "%(counter)s 节课"
+
+#: templates/scheduling/calendar.html:40
+msgid "Week"
+msgstr "周视图"
+
+#: templates/scheduling/calendar.html:41
+msgid "Month"
+msgstr "月视图"
+
+#: templates/scheduling/calendar.html:47
+msgid "All dojos"
+msgstr "所有道场"
+
+#: templates/scheduling/calendar.html:56
+msgid "Anyone"
+msgstr "所有人"
+
+#: templates/scheduling/calendar.html:74
+msgid "Change period"
+msgstr "切换时段"
+
+#: templates/scheduling/calendar.html:79
+msgid "Previous month"
+msgstr "上个月"
+
+#: templates/scheduling/calendar.html:79 templates/staffing/timesheet.html:27
+msgid "Previous week"
+msgstr "上一周"
+
+#: templates/scheduling/calendar.html:88
+msgid "Next month"
+msgstr "下个月"
+
+#: templates/scheduling/calendar.html:88 templates/staffing/timesheet.html:34
+msgid "Next week"
+msgstr "下一周"
+
+#: templates/scheduling/calendar.html:127
+msgid "One-off"
+msgstr "单次课"
+
+#: templates/scheduling/calendar.html:137
+msgid "Switch to the week view for class times."
+msgstr "请切换到周视图查看具体上课时间。"
+
+#: templates/scheduling/calendar.html:149
+msgid "today"
+msgstr "今天"
+
+#: templates/scheduling/calendar.html:154
+msgid "Closed"
+msgstr "已闭馆"
+
+#: templates/scheduling/calendar.html:178
+#, python-format
+msgid "covering %(covered)s"
+msgstr "代 %(covered)s 上课"
+
+#: templates/scheduling/calendar.html:186
+msgid "No instructor assigned"
+msgstr "未分配教练"
+
+#: templates/scheduling/calendar.html:197
+msgid "No classes."
+msgstr "无课程。"
+
+#: templates/scheduling/calendar.html:207
+#, python-format
+msgid "Nothing scheduled for %(name)s in this period."
+msgstr "此时间段内 %(name)s 没有安排课程。"
+
+#: templates/scheduling/calendar.html:209
+msgid "Nothing scheduled in this period."
+msgstr "此时间段内没有安排课程。"
+
+#: templates/scheduling/class_template_form.html:11
+msgid "Edit class"
+msgstr "编辑课程"
+
+#: templates/scheduling/class_template_form.html:14
+msgid "A class that repeats every week. The calendar is filled in for you."
+msgstr "每周循环开设的常规课程。日历已自动为您排好。"
+
+#: templates/staffing/timesheet.html:15 templates/staffing/timesheet.html:18
+msgid "My timesheet"
+msgstr "我的工时表"
+
+#: templates/staffing/timesheet.html:23
+msgid "Change week"
+msgstr "切换周次"
+
+#: templates/staffing/timesheet.html:30
+msgid "This week"
+msgstr "本周"
+
+#: templates/staffing/timesheet.html:40
+msgid "Hours this week"
+msgstr "本周总工时"
+
+#: templates/staffing/timesheet.html:47
+#, python-format
+msgid ""
+"\n"
+"        %(counter)s entry has no pay rate recorded — ask an admin to set up your pay details.\n"
+"      "
+msgid_plural ""
+"\n"
+"        %(counter)s entries have no pay rate recorded — ask an admin to set up your pay details.\n"
+"      "
+msgstr[0] ""
+"\n"
+"        有 %(counter)s 条记录尚未设置薪酬标准 — 请联系管理员配置您的薪酬详情。\n"
+"      "
+
+#: templates/staffing/timesheet.html:90
+msgid "Nothing recorded."
+msgstr "暂无工时记录。"
+
+#: templates/staffing/timesheet.html:97
+msgid "Entries are drafted automatically when a class's attendance is taken. Submitting and approving timesheets comes later; for now, tell an admin if something here is wrong."
+msgstr "每当一节课完成点名时，系统会自动生成工时草稿。提交和审批流程将在后续版本完善；目前如有错误请联系管理员。"
+
+#: templates/students/_detail_tab.html:3
+msgid "Recent attendance"
+msgstr "近期出勤"
+
+#: templates/students/_detail_tab.html:4
+msgid "Class session"
+msgstr "课程节次"
+
+#: templates/students/_detail_tab.html:4
+msgid "No attendance has been recorded."
+msgstr "暂无考勤记录。"
+
+#: templates/students/_detail_tab.html:4
+msgid "You do not have permission to view attendance."
+msgstr "您没有查看考勤记录的权限。"
+
+#: templates/students/_detail_tab.html:8
+msgid "Currently ungraded"
+msgstr "当前暂无段位"
+
+#: templates/students/_detail_tab.html:8
+msgid "Promote"
+msgstr "晋升"
+
+#: templates/students/_detail_tab.html:8
+msgid "Revoked"
+msgstr "已撤销"
+
+#: templates/students/_detail_tab.html:8
+msgid "No rank awards recorded on this track."
+msgstr "该轨迹下暂无段位授予记录。"
+
+#: templates/students/_detail_tab.html:8
+msgid "No visible rank history."
+msgstr "暂无可见的段位历史。"
+
+#: templates/students/_detail_tab.html:23
+msgid "You can only choose a level you are able to read back."
+msgstr "您只能选择您自己有权读回的可见范围。"
+
+#: templates/students/_detail_tab.html:29
+msgid "Save note"
+msgstr "保存备注"
+
+#: templates/students/_detail_tab.html:32
+#: templates/students/_detail_tab.html:37
+msgid "Pinned"
+msgstr "已置顶"
+
+#: templates/students/_detail_tab.html:32
+#: templates/students/_detail_tab.html:37
+#, python-format
+msgid "By %(author)s"
+msgstr "记录人：%(author)s"
+
+#: templates/students/_detail_tab.html:32
+msgid "No notes are visible to you."
+msgstr "暂无对您可见的备注。"
+
+#: templates/students/_detail_tab.html:35
+msgid "Safeguarding"
+msgstr "安全保护记录"
+
+#: templates/students/_detail_tab.html:36
+msgid "Restricted to the safeguarding role. Every time this section is opened it is recorded against your name."
+msgstr "仅限安全保护专员查看。每次打开此栏目都会记入您的名下。"
+
+#: templates/students/_detail_tab.html:37
+msgid "No safeguarding notes have been recorded for this student."
+msgstr "该学员暂无安全保护记录。"
+
+#: templates/students/_detail_tab.html:41 templates/students/detail.html:96
+msgid "Billing"
+msgstr "账务"
+
+#: templates/students/_detail_tab.html:42
+msgid "Billing is scheduled for Phase 2 and is not enabled in this build yet."
+msgstr "账单收费功能计划在第二阶段上线，当前版本尚未启用。"
+
+#: templates/students/_detail_tab.html:42
+msgid "You do not have permission to view billing."
+msgstr "您没有查看账务的权限。"
+
+#: templates/students/_detail_tab.html:45 templates/students/detail.html:96
+msgid "Documents"
+msgstr "文档附件"
+
+#: templates/students/_detail_tab.html:46
+msgid "Download"
+msgstr "下载"
+
+#: templates/students/_detail_tab.html:46
+msgid "No documents are visible to you."
+msgstr "暂无对您可见的文档。"
+
+#: templates/students/_detail_tab.html:49
+msgid "Family and enrolments"
+msgstr "家庭与在籍信息"
+
+#: templates/students/_detail_tab.html:52
+msgid "Guardians"
+msgstr "监护人"
+
+#: templates/students/_detail_tab.html:52
+#: templates/students/guardian_form.html:4
+#: templates/students/guardian_form.html:8
+#: templates/students/guardian_form.html:49
+msgid "Add guardian"
+msgstr "添加监护人"
+
+#: templates/students/_detail_tab.html:52
+msgid "Custody confirmed"
+msgstr "已确认监护权"
+
+#: templates/students/_detail_tab.html:52
+msgid "Unlink"
+msgstr "解除关联"
+
+#: templates/students/_detail_tab.html:52
+msgid "No guardians recorded."
+msgstr "暂无监护人记录。"
+
+#: templates/students/_detail_tab.html:53
+msgid "Emergency contacts"
+msgstr "紧急联系人"
+
+#: templates/students/_detail_tab.html:53
+#, python-format
+msgid "Priority %(priority)s"
+msgstr "第 %(priority)s 顺位"
+
+#: templates/students/_detail_tab.html:53
+msgid "No emergency contacts recorded."
+msgstr "暂无紧急联系人记录。"
+
+#: templates/students/_detail_tab.html:55
+msgid "Enrolments"
+msgstr "在籍记录"
+
+#: templates/students/_detail_tab.html:55
+msgid "Primary dojo"
+msgstr "所属主道场"
+
+#: templates/students/_detail_tab.html:55
+#, python-format
+msgid "Started %(date)s"
+msgstr "开始于 %(date)s"
+
+#: templates/students/_detail_tab.html:55
+#, python-format
+msgid "Ended %(date)s"
+msgstr "结束于 %(date)s"
+
+#: templates/students/_detail_tab.html:55
+msgid "No enrolments recorded."
+msgstr "暂无在籍记录。"
+
+#: templates/students/_detail_tab.html:56
+msgid "Family and contact details are restricted by federation privacy rules."
+msgstr "受联盟隐私规则限制，家庭及联系方式暂不可见。"
+
+#: templates/students/detail.html:6
+msgid "Back to students"
+msgstr "返回学员列表"
+
+#: templates/students/detail.html:15 templates/students/list.html:135
+#, python-format
+msgid "Age %(age)s"
+msgstr "%(age)s 岁"
+
+#: templates/students/detail.html:18 templates/students/list.html:164
+msgid "Waiver"
+msgstr "免责声明"
+
+#: templates/students/detail.html:21
+msgid "Update photo"
+msgstr "更换照片"
+
+#: templates/students/detail.html:41
+msgid "Remove this person from the organisation"
+msgstr "将此人从机构中移除"
+
+#: templates/students/detail.html:43
+msgid "stronger than archiving; read the page before confirming"
+msgstr "比归档更严格；确认前请仔细阅读说明页面"
+
+#: templates/students/detail.html:51
+msgid "Archived — off the active roll. Everything they did is still here."
+msgstr "已归档 — 已从在训名册移除，过去所有训练记录仍完整保留。"
+
+#: templates/students/detail.html:56
+msgid "Put back on the active roll"
+msgstr "恢复回在训名册"
+
+#: templates/students/detail.html:61
+msgid "Stopped training? Archive them. They come off the roll and out of class lists, and nothing they did is lost."
+msgstr "暂停或结束训练了吗？建议将其归档。学员会从在训名册和课堂点名表中移出，而历史记录不会丢失。"
+
+#: templates/students/detail.html:66
+msgid "Archive this student"
+msgstr "归档此学员"
+
+#: templates/students/detail.html:75
+msgid "Change student status"
+msgstr "变更学员状态"
+
+#: templates/students/detail.html:89
+msgid "Update status"
+msgstr "更新状态"
+
+#: templates/students/detail.html:94
+msgid "Pinned alerts"
+msgstr "置顶提醒"
+
+#: templates/students/detail.html:96
+msgid "Student record sections"
+msgstr "学员档案分栏"
+
+#: templates/students/detail.html:96
+msgid "Attendance"
+msgstr "考勤"
+
+#: templates/students/detail.html:96
+msgid "Family"
+msgstr "家庭"
+
+#: templates/students/guardian_form.html:4
+#: templates/students/guardian_form.html:8
+msgid "Edit guardian"
+msgstr "编辑监护人"
+
+#: templates/students/guardian_form.html:7
+msgid "Family record"
+msgstr "家庭档案"
+
+#: templates/students/guardian_form.html:21
+msgid "Or leave this blank and enter a new guardian below."
+msgstr "或保持此处留空并在下方输入新监护人信息。"
+
+#: templates/students/guardian_form.html:39
+msgid "Responsibilities for this student"
+msgstr "对该学员的监护职责"
+
+#: templates/students/guardian_form.html:49
+msgid "Save guardian"
+msgstr "保存监护人"
+
+#: templates/students/list.html:10
+msgid "Find students who need attention, then open the relevant action."
+msgstr "筛选需要关注的学员，然后打开对应档案进行处理。"
+
+#: templates/students/list.html:14
+#, python-format
+msgid "%(count)s student"
+msgid_plural "%(count)s students"
+msgstr[0] "%(count)s 名学员"
+
+#: templates/students/list.html:32
+msgid "My saved segments"
+msgstr "我保存的分组"
+
+#: templates/students/list.html:39
+#, python-format
+msgid "Delete %(name)s"
+msgstr "删除 %(name)s"
+
+#: templates/students/list.html:49
+msgid "No active waiver policy is configured. Students are treated as unsigned until an organisation administrator publishes one."
+msgstr "尚未配置生效中的免责声明条款。在机构管理员发布条款之前，所有学员都将视为“未签署”。"
+
+#: templates/students/list.html:74
+msgid "Quick matches across all students"
+msgstr "全体学员快速匹配结果"
+
+#: templates/students/list.html:79
+msgid "More filters"
+msgstr "更多筛选条件"
+
+#: templates/students/list.html:100
+msgid "Apply filters"
+msgstr "应用筛选"
+
+#: templates/students/list.html:114
+msgid "Save current filters"
+msgstr "保存当前筛选"
+
+#: templates/students/list.html:121
+msgid "Select multiple"
+msgstr "批量多选"
+
+#: templates/students/list.html:129
+msgid "Select for bulk status change"
+msgstr "选中以批量变更状态"
+
+#: templates/students/list.html:146
+msgid "Waiver signed"
+msgstr "已签免责"
+
+#: templates/students/list.html:148
+msgid "Waiver unsigned"
+msgstr "未签免责"
+
+#: templates/students/list.html:151
+msgid "Licence expired"
+msgstr "会员证过期"
+
+#: templates/students/list.html:156
+#, python-format
+msgid "Last attended %(at)s"
+msgstr "上次出勤：%(at)s"
+
+#: templates/students/list.html:158
+msgid "No recorded attendance"
+msgstr "尚无出勤记录"
+
+#: templates/students/list.html:174
+msgid "No students match these filters."
+msgstr "没有符合这些筛选条件的学员。"
+
+#: templates/students/list.html:183
+msgid "Apply to selected students"
+msgstr "应用至所选学员"
+
+#: templates/students/list.html:190
+msgid "Student list pages"
+msgstr "学员列表分页"
+
+#: templates/students/list.html:192
+msgid "Previous"
+msgstr "上一页"
+
+#: templates/students/list.html:194
+#, python-format
+msgid "Page %(current)s of %(total)s"
+msgstr "第 %(current)s 页 / 共 %(total)s 页"
+
+#: templates/students/list.html:196
+msgid "Next"
+msgstr "下一页"
+
+#: templates/students/list.html:202
+msgid "Delete saved segment?"
+msgstr "确定删除保存的分组？"
+
+#: templates/students/list.html:203
+msgid "Remove this shortcut from your list:"
+msgstr "从您的列表中移除此快捷筛选："
+
+#: templates/students/list.html:207
+msgid "Yes, delete"
+msgstr "确定删除"
+
+#: templates/students/photo_upload.html:13
+msgid "No active photo-consent policy is configured. An organisation administrator must publish one before photographs can be uploaded."
+msgstr "尚未配置生效中的拍照授权条款。机构管理员必须先发布一项条款，才能上传学员照片。"
+
+#: templates/students/photo_upload.html:17
+msgid "Current explicit photo consent has not been granted. Record the decision before uploading."
+msgstr "尚未获得当前有效的拍照授权同意。请先记录授权决定后再上传照片。"
+
+#: templates/students/photo_upload.html:18
+msgid "Open photo consent"
+msgstr "前往拍照授权页面"
+
+#: templates/students/photo_upload.html:22
+msgid "The image is re-encoded before storage. EXIF metadata, including GPS location and camera details, is removed."
+msgstr "保存前系统会对图片重新编码，并彻底删除包括 GPS 定位和相机型号在内的 EXIF 元数据。"
+
+#: templates/students/photo_upload.html:31
+msgid "Upload photograph"
+msgstr "上传照片"

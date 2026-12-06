@@ -7,6 +7,8 @@
  * and marks made on the roster flushing independently, and an instructor who did
  * both offline would watch half of them sync. */
 
+let dbPromise = null;
+
 function openQueue() {
   /* ⚠ The "dojomaster" name below is deliberate and must not be renamed.
    *
@@ -17,13 +19,46 @@ function openQueue() {
    *
    * If it ever must change, the new version has to read the old store and
    * migrate the queue before switching. */
-  return new Promise((resolve, reject) => {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
     const request = indexedDB.open("dojomaster-attendance", 1);
     request.onupgradeneeded = () => {
       request.result.createObjectStore("queue", { keyPath: "id" });
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const database = request.result;
+      database.onversionchange = () => {
+        database.close();
+        dbPromise = null;
+      };
+      database.onclose = () => {
+        dbPromise = null;
+      };
+      resolve(database);
+    };
+    request.onerror = () => {
+      dbPromise = null;
+      reject(request.error);
+    };
+  });
+  return dbPromise;
+}
+
+export async function closeQueue() {
+  if (!dbPromise) return;
+  const pending = dbPromise;
+  dbPromise = null;
+  try {
+    const database = await pending;
+    database.close();
+  } catch (_error) {
+    // Nothing open to close.
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    closeQueue();
   });
 }
 
@@ -59,3 +94,4 @@ export const store = {
     });
   },
 };
+

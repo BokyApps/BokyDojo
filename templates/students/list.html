@@ -1,15 +1,15 @@
 {% extends "app/base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% translate "Students" %}{% endblock %}
 
 {% block content %}
-<div class="flex items-start justify-between gap-3">
+<div class="flex flex-wrap items-start justify-between gap-3">
   <div>
     <h1 class="text-2xl font-semibold">{% translate "Students" %}</h1>
     <p class="mt-1 text-sm text-gray-600">{% translate "Find students who need attention, then open the relevant action." %}</p>
   </div>
-  <div class="flex shrink-0 items-center gap-3">
+  <div class="flex shrink-0 flex-wrap items-center gap-3">
     <span class="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700">
       {% blocktranslate count count=page.paginator.count %}{{ count }} student{% plural %}{{ count }} students{% endblocktranslate %}
     </span>
@@ -34,7 +34,7 @@
     {% for segment in segments %}
       <div class="inline-flex overflow-hidden rounded-lg border {% if selected_segment.pk == segment.pk %}border-gray-900 bg-gray-900 text-white{% else %}border-gray-300 bg-white{% endif %}">
         <a href="?segment={{ segment.pk }}" class="px-3 py-2 text-sm font-medium">{{ segment.name }}</a>
-        <form method="post" action="{% url 'student-segment-delete' segment.pk %}" class="border-l border-current/20">
+        <form method="post" action="{% url 'student-segment-delete' segment.pk %}" data-segment-delete-form data-segment-name="{{ segment.name }}" class="border-l border-current/20">
           {% csrf_token %}
           <button type="submit" class="px-3 py-2 text-sm" aria-label="{% blocktranslate with name=segment.name %}Delete {{ name }}{% endblocktranslate %}">×</button>
         </form>
@@ -50,25 +50,33 @@
 </div>
 {% endif %}
 
-<form method="get" class="mt-5 flex flex-wrap items-stretch gap-2" role="search">
-  <label for="student-quick-search" class="sr-only">{{ form.q.label }}</label>
-  <input id="student-quick-search" type="search" name="q"
-         value="{{ form.q.value|default:'' }}"
-         placeholder="{{ form.q.label }}"
-         enterkeyhint="search"
-         class="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-base text-gray-900 focus:border-gray-900 focus:outline-none">
-  <button type="submit" class="min-h-11 shrink-0 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white active:bg-gray-700">
-    {% translate "Search" %}
-  </button>
-  {% if form.q.value %}
-    <a href="{% url 'student-list' %}" class="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-700 hover:text-gray-900">
-      {% translate "Clear" %}
-    </a>
-  {% endif %}
-</form>
+<search class="mt-5 block">
+  <form method="get" class="flex flex-wrap items-stretch gap-2" role="search">
+    <label for="student-quick-search" class="sr-only">{{ form.q.label }}</label>
+    <input id="student-quick-search" type="search" name="q"
+           value="{{ form.q.value|default:'' }}"
+           placeholder="{{ form.q.label }}"
+           data-index-url="{% url 'student-search-index' %}"
+           enterkeyhint="search"
+           class="min-h-12 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-base text-gray-900 focus:border-gray-900 focus:outline-none">
+    <button type="submit" class="min-h-12 shrink-0 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white active:bg-gray-700">
+      {% translate "Search" %}
+    </button>
+    {% if form.q.value %}
+      <a href="{% url 'student-list' %}" class="inline-flex min-h-12 shrink-0 items-center rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-700 hover:text-gray-900">
+        {% translate "Clear" %}
+      </a>
+    {% endif %}
+  </form>
+</search>
 
-<details class="mt-3 rounded-xl border border-gray-200 bg-white" {% if request.GET %}open{% endif %}>
-  <summary class="cursor-pointer px-4 py-3 font-medium">{% translate "Filter students" %}</summary>
+<div id="student-instant-results" class="mt-3 hidden space-y-2 rounded-xl border border-gray-200 bg-gray-50 p-3" aria-live="polite">
+  <p class="text-xs font-medium uppercase tracking-wide text-gray-600">{% translate "Quick matches across all students" %}</p>
+  <div id="student-instant-list" class="space-y-2"></div>
+</div>
+
+<details class="mt-3 rounded-xl border border-gray-200 bg-white" {% if has_extra_filters %}open{% endif %}>
+  <summary class="cursor-pointer px-4 py-3 font-medium">{% translate "More filters" %}</summary>
   <form method="get" class="border-t border-gray-100 p-4">
     {% if form.non_field_errors %}
       <div role="alert" class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{{ form.non_field_errors }}</div>
@@ -107,11 +115,18 @@
 </form>
 {% endif %}
 
-{% if may_bulk_status %}<form method="post" action="{% url 'student-bulk-status' %}" class="mt-5">{% csrf_token %}{% endif %}
-<div class="{% if may_bulk_status %}space-y-3{% else %}mt-5 space-y-3{% endif %}">
+{% if may_bulk_status %}
+<div class="mt-4 flex justify-end">
+  <button type="button" data-bulk-toggle aria-expanded="false" class="min-h-11 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:border-gray-900">
+    {% translate "Select multiple" %}
+  </button>
+</div>
+<form method="post" action="{% url 'student-bulk-status' %}" class="mt-3">{% csrf_token %}
+{% endif %}
+<div id="student-list-cards" data-paginated="{% if page.paginator.num_pages > 1 %}true{% else %}false{% endif %}" class="{% if may_bulk_status %}space-y-3{% else %}mt-5 space-y-3{% endif %}">
   {% for profile in page.object_list %}
-    <article class="rounded-xl border border-gray-200 bg-white p-4">
-      {% if profile.may_change_status %}<label class="mb-3 flex min-h-11 items-center gap-3 text-sm font-medium"><input type="checkbox" name="student_ids" value="{{ profile.pk }}" class="h-5 w-5 rounded border-gray-300 text-gray-900"> {% translate "Select for bulk status change" %}</label>{% endif %}
+    <article data-student-card data-search-text="{{ profile.person.full_name|lower }} {% if profile.home_dojo %}{{ profile.home_dojo.name|lower }}{% endif %}{% if show_private_person_fields %} {{ profile.person.email|lower }} {{ profile.person.phone|lower }}{% endif %}" class="rounded-xl border border-gray-200 bg-white p-4">
+      {% if profile.may_change_status %}<div class="bulk-select-item mb-3 hidden"><label class="flex min-h-11 items-center gap-3 text-sm font-medium"><input type="checkbox" name="student_ids" value="{{ profile.pk }}" class="h-5 w-5 rounded border-gray-300 text-gray-900"> {% translate "Select for bulk status change" %}</label></div>{% endif %}
       <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 class="text-lg font-medium"><a class="hover:underline" href="{% url 'student-detail' profile.person_id %}">{{ profile.person.full_name }}</a></h2>
@@ -161,10 +176,12 @@
   {% endfor %}
 </div>
 {% if may_bulk_status %}
-  <div class="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2">
-    <div><label for="{{ bulk_status_form.action.id_for_label }}" class="block text-sm font-medium">{{ bulk_status_form.action.label }}</label>{{ bulk_status_form.action }}</div>
-    <div><label for="{{ bulk_status_form.hold_reason.id_for_label }}" class="block text-sm font-medium">{{ bulk_status_form.hold_reason.label }}</label>{{ bulk_status_form.hold_reason }}<p class="mt-1 text-xs text-gray-500">{{ bulk_status_form.hold_reason.help_text }}</p></div>
-    <button type="submit" class="rounded-lg bg-gray-900 px-4 py-3 font-medium text-white sm:col-span-2">{% translate "Apply to selected students" %}</button>
+  <div data-bulk-panel class="hidden">
+    <div class="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2">
+      <div><label for="{{ bulk_status_form.action.id_for_label }}" class="block text-sm font-medium">{{ bulk_status_form.action.label }}</label>{{ bulk_status_form.action }}</div>
+      <div><label for="{{ bulk_status_form.hold_reason.id_for_label }}" class="block text-sm font-medium">{{ bulk_status_form.hold_reason.label }}</label>{{ bulk_status_form.hold_reason }}<p class="mt-1 text-xs text-gray-500">{{ bulk_status_form.hold_reason.help_text }}</p></div>
+      <button type="submit" class="rounded-lg bg-gray-900 px-4 py-3 font-medium text-white sm:col-span-2">{% translate "Apply to selected students" %}</button>
+    </div>
   </div>
 </form>
 {% endif %}
@@ -180,4 +197,16 @@
   {% else %}<span></span>{% endif %}
 </nav>
 {% endif %}
+
+<dialog id="segment-delete-dialog" closedby="any" class="w-[calc(100%-2rem)] max-w-md rounded-xl border border-gray-200 bg-white p-5 shadow-xl">
+  <h2 class="text-lg font-semibold">{% translate "Delete saved segment?" %}</h2>
+  <p class="mt-2 text-sm text-gray-600">{% translate "Remove this shortcut from your list:" %} <strong id="segment-delete-name" class="text-gray-900"></strong></p>
+  <form id="segment-delete-confirm-form" method="post" action="" class="mt-5 flex flex-wrap justify-end gap-2">
+    {% csrf_token %}
+    <button type="button" id="segment-delete-cancel" class="min-h-11 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium">{% translate "Cancel" %}</button>
+    <button type="submit" class="min-h-11 rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white">{% translate "Yes, delete" %}</button>
+  </form>
+</dialog>
+
+<script src="{% static 'js/student-search.js' %}" defer></script>
 {% endblock %}

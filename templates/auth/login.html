@@ -18,6 +18,14 @@
       <p class="eyebrow">{% translate "Dojo management" %}</p>
     </div>
 
+    {% if messages %}
+      {% for message in messages %}
+        <div role="status" class="mb-5 border-l-2 px-4 py-3 text-sm {% if message.tags == 'error' %}border-red-700 bg-red-50 text-red-900{% elif message.tags == 'info' %}border-blue-700 bg-blue-50 text-blue-900{% else %}border-green-700 bg-green-50 text-green-900{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
     {% if error %}
       <div role="alert" class="mb-5 border-l-2 border-red-700 bg-red-50 px-4 py-3 text-sm text-red-900">
         {{ error }}
@@ -62,6 +70,14 @@
         <a href="{% url 'password-reset' %}" class="block text-sm text-gray-500 hover:text-gray-900 hover:underline">{% translate "Forgot your password?" %}</a>
         {% if setup_available %}<a href="{% url 'first-run' %}" class="block text-sm text-gray-500 hover:text-gray-900 hover:underline">{% translate "Set up this installation" %}</a>{% endif %}
       </div>
+    </form>
+
+    <form method="post" action="{% url 'set-language' %}" class="mt-8 flex items-center justify-center gap-2 border-t border-gray-200 pt-4 text-sm" aria-label="{% translate 'Language' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" name="language" value="en" class="min-h-10 rounded-lg px-3 py-1.5 {% if LANGUAGE_CODE == 'en' %}bg-gray-900 font-semibold text-white{% else %}text-gray-600 hover:bg-gray-100 hover:text-gray-900{% endif %}">EN</button>
+      <button type="submit" name="language" value="km" class="min-h-10 rounded-lg px-3 py-1.5 {% if LANGUAGE_CODE == 'km' %}bg-gray-900 font-semibold text-white{% else %}text-gray-600 hover:bg-gray-100 hover:text-gray-900{% endif %}">ខ្មែរ</button>
+      <button type="submit" name="language" value="zh-hans" class="min-h-10 rounded-lg px-3 py-1.5 {% if LANGUAGE_CODE == 'zh-hans' %}bg-gray-900 font-semibold text-white{% else %}text-gray-600 hover:bg-gray-100 hover:text-gray-900{% endif %}">中文</button>
     </form>
   </div>
 </main>

@@ -4,17 +4,18 @@ from __future__ import annotations
 
 import logging
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core import audit
 from apps.core.models import AuditLog
@@ -34,7 +35,9 @@ from apps.identity.mfa import (
     disable_credential,
     ensure_credential,
     get_credential,
+    has_confirmed_mfa,
     provisioning_uri,
+    regenerate_recovery_codes,
     user_requires_mfa,
 )
 from apps.identity.middleware import AUTH_FLOW_KEY, MFA_VERIFIED_AT_KEY
@@ -49,7 +52,7 @@ PENDING_USER_KEY = "_bokydojo_pending_mfa_user"
 PENDING_STARTED_KEY = "_bokydojo_pending_mfa_started"
 PENDING_NEXT_KEY = "_bokydojo_pending_mfa_next"
 RECOVERY_DISPLAY_KEY = "_bokydojo_mfa_recovery_display"
-PENDING_MAX_AGE_SECONDS = 5 * 60
+PENDING_MAX_AGE_SECONDS = 15 * 60
 GENERIC_FAILURE = _("That email and password combination is not recognised.")
 GENERIC_MFA_FAILURE = _("That verification code is not valid.")
 
@@ -122,6 +125,19 @@ def _finish_login(request, user, *, mfa_verified: bool) -> HttpResponse:
     return redirect(target)
 
 
+def _is_setup_available() -> bool:
+    from django.core.cache import cache
+
+    is_redis = "redis" in cache.__class__.__name__.lower()
+    cache_key = "bokydojo:setup_complete:v1"
+    if is_redis and cache.get(cache_key):
+        return False
+    available = not Organization.objects.exists() and not User.objects.exists()
+    if is_redis and not available:
+        cache.set(cache_key, True, 300)
+    return available
+
+
 @never_cache
 @csrf_protect
 @require_http_methods(["GET", "POST"])
@@ -131,10 +147,13 @@ def login_view(request) -> HttpResponse:
 
     context = {
         "next": _safe_next(request),
-        "setup_available": not Organization.objects.exists() and not User.objects.exists(),
     }
     if request.method == "GET":
-        return render(request, "auth/login.html", context)
+        return render(
+            request,
+            "auth/login.html",
+            {**context, "setup_available": _is_setup_available()},
+        )
 
     email = (request.POST.get("email") or "").strip().lower()
     password = request.POST.get("password") or ""
@@ -154,7 +173,12 @@ def login_view(request) -> HttpResponse:
             ip_address=source,
             user_agent=request.META.get("HTTP_USER_AGENT", ""),
         )
-        return render(request, "auth/login.html", context, status=429)
+        return render(
+            request,
+            "auth/login.html",
+            {**context, "setup_available": _is_setup_available()},
+            status=429,
+        )
 
     user = authenticate(request, username=email, password=password)
     if user is None or not user.is_active:
@@ -166,13 +190,16 @@ def login_view(request) -> HttpResponse:
             ip_address=source,
             user_agent=request.META.get("HTTP_USER_AGENT", ""),
         )
-        return render(request, "auth/login.html", context, status=401)
-
-    credential = get_credential(user)
+        return render(
+            request,
+            "auth/login.html",
+            {**context, "setup_available": _is_setup_available()},
+            status=401,
+        )
 
     # ⚠ A confirmed second factor is *authentication* and always comes first.
     # Nothing else may happen on a half-authenticated session.
-    if credential is not None and credential.is_confirmed:
+    if has_confirmed_mfa(user):
         _begin_pending_mfa(request, user, context["next"])
         return redirect("mfa-challenge")
 
@@ -186,7 +213,7 @@ def login_view(request) -> HttpResponse:
     # that in one step; the enrolment screen is waiting immediately afterwards
     # because the middleware still requires it.
     if user_requires_mfa(user) and not user.must_change_password:
-        credential = ensure_credential(user)
+        ensure_credential(user)
         _begin_pending_mfa(request, user, context["next"])
         return redirect("mfa-setup")
 
@@ -286,6 +313,54 @@ def mfa_setup_view(request) -> HttpResponse:
         )
         messages.success(request, _("Two-step verification has been turned off."))
         return redirect("today")
+
+    if (
+        request.method == "POST"
+        and request.POST.get("action") == "regenerate_codes"
+        and not is_pending
+        and credential is not None
+        and credential.is_confirmed
+    ):
+        identifier = f"regen:{user.email}"
+        try:
+            enforce(MFA_SCOPE, identifier, MFA_POLICY, source=source)
+        except Throttled as throttled:
+            minutes = max(1, throttled.state.retry_after // 60)
+            error = _("Too many attempts. Try again in about %(minutes)s minute(s).") % {
+                "minutes": minutes
+            }
+            return render(
+                request,
+                "auth/mfa_setup.html",
+                {"is_confirmed": True, "error": error},
+                status=429,
+            )
+        if not user.check_password(request.POST.get("password") or ""):
+            register_failure(MFA_SCOPE, identifier, MFA_POLICY, source=source)
+            audit.record(
+                "mfa_recovery_regeneration_failed",
+                actor_label=user.email,
+                organization_id=user.person.organization_id,
+                ip_address=source,
+            )
+            return render(
+                request,
+                "auth/mfa_setup.html",
+                {"is_confirmed": True, "error": GENERIC_FAILURE},
+                status=401,
+            )
+        register_success(MFA_SCOPE, identifier, source=source)
+        codes = regenerate_recovery_codes(credential)
+        request.session[RECOVERY_DISPLAY_KEY] = codes
+        audit.record(
+            "mfa_recovery_regenerated",
+            actor_label=user.email,
+            subject=user.person,
+            organization_id=user.person.organization_id,
+            ip_address=source,
+            strict=True,
+        )
+        return redirect("mfa-recovery-codes")
 
     if credential is None:
         return render(
@@ -442,7 +517,9 @@ def logout_view(request) -> HttpResponse:
             ip_address=audit.client_ip(request),
         )
     logout(request)
-    return redirect("login")
+    response = redirect("login")
+    response["Clear-Site-Data"] = '"cache", "storage"'
+    return response
 
 
 @never_cache
@@ -485,3 +562,33 @@ def password_change_view(request) -> HttpResponse:
         "auth/password_change.html",
         {"form": form, "was_temporary": request.user.must_change_password},
     )
+
+
+@csrf_protect
+@require_POST
+def set_language_view(request) -> HttpResponse:
+    """Switch display language for this browser and save it on the signed-in Person."""
+    supported = {code.lower(): code for code, _label in settings.LANGUAGES}
+    chosen = (request.POST.get("language") or "").strip().lower()
+    target = _safe_target(request.POST.get("next", ""))
+    if not target:
+        target = reverse("today") if request.user.is_authenticated else reverse("login")
+
+    response = redirect(target)
+    if chosen in supported:
+        lang = supported[chosen]
+        translation.activate(lang)
+        response.set_cookie(
+            settings.LANGUAGE_COOKIE_NAME,
+            lang,
+            max_age=365 * 24 * 3600,
+            samesite="Lax",
+            httponly=False,
+        )
+        user = getattr(request, "user", None)
+        if user is not None and user.is_authenticated and getattr(user, "person_id", None):
+            person = user.person
+            if person.locale != lang:
+                person.locale = lang
+                person.save(update_fields=["locale", "updated_at"])
+    return response

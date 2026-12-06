@@ -94,6 +94,21 @@
   </div>
 {% endif %}
 
+{% if target_has_mfa and may_reset_mfa %}
+  <div class="panel mb-6 px-5 py-4">
+    <h2 class="mb-1 text-base font-bold tracking-tight">{% translate "Two-step verification" %}</h2>
+    <p class="mb-3 text-sm text-gray-500">
+      {% translate "If they lost their phone and backup codes, reset two-step verification so they can sign in with their password again." %}
+    </p>
+    <form method="post" action="{% url 'person-reset-mfa' person.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="min-h-11 rounded-lg border border-amber-400 bg-white px-4 py-2.5 text-sm font-medium text-amber-900 hover:bg-amber-50">
+        {% translate "Reset two-step verification" %}
+      </button>
+    </form>
+  </div>
+{% endif %}
+
 {% if may_delete %}
   {% comment %}
     ⚠ Last on the page, visually quiet, and it opens a confirmation rather than

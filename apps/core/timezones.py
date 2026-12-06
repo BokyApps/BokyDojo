@@ -61,6 +61,9 @@ def actor_timezone(actor) -> str | None:
     if actor is None or actor.organization_id is None:
         return None
 
+    from django.core.cache import cache
+
+    from apps.core.cache_utils import CACHE_TTL, dojo_tz_key, get_org_meta
     from apps.identity.models import Dojo, Organization
 
     # Scoped reads, not an escape hatch: the dojo is one this actor is already
@@ -68,15 +71,27 @@ def actor_timezone(actor) -> str | None:
     # of this used allow_unscoped and tests/test_unscoped_guard.py rejected it,
     # correctly — nothing in a request path needs that.)
     if actor.dojo_ids is not None and len(actor.dojo_ids) == 1:
-        dojo = Dojo.objects.for_actor(actor).filter(pk=next(iter(actor.dojo_ids))).first()
-        if dojo is not None and dojo.timezone:
-            return dojo.timezone
+        dojo_id = next(iter(actor.dojo_ids))
+        tz_name = cache.get(dojo_tz_key(dojo_id))
+        if tz_name is None:
+            dojo = Dojo.objects.for_actor(actor).filter(pk=dojo_id).values("timezone").first()
+            tz_name = dojo["timezone"] if dojo and dojo["timezone"] else ""
+            if tz_name:
+                cache.set(dojo_tz_key(dojo_id), tz_name, CACHE_TTL)
+        if tz_name:
+            return tz_name
 
     # Organization is not tenant-scoped — it *is* the tenant root — so it has no
     # scoping guard to satisfy. The id comes from the actor, never from input.
-    organization = Organization.objects.filter(pk=actor.organization_id).first()
+    meta = get_org_meta(actor.organization_id)
+    if meta and meta.get("default_timezone"):
+        return meta["default_timezone"]
+
+    organization = (
+        Organization.objects.filter(pk=actor.organization_id).values("default_timezone").first()
+    )
     if organization is not None:
-        return organization.default_timezone
+        return organization["default_timezone"]
 
     return None
 

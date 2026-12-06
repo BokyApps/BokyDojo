@@ -2,23 +2,22 @@
 {% load i18n %}
 
 {% comment %}
-  Signed-in shell. Mobile-first per the conventions: one column, big targets,
-  nav that does not eat the screen on a phone.
-
-  The header is a belt: ink bar, crimson tab, hairline below. It is the only
-  ornament in the shell and it doubles as the structural edge.
+  Signed-in shell. Desktop keeps the 8-item top strip; phones get a 4-tab
+  fixed bottom bar + More modal dialog with generous >=48px targets.
 {% endcomment %}
 
 {% block body %}
+<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-gray-900 focus:px-4 focus:py-2 focus:text-white">
+  {% translate "Skip to main content" %}
+</a>
 <div class="min-h-screen flex flex-col">
-  <header class="sticky top-0 z-10 bg-white">
+  <header class="no-print sticky top-0 z-10 bg-white">
     <div class="mx-auto max-w-3xl px-4 pt-3 pb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
       <a href="{% url 'today' %}" class="wordmark text-sm">
         <span class="wordmark-strong">BOKY</span><span class="wordmark-light">DOJO</span>
       </a>
       {% with nav_url=request.resolver_match.url_name %}
-      <nav class="order-3 flex w-full items-center gap-5 overflow-x-auto text-sm sm:order-none sm:w-auto">
-        {# tracking + weight carry the active state; colour alone is not enough. #}
+      <nav class="hidden sm:flex items-center gap-5 overflow-x-auto text-sm" aria-label="{% translate 'Primary navigation' %}">
         <a href="{% url 'today' %}"
            {% if nav_url == 'today' or nav_url == 'roster' or nav_url == 'catch-up' %}aria-current="page" class="shrink-0 border-b-2 border-crimson-600 py-2.5 font-bold text-gray-900"{% else %}class="shrink-0 border-b-2 border-transparent py-2.5 font-medium text-gray-700 hover:text-gray-900"{% endif %}>{% translate "Today" %}</a>
         <a href="{% url 'calendar' %}"
@@ -38,45 +37,49 @@
       </nav>
       {% endwith %}
 
-      {# ⚠ <details>, not a JavaScript dropdown. The CSP is strict-nonce and there #}
-      {# is no inline script anywhere in this project; this opens and closes on   #}
-      {# its own, works with JS off, and is keyboard-operable for free.           #}
-      <details class="profile-menu relative ml-auto">
-        <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-200 hover:text-gray-900"
-                 title="{% translate 'Account' %}">
-          {# Initials, not the picture. An <img> here would need an onerror #}
-          {# fallback for the common case of no picture, and an inline handler #}
-          {# is exactly what the strict-nonce CSP forbids. The picture is on #}
-          {# the profile page, where we know whether there is one. #}
-          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-gray-900 text-xs font-bold text-white" aria-hidden="true">{{ user.email|slice:":1"|upper }}</span>
-          <span>{% translate "Account" %}</span>
-        </summary>
-        <div class="absolute right-0 z-20 mt-1 w-48 border border-gray-200 bg-white py-1 text-sm shadow-sm">
-          {% if request.actor.person_id %}
-            <a href="{% url 'account' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Profile" %}</a>
-          {% endif %}
-          <a href="{% url 'help' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Help" %}</a>
-          <a href="{% url 'password-change' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Change password" %}</a>
-          <a href="{% url 'mfa-setup' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Security" %}</a>
-          <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit" class="block w-full px-4 py-2 text-left hover:bg-gray-50">{% translate "Sign out" %}</button>
-          </form>
-        </div>
-      </details>
+      <div class="ml-auto flex items-center gap-2">
+        <button type="button"
+                data-text-size-toggle
+                aria-pressed="false"
+                aria-label="{% translate 'Change text size' %}"
+                title="{% translate 'Change text size' %}"
+                class="min-h-11 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-800 hover:border-gray-900">
+          <span data-text-size-label>Aa</span>
+        </button>
+
+        <details class="profile-menu relative">
+          <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-200 hover:text-gray-900"
+                   title="{% translate 'Account' %}">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-gray-900 text-xs font-bold text-white" aria-hidden="true">{{ user.email|slice:":1"|upper }}</span>
+            <span class="hidden sm:inline">{% translate "Account" %}</span>
+          </summary>
+          <div class="absolute right-0 z-20 mt-1 w-56 border border-gray-200 bg-white py-1 text-sm shadow-sm">
+            {% if request.actor.person_id %}
+              <a href="{% url 'account' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Profile" %}</a>
+            {% endif %}
+            <a href="{% url 'help' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Help" %}</a>
+            <a href="{% url 'password-change' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Change password" %}</a>
+            <a href="{% url 'mfa-setup' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Security" %}</a>
+            <form method="post" action="{% url 'set-language' %}" class="flex items-center justify-between gap-1 border-t border-gray-100 px-3 py-2" aria-label="{% translate 'Language' %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" name="language" value="en" class="rounded px-2 py-1 text-xs {% if LANGUAGE_CODE == 'en' %}bg-gray-900 font-semibold text-white{% else %}text-gray-700 hover:bg-gray-100{% endif %}">EN</button>
+              <button type="submit" name="language" value="km" class="rounded px-2 py-1 text-xs {% if LANGUAGE_CODE == 'km' %}bg-gray-900 font-semibold text-white{% else %}text-gray-700 hover:bg-gray-100{% endif %}">ខ្មែរ</button>
+              <button type="submit" name="language" value="zh-hans" class="rounded px-2 py-1 text-xs {% if LANGUAGE_CODE == 'zh-hans' %}bg-gray-900 font-semibold text-white{% else %}text-gray-700 hover:bg-gray-100{% endif %}">中文</button>
+            </form>
+            <form method="post" action="{% url 'logout' %}" class="border-t border-gray-100">
+              {% csrf_token %}
+              <button type="submit" class="block w-full px-4 py-2 text-left hover:bg-gray-50">{% translate "Sign out" %}</button>
+            </form>
+          </div>
+        </details>
+      </div>
     </div>
     <div class="obi" aria-hidden="true"></div>
   </header>
 
-  <main class="mx-auto w-full max-w-3xl px-4 py-6 flex-1">
+  <main id="main-content" class="mx-auto w-full max-w-3xl px-4 pt-6 pb-24 flex-1 sm:pb-8">
     {% if encourage_mfa %}
-      {% comment %}
-        ⚠ A nudge, not a gate. Enrolment is optional by decision — see
-        config/settings/base.py — so this is the only thing standing between a
-        privileged account and a password alone. It says what to do and why, in
-        one line, and it does not offer a way to dismiss it: an account that can
-        read medical and safeguarding records should keep being asked.
-      {% endcomment %}
       <div class="mb-5 border-l-2 border-amber-500 bg-amber-50 px-4 py-3 text-sm text-amber-900">
         <p class="mb-1 font-semibold">
           {% translate "For additional security, please turn on two-step verification" %}
@@ -91,7 +94,6 @@
     {% endif %}
     {% if messages %}
       {% for message in messages %}
-        {# Border-left, not a filled pill: a notice, not a decoration. #}
         <div class="mb-5 border-l-2 px-4 py-3 text-sm
                     {% if message.tags == 'error' %}border-red-700 bg-red-50 text-red-900
                     {% else %}border-green-700 bg-green-50 text-green-900{% endif %}">
@@ -102,5 +104,60 @@
 
     {% block content %}{% endblock %}
   </main>
+
+  {% with nav_url=request.resolver_match.url_name %}
+  <nav class="no-print fixed bottom-0 left-0 right-0 z-30 border-t border-gray-200 bg-white sm:hidden" aria-label="{% translate 'Mobile navigation' %}">
+    <div class="grid grid-cols-4 text-center text-xs font-medium">
+      <a href="{% url 'today' %}" class="flex min-h-14 flex-col items-center justify-center px-1 {% if nav_url == 'today' or nav_url == 'roster' or nav_url == 'catch-up' %}border-t-2 border-crimson-600 font-bold text-gray-900{% else %}text-gray-700{% endif %}">
+        {% translate "Today" %}
+      </a>
+      <a href="{% url 'calendar' %}" class="flex min-h-14 flex-col items-center justify-center px-1 {% if nav_url == 'calendar' %}border-t-2 border-crimson-600 font-bold text-gray-900{% else %}text-gray-700{% endif %}">
+        {% translate "Timetable" %}
+      </a>
+      <a href="{% url 'student-list' %}" class="flex min-h-14 flex-col items-center justify-center px-1 {% if nav_url == 'student-list' or nav_url == 'student-detail' or nav_url == 'student-create' %}border-t-2 border-crimson-600 font-bold text-gray-900{% else %}text-gray-700{% endif %}">
+        {% translate "Students" %}
+      </a>
+      <button type="button" data-dialog-open="mobile-more-dialog" class="flex min-h-14 flex-col items-center justify-center px-1 text-gray-700">
+        {% translate "More" %}
+      </button>
+    </div>
+  </nav>
+  {% endwith %}
+
+  <dialog id="mobile-more-dialog" closedby="any" class="no-print w-[calc(100%-2rem)] max-w-sm rounded-xl border border-gray-200 bg-white p-5 shadow-xl">
+    <div class="flex items-center justify-between border-b border-gray-200 pb-3">
+      <h2 class="text-lg font-semibold">{% translate "Menu" %}</h2>
+      <button type="button" data-dialog-close class="min-h-11 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium">{% translate "Close" %}</button>
+    </div>
+    <div class="mt-3 grid grid-cols-1 gap-1 text-base font-medium">
+      <a href="{% url 'attendance-summary' %}" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-gray-50">{% translate "Reports" %}</a>
+      <a href="{% url 'timesheet' %}" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-gray-50">{% translate "Timesheet" %}</a>
+      <a href="{% url 'event-list' %}" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-gray-50">{% translate "Events" %}</a>
+      <a href="{% url 'import-wizard' %}" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-gray-50">{% translate "Import" %}</a>
+      <a href="{% url 'org-settings' %}" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-gray-50">{% translate "Settings" %}</a>
+      <a href="{% url 'help' %}" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-gray-50">{% translate "Help" %}</a>
+      {% if request.actor.person_id %}
+        <a href="{% url 'account' %}" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-gray-50">{% translate "Profile" %}</a>
+      {% endif %}
+      <a href="{% url 'password-change' %}" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-gray-50">{% translate "Change password" %}</a>
+      <a href="{% url 'mfa-setup' %}" class="flex min-h-11 items-center rounded-lg px-3 hover:bg-gray-50">{% translate "Security" %}</a>
+    </div>
+    <div class="mt-4 flex items-center justify-between gap-2 border-t border-gray-200 pt-4">
+      <button type="button" data-text-size-toggle class="min-h-11 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold">
+        <span data-text-size-label>Aa</span> &middot; {% translate "Text size" %}
+      </button>
+      <form method="post" action="{% url 'set-language' %}" class="flex gap-1" aria-label="{% translate 'Language' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" name="language" value="en" class="min-h-11 rounded-lg px-2.5 text-sm {% if LANGUAGE_CODE == 'en' %}bg-gray-900 font-semibold text-white{% else %}border border-gray-300 text-gray-800{% endif %}">EN</button>
+        <button type="submit" name="language" value="km" class="min-h-11 rounded-lg px-2.5 text-sm {% if LANGUAGE_CODE == 'km' %}bg-gray-900 font-semibold text-white{% else %}border border-gray-300 text-gray-800{% endif %}">ខ្មែរ</button>
+        <button type="submit" name="language" value="zh-hans" class="min-h-11 rounded-lg px-2.5 text-sm {% if LANGUAGE_CODE == 'zh-hans' %}bg-gray-900 font-semibold text-white{% else %}border border-gray-300 text-gray-800{% endif %}">中文</button>
+      </form>
+    </div>
+    <form method="post" action="{% url 'logout' %}" class="mt-4 border-t border-gray-200 pt-3">
+      {% csrf_token %}
+      <button type="submit" class="min-h-11 w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50">{% translate "Sign out" %}</button>
+    </form>
+  </dialog>
 </div>
 {% endblock %}

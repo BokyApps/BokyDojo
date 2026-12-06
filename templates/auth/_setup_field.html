@@ -1,6 +1,22 @@
+{% load i18n %}
 <div>
   <label for="{{ field.id_for_label }}" class="block text-sm font-medium mb-1">{{ field.label }}</label>
-  {{ field }}
+  {% if field.field.widget.input_type == "password" %}
+    <div class="flex items-stretch gap-2">
+      {{ field }}
+      <button type="button"
+              data-password-toggle="{{ field.id_for_label }}"
+              data-label-show="{% translate 'Show' %}"
+              data-label-hide="{% translate 'Hide' %}"
+              aria-pressed="false"
+              aria-controls="{{ field.id_for_label }}"
+              class="mt-1 min-h-11 shrink-0 rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:text-gray-900 active:bg-gray-100">
+        {% translate "Show" %}
+      </button>
+    </div>
+  {% else %}
+    {{ field }}
+  {% endif %}
   {% if field.help_text %}<p class="mt-1 text-xs text-gray-500">{{ field.help_text }}</p>{% endif %}
   {% for error in field.errors %}<p class="mt-1 text-sm text-red-700">{{ error }}</p>{% endfor %}
 </div>

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from django import forms
+from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 
 from .models import Person, User
@@ -37,7 +38,7 @@ class PersonDetailsForm(forms.ModelForm):
             "preferred_name": forms.TextInput(attrs={"class": TEXT}),
             "email": forms.EmailInput(attrs={"class": TEXT}),
             "phone": forms.TextInput(attrs={"class": TEXT, "inputmode": "tel"}),
-            "locale": forms.TextInput(attrs={"class": TEXT}),
+            "locale": forms.Select(choices=settings.LANGUAGES, attrs={"class": TEXT}),
         }
         help_texts = {
             "preferred_name": _("What they are actually called, if it differs."),

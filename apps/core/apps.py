@@ -30,3 +30,14 @@ class CoreConfig(AppConfig):
             else "OFF — optional, never required",
             getattr(settings, "DEBUG", False),
         )
+
+        from django.db.models.signals import post_delete, post_save
+
+        from apps.core.cache_utils import bump_setting_version
+        from apps.core.models import Setting
+
+        def _invalidate_setting(sender, instance, **kwargs):
+            bump_setting_version(getattr(instance, "organization_id", None))
+
+        post_save.connect(_invalidate_setting, sender=Setting, weak=False)
+        post_delete.connect(_invalidate_setting, sender=Setting, weak=False)

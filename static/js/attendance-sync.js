@@ -1,9 +1,20 @@
-export function createSyncManager({ store, transport, scope = "default", onState = () => {} }) {
+export function createSyncManager({
+  store,
+  transport,
+  scope = "default",
+  onState = () => {},
+  onFlushed = () => {},
+}) {
   async function state() {
     const items = (await store.list()).filter((item) => item.scope === scope);
     const pending = items
       .filter((item) => item.state === "pending")
-      .reduce((total, item) => total + item.payload.marks.length, 0);
+      .reduce((total, item) => {
+        const count = Array.isArray(item.payload && item.payload.marks)
+          ? item.payload.marks.length
+          : 1;
+        return total + count;
+      }, 0);
     const conflicts = items
       .filter((item) => item.state === "conflict")
       .reduce((total, item) => total + (item.conflicts || 0), 0);
@@ -40,6 +51,7 @@ export function createSyncManager({ store, transport, scope = "default", onState
         await store.put(item);
       } else {
         await store.remove(item.id);
+        onFlushed(item, response);
       }
     }
     return state();

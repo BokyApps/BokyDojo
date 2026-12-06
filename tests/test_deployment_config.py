@@ -235,3 +235,16 @@ def test_the_published_image_is_multi_architecture():
     assert "linux/arm64" in step["with"]["platforms"], (
         "an amd64-only image fails on Apple silicon with an exec-format error"
     )
+
+
+def test_caddyfile_enables_compression_and_speculation_rules_mime(caddyfile):
+    assert "encode zstd gzip" in caddyfile
+    assert "application/speculationrules+json" in caddyfile
+
+
+def test_dockerfile_configures_gthread_workers_and_preload():
+    source = DOCKERFILE.read_text(encoding="utf-8")
+    assert "gthread" in source
+    assert "--preload" in source
+    assert "--workers" in source
+    assert "--threads" in source

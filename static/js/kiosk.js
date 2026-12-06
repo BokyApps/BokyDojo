@@ -23,36 +23,52 @@ document.addEventListener("DOMContentLoaded", function () {
   const grid = document.getElementById("kiosk-grid");
   if (!grid) return;
   const status = document.getElementById("kiosk-status");
+  const undoDialog = document.getElementById("kiosk-undo-dialog");
+  const undoMessage = document.getElementById("kiosk-undo-message");
   const markUrl = grid.dataset.markUrl;
+
+  const msgPending = grid.dataset.msgPending || "{n} waiting to save";
+  const msgOffline = grid.dataset.msgOffline || "Offline — taps are saved";
+  const msgError = grid.dataset.msgError || "Some taps were not accepted — see the instructor";
+  const msgUndoPrompt = grid.dataset.msgUndoPrompt || "Undo check-in for {name}?";
 
   function showState({ pending }) {
     if (pending) {
-      status.textContent = pending + " waiting to sync";
+      status.textContent = msgPending.replace("{n}", String(pending));
     } else {
-      status.textContent = navigator.onLine ? "" : "Offline — taps are saved";
+      status.textContent = navigator.onLine ? "" : msgOffline;
     }
   }
 
-  /* Student ids the server refused outright, collected by the transport and
-   * drained after each flush. */
-  const failed = new Set();
+  /* Student ids and target status the server refused outright. */
+  const failed = new Map();
 
-  function revert(studentId) {
+  function setTileVisual(tile, checkedIn, { error = false } = {}) {
+    tile.dataset.checked = checkedIn ? "1" : "0";
+    tile.setAttribute("aria-pressed", checkedIn ? "true" : "false");
+    tile.classList.remove("border-gray-200", "border-green-700", "border-red-700");
+    if (error) {
+      tile.classList.add("border-red-700");
+    } else if (checkedIn) {
+      tile.classList.add("border-green-700");
+    } else {
+      tile.classList.add("border-gray-200");
+    }
+    const check = tile.querySelector(".kiosk-check");
+    if (check) check.classList.toggle("invisible", !checkedIn);
+  }
+
+  function revert(restoreChecked, studentId) {
     const tile = grid.querySelector('[data-student-id="' + studentId + '"]');
     if (!tile) return;
-    tile.dataset.checked = "0";
-    tile.setAttribute("aria-pressed", "false");
-    tile.classList.remove("border-green-700");
-    tile.classList.add("border-red-700");
-    const check = tile.querySelector(".kiosk-check");
-    if (check) check.classList.add("invisible");
+    setTileVisual(tile, restoreChecked, { error: true });
   }
 
   function drainFailures() {
     if (!failed.size) return;
     failed.forEach(revert);
     failed.clear();
-    status.textContent = "Some taps were not accepted — see the instructor";
+    status.textContent = msgError;
   }
 
   const manager = createSyncManager({
@@ -66,9 +82,10 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!payload.endpoint.startsWith("/sessions/")) {
         throw new Error("Invalid mark endpoint");
       }
+      const nextStatus = payload.status === "absent" ? "absent" : "present";
       const body = new URLSearchParams();
       body.set("student_id", payload.studentId);
-      body.set("status", "present");
+      body.set("status", nextStatus);
       body.set("client_generated_id", payload.clientId);
       const response = await fetch(payload.endpoint, {
         method: "POST",
@@ -79,20 +96,8 @@ document.addEventListener("DOMContentLoaded", function () {
         },
         body,
       });
-      /* ⚠ Two kinds of failure, and treating them alike is a lie to the student
-       * standing there.
-       *
-       * A network error (fetch throws) means "not yet" — the item stays queued
-       * and flushes when the signal comes back. That is the whole point of the
-       * offline queue.
-       *
-       * A 4xx means "no, and not ever": the class is too old to mark
-       * retroactively, the student is not on this roster, the session expired.
-       * Retrying forever would leave a green tile that recorded nothing, which
-       * is exactly the silent failure the tile is supposed to prevent. So the
-       * item is dropped and the tile is put back. */
       if (response.status >= 400 && response.status < 500) {
-        failed.add(payload.studentId);
+        failed.set(payload.studentId, nextStatus === "absent");
         return { conflicts: 0 };
       }
       if (!response.ok) throw new Error("Mark failed (" + response.status + ")");
@@ -100,26 +105,49 @@ document.addEventListener("DOMContentLoaded", function () {
     },
   });
 
-  grid.addEventListener("click", async function (event) {
-    const tile = event.target.closest(".kiosk-tile");
-    if (!tile || tile.dataset.checked === "1") return;
-
-    tile.dataset.checked = "1";
-    tile.setAttribute("aria-pressed", "true");
-    tile.classList.remove("border-gray-200");
-    tile.classList.add("border-green-700");
-    const check = tile.querySelector(".kiosk-check");
-    if (check) check.classList.remove("invisible");
-
+  async function enqueueTap(tile, nextStatus) {
+    setTileVisual(tile, nextStatus === "present");
     await manager.enqueue({
       endpoint: markUrl,
       studentId: tile.dataset.studentId,
+      status: nextStatus,
       clientId: crypto.randomUUID(),
     });
     if (navigator.onLine) {
       await manager.flush();
       drainFailures();
     }
+  }
+
+  let pendingUndoTile = null;
+  if (undoDialog) {
+    undoDialog.addEventListener("close", async function () {
+      const choice = undoDialog.returnValue;
+      undoDialog.returnValue = "";
+      const target = pendingUndoTile;
+      pendingUndoTile = null;
+      if (choice === "undo" && target) {
+        await enqueueTap(target, "absent");
+      }
+    });
+  }
+
+  grid.addEventListener("click", async function (event) {
+    const tile = event.target.closest(".kiosk-tile");
+    if (!tile) return;
+
+    if (tile.dataset.checked === "1") {
+      if (!undoDialog || typeof undoDialog.showModal !== "function") return;
+      pendingUndoTile = tile;
+      if (undoMessage) {
+        const name = tile.dataset.studentName || "";
+        undoMessage.textContent = msgUndoPrompt.replace("{name}", name);
+      }
+      undoDialog.showModal();
+      return;
+    }
+
+    await enqueueTap(tile, "present");
   });
 
   window.addEventListener("online", async () => {

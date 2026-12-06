@@ -58,6 +58,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.core.locale.UserLocaleMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.core.csp.ContentSecurityPolicyMiddleware",
@@ -114,7 +115,7 @@ DATABASES = {
         "PASSWORD": env("POSTGRES_PASSWORD", "bokydojo"),
         "HOST": env("POSTGRES_HOST", "localhost"),
         "PORT": env("POSTGRES_PORT", "5432"),
-        "CONN_MAX_AGE": int(env("POSTGRES_CONN_MAX_AGE", 60)),
+        "CONN_MAX_AGE": int(env("POSTGRES_CONN_MAX_AGE", 600)),
         "CONN_HEALTH_CHECKS": True,
     }
 }
@@ -138,6 +139,10 @@ CACHES = {
         }
     )
 }
+if _REDIS_URL:
+    SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
+    CELERY_BROKER_URL = env("CELERY_BROKER_URL", _REDIS_URL)
+    CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", _REDIS_URL)
 
 AUTH_USER_MODEL = "identity.User"
 

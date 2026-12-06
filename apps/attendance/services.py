@@ -9,6 +9,7 @@ and it is what the roster UI, the kiosk (TODO 1.7) and the offline sync endpoint
 from __future__ import annotations
 
 import datetime
+import uuid
 from dataclasses import dataclass
 
 from django.db import transaction
@@ -288,44 +289,185 @@ def mark_session(
     client_ids = client_ids or {}
     require(actor, Action.ATTENDANCE_RECORD, session, governance_model=_governance_of(session))
     session = _locked_session(session, actor)
-    # Snapshot eligibility before creating the first row; catch-up never grants
-    # permission to alter an attendance answer that already exists.
+    if not statuses:
+        return {"created": 0, "updated": 0}
+
+    normalized_statuses: dict = {}
+    normalized_client_ids: dict = {}
+    for raw_sid, status in statuses.items():
+        try:
+            sid = raw_sid if hasattr(raw_sid, "hex") else uuid.UUID(str(raw_sid))
+        except (ValueError, TypeError):
+            continue
+        normalized_statuses[sid] = status
+        if raw_sid in client_ids:
+            normalized_client_ids[sid] = client_ids[raw_sid]
+        elif sid in client_ids:
+            normalized_client_ids[sid] = client_ids[sid]
+
+    if not normalized_statuses:
+        complete_session(session, actor=actor)
+        return {"created": 0, "updated": 0}
+
     catch_up = allow_catch_up and is_catch_up_eligible(session=session)
-    roster = {
-        entry.student.pk: entry.student for entry in session_roster(session=session, actor=actor)
+    retroactive = _is_retroactive(session)
+    roster_entries = session_roster(session=session, actor=actor)
+    roster = {entry.student.pk: entry.student for entry in roster_entries}
+
+    missing_ids = [sid for sid in normalized_statuses if sid not in roster]
+    visitors = (
+        {
+            person.pk: person
+            for person in Person.objects.for_organization(session.dojo.organization_id).filter(
+                pk__in=missing_ids
+            )
+        }
+        if missing_ids
+        else {}
+    )
+    resolved_students: dict = {}
+    for sid in normalized_statuses:
+        student = roster.get(sid) or visitors.get(sid)
+        if student is not None:
+            resolved_students[sid] = student
+
+    if not resolved_students:
+        complete_session(session, actor=actor)
+        return {"created": 0, "updated": 0}
+
+    non_empty_cids = [
+        cid for sid, cid in normalized_client_ids.items() if sid in resolved_students and cid
+    ]
+    replays_by_cid = (
+        {
+            rec.client_generated_id: rec
+            for rec in AttendanceRecord.objects.for_actor(actor)
+            .select_for_update()
+            .filter(client_generated_id__in=non_empty_cids)
+        }
+        if non_empty_cids
+        else {}
+    )
+
+    existing_by_student = {
+        rec.student_id: rec
+        for rec in AttendanceRecord.objects.for_actor(actor)
+        .select_for_update()
+        .filter(session=session, student_id__in=list(resolved_students))
     }
 
-    created = updated = 0
-    for student_id, status in statuses.items():
-        student = roster.get(student_id)
-        if student is None:
-            # Not on the roster and not already marked: resolve within the
-            # organisation so a visitor can still be added, but never accept a
-            # person id from another tenant.
-            student = (
-                Person.objects.for_organization(session.dojo.organization_id)
-                .filter(pk=student_id)
-                .first()
-            )
-            if student is None:
-                continue
-        _record, was_created = mark_attendance(
-            session=session,
-            student=student,
-            status=status,
-            actor=actor,
-            method=method,
-            client_generated_id=client_ids.get(student_id, ""),
-            _allow_unmarked_catch_up=catch_up,
+    needs_enrollment_check = [
+        sid
+        for sid, raw_status in normalized_statuses.items()
+        if sid in resolved_students
+        and raw_status
+        in (
+            AttendanceRecord.Status.PRESENT,
+            AttendanceRecord.Status.LATE,
         )
-        created += int(was_created)
-        updated += int(not was_created)
+    ]
+    live_enrolled_ids = (
+        set(
+            Enrollment.objects.for_organization(session.dojo.organization_id)
+            .filter(dojo=session.dojo, ended_on__isnull=True, student_id__in=needs_enrollment_check)
+            .values_list("student_id", flat=True)
+        )
+        if needs_enrollment_check
+        else set()
+    )
 
-    # "Completed" means attendance has been taken, which is what the catch-up
-    # flow (TODO 1.5.6) looks for. A cancelled session stays cancelled.
-    if statuses:
-        complete_session(session, actor=actor)
+    governance = _governance_of(session)
+    now = timezone.now()
+    to_create: list[AttendanceRecord] = []
+    to_update: list[AttendanceRecord] = []
+    audit_entries: list[tuple[str, AttendanceRecord, dict | None, str]] = []
+    checked_retroactive_create = False
+    checked_retroactive_update = False
+    created = updated = 0
 
+    for student_id, raw_status in normalized_statuses.items():
+        student = resolved_students.get(student_id)
+        if student is None:
+            continue
+
+        cid = normalized_client_ids.get(student_id, "")
+        if cid and cid in replays_by_cid:
+            updated += 1
+            continue
+
+        status = raw_status
+        if status == AttendanceRecord.Status.VISITING:
+            status = AttendanceRecord.Status.PRESENT
+        if (
+            status in (AttendanceRecord.Status.PRESENT, AttendanceRecord.Status.LATE)
+            and student_id not in live_enrolled_ids
+        ):
+            status = AttendanceRecord.Status.VISITING
+
+        existing = existing_by_student.get(student_id)
+        if existing is None:
+            if retroactive and not catch_up and not checked_retroactive_create:
+                require(
+                    actor,
+                    Action.ATTENDANCE_EDIT_RETROACTIVE,
+                    session,
+                    governance_model=governance,
+                )
+                checked_retroactive_create = True
+            record = AttendanceRecord(
+                session=session,
+                student=student,
+                status=status,
+                method=method,
+                marked_by_id=actor.person_id,
+                marked_at=now,
+                client_generated_id=cid,
+                note="",
+                created_by_id=actor.person_id,
+                updated_at=now,
+            )
+            record.full_clean(validate_unique=False, validate_constraints=False)
+            to_create.append(record)
+            existing_by_student[student_id] = record
+            if cid:
+                replays_by_cid[cid] = record
+            audit_entries.append(("create", record, None, ""))
+            created += 1
+            continue
+
+        if existing.status == status and existing.note == "":
+            updated += 1
+            continue
+
+        if retroactive and not checked_retroactive_update:
+            require(
+                actor,
+                Action.ATTENDANCE_EDIT_RETROACTIVE,
+                session,
+                governance_model=governance,
+            )
+            checked_retroactive_update = True
+
+        before = audit.snapshot(existing)
+        existing.status = status
+        existing.method = method
+        existing.marked_by_id = actor.person_id
+        existing.marked_at = now
+        existing.note = ""
+        existing.updated_at = now
+        if existing not in to_update and existing not in to_create:
+            to_update.append(existing)
+        audit_entries.append(("update", existing, before, "attendance corrected"))
+        updated += 1
+
+    if to_create:
+        AttendanceRecord.objects.for_actor(actor).bulk_create(to_create)
+    for rec in to_update:
+        rec.save(update_fields=["status", "method", "marked_by", "marked_at", "note", "updated_at"])
+    if audit_entries:
+        audit.record_changes_bulk(audit_entries, actor=actor)
+
+    complete_session(session, actor=actor)
     return {"created": created, "updated": updated}
 
 
@@ -373,11 +515,69 @@ def sync_session_marks(
     """
     require(actor, Action.ATTENDANCE_RECORD, session, governance_model=_governance_of(session))
     session = _locked_session(session, actor)
+    if not marks:
+        return []
+
     catch_up = is_catch_up_eligible(session=session)
+    retroactive = _is_retroactive(session)
+    governance = _governance_of(session)
     roster = {
         entry.student.pk: entry.student for entry in session_roster(session=session, actor=actor)
     }
-    results = []
+
+    on_roster_marks = [mark for mark in marks if mark["student_id"] in roster]
+    client_ids = [
+        mark["client_generated_id"] for mark in on_roster_marks if mark.get("client_generated_id")
+    ]
+    replays_by_cid = (
+        {
+            rec.client_generated_id: rec
+            for rec in AttendanceRecord.objects.for_actor(actor)
+            .select_for_update()
+            .filter(client_generated_id__in=client_ids)
+        }
+        if client_ids
+        else {}
+    )
+
+    on_roster_student_ids = list({mark["student_id"] for mark in on_roster_marks})
+    existing_by_student = (
+        {
+            rec.student_id: rec
+            for rec in AttendanceRecord.objects.for_actor(actor)
+            .select_for_update()
+            .filter(session=session, student_id__in=on_roster_student_ids)
+        }
+        if on_roster_student_ids
+        else {}
+    )
+
+    needs_enrollment_check = [
+        mark["student_id"]
+        for mark in on_roster_marks
+        if mark["status"]
+        in (
+            AttendanceRecord.Status.PRESENT,
+            AttendanceRecord.Status.LATE,
+        )
+    ]
+    live_enrolled_ids = (
+        set(
+            Enrollment.objects.for_organization(session.dojo.organization_id)
+            .filter(dojo=session.dojo, ended_on__isnull=True, student_id__in=needs_enrollment_check)
+            .values_list("student_id", flat=True)
+        )
+        if needs_enrollment_check
+        else set()
+    )
+
+    now = timezone.now()
+    to_create: list[AttendanceRecord] = []
+    to_update: list[AttendanceRecord] = []
+    audit_entries: list[tuple[str, AttendanceRecord, dict | None, str]] = []
+    staged: list[tuple[dict, AttendanceRecord | None]] = []
+    checked_retroactive_create = False
+    checked_retroactive_update = False
     applied_any = False
 
     for mark in marks:
@@ -387,89 +587,157 @@ def sync_session_marks(
         base_version = mark.get("base_version", "")
         student = roster.get(student_id)
         if student is None:
-            results.append(
-                {
-                    "student_id": str(student_id),
-                    "state": "conflict",
-                    "reason": "student_not_on_roster",
-                }
-            )
-            continue
-
-        replay = (
-            AttendanceRecord.objects.for_actor(actor)
-            .select_for_update()
-            .filter(client_generated_id=client_id)
-            .first()
-        )
-        if replay is not None:
-            if replay.session_id == session.pk and replay.student_id == student_id:
-                results.append(
-                    {
-                        "student_id": str(student_id),
-                        "state": "replayed",
-                        "status": replay.status,
-                        "version": attendance_version(replay),
-                    }
-                )
-            else:
-                results.append(
+            staged.append(
+                (
                     {
                         "student_id": str(student_id),
                         "state": "conflict",
-                        "reason": "client_id_collision",
-                    }
+                        "reason": "student_not_on_roster",
+                    },
+                    None,
+                )
+            )
+            continue
+
+        replay = replays_by_cid.get(client_id) if client_id else None
+        if replay is not None:
+            if replay.session_id == session.pk and replay.student_id == student_id:
+                staged.append(
+                    (
+                        {
+                            "student_id": str(student_id),
+                            "state": "replayed",
+                            "status": replay.status,
+                            "version": attendance_version(replay),
+                        },
+                        None,
+                    )
+                )
+            else:
+                staged.append(
+                    (
+                        {
+                            "student_id": str(student_id),
+                            "state": "conflict",
+                            "reason": "client_id_collision",
+                        },
+                        None,
+                    )
                 )
             continue
 
-        existing = (
-            AttendanceRecord.objects.for_actor(actor)
-            .select_for_update()
-            .filter(session=session, student_id=student_id)
-            .first()
-        )
+        existing = existing_by_student.get(student_id)
         current_version = attendance_version(existing)
         if existing is not None and existing.status == requested_status:
-            results.append(
-                {
-                    "student_id": str(student_id),
-                    "state": "unchanged",
-                    "status": existing.status,
-                    "version": current_version,
-                }
+            staged.append(
+                (
+                    {
+                        "student_id": str(student_id),
+                        "state": "unchanged",
+                        "status": existing.status,
+                        "version": current_version,
+                    },
+                    None,
+                )
             )
             continue
         if current_version != base_version:
-            results.append(
-                {
-                    "student_id": str(student_id),
-                    "state": "conflict",
-                    "reason": "record_changed",
-                    "status": existing.status if existing else "",
-                    "version": current_version,
-                }
+            staged.append(
+                (
+                    {
+                        "student_id": str(student_id),
+                        "state": "conflict",
+                        "reason": "record_changed",
+                        "status": existing.status if existing else "",
+                        "version": current_version,
+                    },
+                    None,
+                )
             )
             continue
 
-        record, _created = mark_attendance(
-            session=session,
-            student=student,
-            status=requested_status,
-            actor=actor,
-            method=AttendanceRecord.Method.ROSTER,
-            client_generated_id=client_id,
-            _allow_unmarked_catch_up=catch_up,
-        )
+        effective_status = requested_status
+        if effective_status == AttendanceRecord.Status.VISITING:
+            effective_status = AttendanceRecord.Status.PRESENT
+        if (
+            effective_status in (AttendanceRecord.Status.PRESENT, AttendanceRecord.Status.LATE)
+            and student_id not in live_enrolled_ids
+        ):
+            effective_status = AttendanceRecord.Status.VISITING
+
+        if existing is None:
+            if retroactive and not catch_up and not checked_retroactive_create:
+                require(
+                    actor,
+                    Action.ATTENDANCE_EDIT_RETROACTIVE,
+                    session,
+                    governance_model=governance,
+                )
+                checked_retroactive_create = True
+            record = AttendanceRecord(
+                session=session,
+                student=student,
+                status=effective_status,
+                method=AttendanceRecord.Method.ROSTER,
+                marked_by_id=actor.person_id,
+                marked_at=now,
+                client_generated_id=client_id,
+                note="",
+                created_by_id=actor.person_id,
+                updated_at=now,
+            )
+            record.full_clean(validate_unique=False, validate_constraints=False)
+            to_create.append(record)
+            existing_by_student[student_id] = record
+            if client_id:
+                replays_by_cid[client_id] = record
+            audit_entries.append(("create", record, None, ""))
+        else:
+            record = existing
+            if existing.status != effective_status or existing.note != "":
+                if retroactive and not checked_retroactive_update:
+                    require(
+                        actor,
+                        Action.ATTENDANCE_EDIT_RETROACTIVE,
+                        session,
+                        governance_model=governance,
+                    )
+                    checked_retroactive_update = True
+                before = audit.snapshot(existing)
+                existing.status = effective_status
+                existing.method = AttendanceRecord.Method.ROSTER
+                existing.marked_by_id = actor.person_id
+                existing.marked_at = now
+                existing.note = ""
+                existing.updated_at = now
+                if existing not in to_update and existing not in to_create:
+                    to_update.append(existing)
+                audit_entries.append(("update", existing, before, "attendance corrected"))
+
         applied_any = True
-        results.append(
-            {
-                "student_id": str(student_id),
-                "state": "applied",
-                "status": record.status,
-                "version": attendance_version(record),
-            }
+        staged.append(
+            (
+                {
+                    "student_id": str(student_id),
+                    "state": "applied",
+                },
+                record,
+            )
         )
 
+    if to_create:
+        AttendanceRecord.objects.for_actor(actor).bulk_create(to_create)
+    for rec in to_update:
+        rec.save(update_fields=["status", "method", "marked_by", "marked_at", "note", "updated_at"])
+    if audit_entries:
+        audit.record_changes_bulk(audit_entries, actor=actor)
     if applied_any:
         complete_session(session, actor=actor)
+
+    results = []
+    for item, record in staged:
+        if record is not None:
+            item["status"] = record.status
+            item["version"] = attendance_version(record)
+        results.append(item)
     return results

@@ -17,8 +17,8 @@ const ink = {
   100: "#f3f1ea", // resting panel
   200: "#e4e0d5", // hairline rule
   300: "#cbc5b6", // input border
-  400: "#9d9789",
-  500: "#746e63", // secondary text
+  400: "#6b655a",
+  500: "#565046", // secondary text — WCAG AA >= 4.5:1 on paper & white
   600: "#565046",
   700: "#3c3833",
   800: "#252220",

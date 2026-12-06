@@ -37,6 +37,20 @@ class NoStoreMiddleware:
 
         if request.path.startswith(_ASSET_PREFIXES):
             return response
+
+        user = getattr(request, "user", None)
+        content_type = response.get("Content-Type", "")
+        if (
+            response.status_code == 200
+            and user is not None
+            and getattr(user, "is_authenticated", False)
+            and "text/html" in content_type
+            and not request.path.startswith("/kiosk/")
+            and "/check-in/" not in request.path
+            and not response.has_header("Speculation-Rules")
+        ):
+            response["Speculation-Rules"] = '"/static/js/speculation-rules.json"'
+
         if response.has_header("Cache-Control"):
             return response
 

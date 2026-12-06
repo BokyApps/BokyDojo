@@ -5,6 +5,8 @@ from __future__ import annotations
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
@@ -12,6 +14,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.core.documents import open_document
+from apps.core.uploads import generate_thumbnail, thumbnail_storage_key
 
 from .forms import StudentPhotoUploadForm
 from .models import GovernanceModel, StudentProfile
@@ -23,12 +26,21 @@ from .photos import (
     upload_student_photo,
 )
 
+_DEFERRED_ENCRYPTED_FIELDS = (
+    "hold_reason",
+    "medical_notes",
+    "allergies",
+    "conditions",
+    "medications",
+    "doctor_contact",
+)
+
 
 def _profile_for_actor(actor, person_id) -> StudentProfile:
     return get_object_or_404(
-        StudentProfile.objects.for_actor(actor).select_related(
-            "person", "person__organization", "home_dojo"
-        ),
+        StudentProfile.objects.for_actor(actor)
+        .select_related("person", "person__organization", "home_dojo")
+        .defer(*_DEFERRED_ENCRYPTED_FIELDS),
         person_id=person_id,
     )
 
@@ -88,12 +100,37 @@ def student_photo_view(request, person_id):
     if photo is None:
         raise Http404
 
-    payload = open_document(
-        request.actor,
-        photo,
-        governance_model=_governance(profile),
-    )
-    response = HttpResponse(payload, content_type=photo.content_type)
+    governance = _governance(profile)
+    if request.GET.get("size") == "thumb":
+        thumb_key = thumbnail_storage_key(photo.storage_key)
+        if default_storage.exists(thumb_key):
+            payload = open_document(
+                request.actor,
+                photo,
+                governance_model=governance,
+                preauthorized=True,
+                storage_key=thumb_key,
+            )
+        else:
+            original = open_document(
+                request.actor,
+                photo,
+                governance_model=governance,
+                preauthorized=True,
+            )
+            payload = generate_thumbnail(original)
+            default_storage.save(thumb_key, ContentFile(payload))
+        content_type = "image/webp"
+    else:
+        payload = open_document(
+            request.actor,
+            photo,
+            governance_model=governance,
+            preauthorized=True,
+        )
+        content_type = photo.content_type
+
+    response = HttpResponse(payload, content_type=content_type)
     response["Content-Disposition"] = "inline"
     response["Content-Security-Policy"] = "default-src 'none'; sandbox"
     response["X-Content-Type-Options"] = "nosniff"

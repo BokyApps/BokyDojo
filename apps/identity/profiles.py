@@ -209,6 +209,9 @@ def person_page_context(*, person: Person, actor: Actor) -> dict:
 
     from apps.staffing.grade_forms import StaffGradeForm
 
+    from .mfa import has_confirmed_mfa
+    from .models import User
+
     may_record_grade = administers_person(actor, person)
     # ⚠ Never on yourself: delete_person refuses it anyway, and offering a
     # button that always fails is worse than not offering it.
@@ -218,6 +221,9 @@ def person_page_context(*, person: Person, actor: Actor) -> dict:
         person,
         governance_model=_governance(person),
     )
+    linked_user = User.objects.filter(person=person).first()
+    target_has_mfa = bool(linked_user and has_confirmed_mfa(linked_user))
+    may_reset_mfa = not is_self(actor, person) and administers_person(actor, person)
     return {
         "person": person,
         "photo": current_profile_photo(person=person, actor=actor),
@@ -239,6 +245,8 @@ def person_page_context(*, person: Person, actor: Actor) -> dict:
             person.organization,
             governance_model=GovernanceModel.CENTRAL,
         ),
+        "target_has_mfa": target_has_mfa,
+        "may_reset_mfa": may_reset_mfa,
         **dojos_and_belts(person=person, actor=actor),
     }
 

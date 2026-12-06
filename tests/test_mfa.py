@@ -286,3 +286,79 @@ def test_audit_snapshot_never_contains_mfa_material():
 
     assert "totp_secret" not in snapshot
     assert "recovery_code_hashes" not in snapshot
+
+
+def test_regenerate_recovery_codes_invalidates_prior_codes():
+    user, _ = make_user()
+    credential = confirmed_credential(user)
+    old_codes, old_digests = generate_recovery_codes()
+    credential.recovery_code_hashes = old_digests
+    credential.save(update_fields=["recovery_code_hashes", "updated_at"])
+
+    new_codes = mfa.regenerate_recovery_codes(credential)
+    assert len(new_codes) == 10
+
+    client = Client()
+    password_login(client, user)
+    assert client.post(reverse("mfa-challenge"), {"code": old_codes[0]}).status_code == 401
+    assert client.post(reverse("mfa-challenge"), {"code": new_codes[0]}).status_code == 302
+    assert client.session["_auth_user_id"] == str(user.pk)
+
+
+def test_admin_can_reset_another_persons_mfa_but_not_own_or_unauthorized():
+    from apps.core.models import AuditLog
+    from apps.identity.middleware import MFA_VERIFIED_AT_KEY
+
+    admin_user, assignment = make_user(role=Role.ORG_ADMIN, slug="reset-mfa-org")
+    org = assignment.organization
+    confirmed_credential(admin_user)
+
+    with allow_unscoped("test setup"):
+        target_person = Person.objects.create(
+            organization=org, given_name="Taro", family_name="Sato"
+        )
+        RoleAssignment.objects.create(
+            organization=org,
+            person=target_person,
+            role=Role.INSTRUCTOR,
+            scope_type=ScopeType.ORG,
+        )
+        target_user = User.objects.create_user(
+            email="taro@reset-mfa.test", password=PASSWORD, person=target_person
+        )
+        other_instructor = Person.objects.create(
+            organization=org, given_name="Ken", family_name="Watanabe"
+        )
+        RoleAssignment.objects.create(
+            organization=org,
+            person=other_instructor,
+            role=Role.INSTRUCTOR,
+            scope_type=ScopeType.ORG,
+        )
+        unauth_user = User.objects.create_user(
+            email="ken@reset-mfa.test", password=PASSWORD, person=other_instructor
+        )
+    confirmed_credential(target_user)
+
+    unauth_client = Client()
+    unauth_client.force_login(unauth_user)
+    assert (
+        unauth_client.post(reverse("person-reset-mfa", args=[target_person.pk])).status_code == 403
+    )
+    assert mfa.has_confirmed_mfa(target_user) is True
+
+    admin_client = Client()
+    admin_client.force_login(admin_user)
+    session = admin_client.session
+    session[MFA_VERIFIED_AT_KEY] = True
+    session.save()
+
+    # Self-reset is blocked
+    admin_client.post(reverse("person-reset-mfa", args=[admin_user.person_id]))
+    assert mfa.has_confirmed_mfa(admin_user) is True
+
+    # Resetting target disables MFA and records mfa_reset audit
+    reset_resp = admin_client.post(reverse("person-reset-mfa", args=[target_person.pk]))
+    assert reset_resp.status_code == 302
+    assert mfa.has_confirmed_mfa(target_user) is False
+    assert AuditLog.objects.filter(action="mfa_reset", subject_id=str(target_person.pk)).exists()

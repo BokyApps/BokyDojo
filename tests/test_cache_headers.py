@@ -175,3 +175,31 @@ def test_the_caddy_config_revalidates_static_files():
     static_block = static_block[: static_block.index("}")]
 
     assert 'header Cache-Control "no-cache"' in static_block
+
+
+def test_speculation_rules_header_on_authenticated_non_kiosk_html(client, user):
+    import datetime
+
+    from django.utils import timezone
+
+    from apps.scheduling.models import ClassSession
+
+    login_resp = client.get(reverse("login"))
+    assert "Speculation-Rules" not in login_resp
+
+    client.force_login(user)
+    today_resp = client.get(reverse("today"))
+    assert today_resp.status_code == 200
+    assert today_resp["Speculation-Rules"] == '"/static/js/speculation-rules.json"'
+
+    with allow_unscoped("test setup"):
+        dojo = Dojo.objects.filter(organization=user.person.organization).first()
+        starts = timezone.now()
+        session = ClassSession.objects.create(
+            dojo=dojo,
+            starts_at=starts,
+            ends_at=starts + datetime.timedelta(hours=1),
+        )
+    kiosk_resp = client.get(reverse("kiosk", args=[session.pk]))
+    assert kiosk_resp.status_code == 200
+    assert "Speculation-Rules" not in kiosk_resp

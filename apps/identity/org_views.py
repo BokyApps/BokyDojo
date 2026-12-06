@@ -26,7 +26,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core import audit
-from apps.core.relations import scoped_m2m_ids, set_scoped_m2m
+from apps.core.relations import scoped_m2m_ids_bulk, set_scoped_m2m
 from apps.identity.enrolment import enrol_student
 from apps.identity.models import (
     Dojo,
@@ -90,11 +90,13 @@ def organization_settings_view(request) -> HttpResponse:
 
     dojos = list(Dojo.objects.for_actor(actor).order_by("name"))
     by_id = {style.pk: style for style in styles}
-    dojo_styles: dict = {}
-    for dojo in dojos:
-        dojo_styles[dojo.pk] = [
-            by_id[style_id] for style_id in scoped_m2m_ids(dojo, "styles") if style_id in by_id
+    style_ids_by_dojo = scoped_m2m_ids_bulk(dojos, "styles")
+    dojo_styles: dict = {
+        dojo.pk: [
+            by_id[style_id] for style_id in style_ids_by_dojo.get(dojo.pk, ()) if style_id in by_id
         ]
+        for dojo in dojos
+    }
 
     return render(
         request,
@@ -615,4 +617,44 @@ def role_revoke_view(request, person_id, assignment_id) -> HttpResponse:
     assignment.save(update_fields=["revoked_at", "updated_at"])
     audit.record_change("update", assignment, actor=actor)
     messages.success(request, _("Role revoked."))
+    return redirect("person-detail", person_id=person.pk)
+
+
+@login_required
+@require_POST
+def person_reset_mfa_view(request, person_id) -> HttpResponse:
+    """Reset a staff member's two-step verification after a lost device."""
+    from apps.identity.mfa import disable_credential
+    from apps.identity.profiles import administers_person, is_self
+
+    actor = request.actor
+    if not _holds_anywhere(actor, Action.ROLE_ASSIGN):
+        raise PermissionDenied(action=Action.ROLE_ASSIGN, actor=actor)
+    person = get_object_or_404(Person.objects.for_actor(actor), pk=person_id)
+    if is_self(actor, person):
+        messages.error(
+            request,
+            _("Use your Security page to turn off your own two-step verification."),
+        )
+        return redirect("person-detail", person_id=person.pk)
+    if not administers_person(actor, person):
+        raise PermissionDenied(action=Action.ROLE_ASSIGN, actor=actor)
+
+    user = User.objects.filter(person=person).first()
+    if user is None or not disable_credential(user):
+        messages.info(request, _("Two-step verification is not active on this account."))
+        return redirect("person-detail", person_id=person.pk)
+
+    audit.record(
+        "mfa_reset",
+        actor=actor,
+        subject=person,
+        organization_id=person.organization_id,
+        ip_address=audit.client_ip(request),
+        strict=True,
+    )
+    messages.success(
+        request,
+        _("Two-step verification has been reset for %(name)s.") % {"name": person.full_name},
+    )
     return redirect("person-detail", person_id=person.pk)

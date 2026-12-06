@@ -100,7 +100,25 @@ def _reduce(definition: SettingDefinition, rows: list[dict]) -> Any:
 
 
 def resolve_many(keys: list[str], chain: ScopeChain) -> dict[str, Any]:
-    """Resolve several settings in one query."""
+    """Resolve several settings in one query (or from cache)."""
+    import hashlib
+
+    from django.core.cache import cache
+
+    from .cache_utils import CACHE_TTL, get_setting_version
+
+    ver = get_setting_version(chain.organization_id)
+    sorted_keys = sorted(keys)
+    raw_sig = (
+        f"{chain.dojo_id or ''}|{chain.class_template_id or ''}|"
+        f"{chain.class_session_id or ''}|{chain.student_id or ''}|{','.join(sorted_keys)}"
+    )
+    sig = hashlib.sha256(raw_sig.encode("utf-8")).hexdigest()[:24]
+    cache_key = f"bokydojo:s:v1:{chain.organization_id}:{ver}:{sig}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return dict(cached)
+
     definitions = {key: get_definition(key) for key in keys}
     rows = _matching_rows(keys, chain)
 
@@ -108,7 +126,9 @@ def resolve_many(keys: list[str], chain: ScopeChain) -> dict[str, Any]:
     for row in rows:
         grouped[row["key"]].append(row)
 
-    return {key: _reduce(definitions[key], grouped[key]) for key in keys}
+    resolved = {key: _reduce(definitions[key], grouped[key]) for key in keys}
+    cache.set(cache_key, resolved, CACHE_TTL)
+    return dict(resolved)
 
 
 def resolve(key: str, chain: ScopeChain) -> Any:
@@ -125,6 +145,7 @@ def set_value(
     scope_id: UUID | None = None,
 ):
     """Write an override, validating the key, the value and the scope."""
+    from .cache_utils import bump_setting_version
     from .models import Setting
 
     definition = get_definition(key)
@@ -142,6 +163,7 @@ def set_value(
         key=key,
         defaults={"value": value},
     )
+    bump_setting_version(organization_id)
     return obj
 
 
@@ -153,6 +175,7 @@ def clear_value(
     scope_id: UUID | None = None,
 ) -> int:
     """Remove an override so the level inherits again."""
+    from .cache_utils import bump_setting_version
     from .models import Setting
 
     get_definition(key)
@@ -161,4 +184,5 @@ def clear_value(
         .filter(scope_type=scope_type, scope_id=scope_id, key=key)
         .delete()
     )
+    bump_setting_version(organization_id)
     return deleted

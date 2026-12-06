@@ -18,22 +18,89 @@ from apps.identity.lifecycle import BULK_TRANSITION_LIMIT, allowed_student_trans
 from apps.identity.models import Dojo, GovernanceModel, GuardianLink, Person, StudentProfile, User
 from apps.ranks.models import Rank
 
+_INPUT_CLASS = (
+    "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-base "
+    "text-gray-900 focus:border-gray-900 focus:outline-none"
+)
+
 
 class FirstRunForm(forms.Form):
-    organization_name = forms.CharField(max_length=200)
-    organization_slug = forms.SlugField(max_length=100, required=False)
-    governance_model = forms.ChoiceField(choices=GovernanceModel.choices)
-    country = forms.CharField(max_length=2, initial="KH")
-    timezone = forms.CharField(max_length=64, initial="Asia/Phnom_Penh")
-    currency = forms.CharField(max_length=3, initial="USD")
-    dojo_name = forms.CharField(max_length=200)
-    dojo_city = forms.CharField(max_length=100, required=False)
-    admin_given_name = forms.CharField(max_length=100)
-    admin_family_name = forms.CharField(max_length=100, required=False)
-    admin_email = forms.EmailField()
-    admin_password = forms.CharField(widget=forms.PasswordInput)
-    admin_password_confirm = forms.CharField(widget=forms.PasswordInput)
-    setup_token = forms.CharField(required=False, widget=forms.PasswordInput)
+    organization_name = forms.CharField(
+        label=_("Organisation or school name"),
+        max_length=200,
+        widget=forms.TextInput(attrs={"class": _INPUT_CLASS, "autocomplete": "organization"}),
+    )
+    organization_slug = forms.SlugField(
+        label=_("Web address short name (auto-filled)"),
+        max_length=100,
+        required=False,
+        widget=forms.TextInput(attrs={"class": _INPUT_CLASS, "autocapitalize": "none"}),
+    )
+    governance_model = forms.ChoiceField(
+        label=_("Structure"),
+        choices=GovernanceModel.choices,
+        initial=GovernanceModel.CENTRAL,
+        widget=forms.Select(attrs={"class": _INPUT_CLASS}),
+    )
+    country = forms.CharField(
+        label=_("Country code"),
+        max_length=2,
+        initial="KH",
+        widget=forms.TextInput(attrs={"class": _INPUT_CLASS, "autocomplete": "country"}),
+    )
+    timezone = forms.CharField(
+        label=_("Time zone"),
+        max_length=64,
+        initial="Asia/Phnom_Penh",
+        widget=forms.TextInput(attrs={"class": _INPUT_CLASS}),
+    )
+    currency = forms.CharField(
+        label=_("Currency"),
+        max_length=3,
+        initial="USD",
+        widget=forms.TextInput(attrs={"class": _INPUT_CLASS}),
+    )
+    dojo_name = forms.CharField(
+        label=_("First dojo name"),
+        max_length=200,
+        widget=forms.TextInput(attrs={"class": _INPUT_CLASS}),
+    )
+    dojo_city = forms.CharField(
+        label=_("City or town"),
+        max_length=100,
+        required=False,
+        widget=forms.TextInput(attrs={"class": _INPUT_CLASS, "autocomplete": "address-level2"}),
+    )
+    admin_given_name = forms.CharField(
+        label=_("First name"),
+        max_length=100,
+        widget=forms.TextInput(attrs={"class": _INPUT_CLASS, "autocomplete": "given-name"}),
+    )
+    admin_family_name = forms.CharField(
+        label=_("Last name"),
+        max_length=100,
+        required=False,
+        widget=forms.TextInput(attrs={"class": _INPUT_CLASS, "autocomplete": "family-name"}),
+    )
+    admin_email = forms.EmailField(
+        label=_("Email for signing in"),
+        widget=forms.EmailInput(
+            attrs={"class": _INPUT_CLASS, "autocomplete": "email", "inputmode": "email"}
+        ),
+    )
+    admin_password = forms.CharField(
+        label=_("Password (at least 12 characters)"),
+        widget=forms.PasswordInput(attrs={"class": _INPUT_CLASS, "autocomplete": "new-password"}),
+    )
+    admin_password_confirm = forms.CharField(
+        label=_("Repeat password"),
+        widget=forms.PasswordInput(attrs={"class": _INPUT_CLASS, "autocomplete": "new-password"}),
+    )
+    setup_token = forms.CharField(
+        label=_("Setup token"),
+        required=False,
+        widget=forms.PasswordInput(attrs={"class": _INPUT_CLASS}),
+    )
 
     def clean_organization_slug(self):
         value = self.cleaned_data.get("organization_slug")

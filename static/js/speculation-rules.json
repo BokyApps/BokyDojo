@@ -1,0 +1,28 @@
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          {"href_matches": "/*"},
+          {
+            "not": {
+              "href_matches": [
+                "/logout*",
+                "/kiosk/*",
+                "*/check-in/*",
+                "/check-in/*",
+                "/documents/*",
+                "*/download*",
+                "/api/*",
+                "/admin/*",
+                "/students/*/photo*",
+                "*/export*"
+              ]
+            }
+          }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
