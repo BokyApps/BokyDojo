@@ -87,6 +87,9 @@ BOKYDOJO_HTTPS_PORT=8443
 # lost and there is no working SMTP. Written explicitly rather than omitted so
 # that it is visible in the file and has to be changed on purpose.
 DJANGO_MFA_ENFORCEMENT=false
+# Show an encouragement banner to privileged accounts without two-step verification.
+# Off by default so two-step verification stays optional with zero nag banners.
+DJANGO_MFA_NUDGE=false
 
 # The domain Caddy serves and requests a certificate for. Leave as localhost for
 # a local trial (Caddy issues an internal self-signed certificate).

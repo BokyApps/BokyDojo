@@ -270,3 +270,53 @@ def test_anonymous_user_is_sent_to_login(client):
     response = Client().get(reverse("today"))
     assert response.status_code == 302
     assert reverse("login") in response.url
+
+
+def test_login_and_password_change_render_password_toggles(client, instructor_user):
+    login_body = client.get(reverse("login")).content.decode()
+    assert "password-toggle.js" in login_body
+    assert 'data-password-toggle="password"' in login_body
+    assert 'enterkeyhint="next"' in login_body
+    assert 'enterkeyhint="done"' in login_body
+
+    client.force_login(instructor_user)
+    pw_body = client.get(reverse("password-change")).content.decode()
+    assert "password-toggle.js" in pw_body
+    assert "data-password-toggle=" in pw_body
+
+
+def test_unknown_urls_return_404_even_with_mfa_enforcement_and_temp_password(
+    client, instructor_user, settings
+):
+    settings.MFA_ENFORCEMENT_ENABLED = True
+    assert client.get("/no-such-route-anywhere/").status_code == 404
+
+    client.force_login(instructor_user)
+    assert client.get("/no-such-route-anywhere/").status_code == 404
+
+    instructor_user.must_change_password = True
+    instructor_user.save(update_fields=["must_change_password"])
+    redirected = client.get("/no-such-route-anywhere/")
+    assert redirected.status_code == 302
+    assert reverse("password-change") in redirected["Location"]
+
+
+def test_session_last_seen_writes_are_throttled(client, instructor_user, settings):
+    settings.SESSION_IDLE_TIMEOUT_SECONDS = 3600
+    client.post(reverse("login"), {"email": "takeshi@example.com", "password": PASSWORD})
+    first_stamp = client.session[LAST_SEEN_KEY]
+
+    # Immediate follow-up GET within the 60s throttle window does not rewrite LAST_SEEN_KEY.
+    response = client.get(reverse("today"))
+    assert response.status_code == 200
+    assert client.session[LAST_SEEN_KEY] == first_stamp
+
+    # Once elapsed past the refresh interval, LAST_SEEN_KEY is refreshed.
+    session = client.session
+    stale_stamp = first_stamp - 120
+    session[LAST_SEEN_KEY] = stale_stamp
+    session.save()
+
+    response = client.get(reverse("today"))
+    assert response.status_code == 200
+    assert client.session[LAST_SEEN_KEY] > stale_stamp

@@ -50,7 +50,24 @@
 </div>
 {% endif %}
 
-<details class="mt-5 rounded-xl border border-gray-200 bg-white" {% if request.GET %}open{% endif %}>
+<form method="get" class="mt-5 flex flex-wrap items-stretch gap-2" role="search">
+  <label for="student-quick-search" class="sr-only">{{ form.q.label }}</label>
+  <input id="student-quick-search" type="search" name="q"
+         value="{{ form.q.value|default:'' }}"
+         placeholder="{{ form.q.label }}"
+         enterkeyhint="search"
+         class="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-base text-gray-900 focus:border-gray-900 focus:outline-none">
+  <button type="submit" class="min-h-11 shrink-0 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white active:bg-gray-700">
+    {% translate "Search" %}
+  </button>
+  {% if form.q.value %}
+    <a href="{% url 'student-list' %}" class="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-medium text-gray-700 hover:text-gray-900">
+      {% translate "Clear" %}
+    </a>
+  {% endif %}
+</form>
+
+<details class="mt-3 rounded-xl border border-gray-200 bg-white" {% if request.GET %}open{% endif %}>
   <summary class="cursor-pointer px-4 py-3 font-medium">{% translate "Filter students" %}</summary>
   <form method="get" class="border-t border-gray-100 p-4">
     {% if form.non_field_errors %}

@@ -39,6 +39,7 @@ CSRF_COOKIE_SECURE = True
 # attempt to switch it off is a *loud* boot failure from the guard below rather
 # than a silent inheritance question.
 MFA_ENFORCEMENT_ENABLED = env_bool("DJANGO_MFA_ENFORCEMENT", False)
+MFA_NUDGE_ENABLED = env_bool("DJANGO_MFA_NUDGE", False)
 
 assert_safe_production_config(
     secret_key=SECRET_KEY,

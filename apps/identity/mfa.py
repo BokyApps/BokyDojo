@@ -69,7 +69,9 @@ def user_requires_mfa(user) -> bool:
 
 
 def should_encourage_mfa(user) -> bool:
-    """Whether to show the enrolment banner: powerful account, no second factor."""
+    """Whether to show the enrolment banner: nudge enabled, powerful account, no second factor."""
+    if not getattr(settings, "MFA_NUDGE_ENABLED", False):
+        return False
     if not mfa_is_recommended(user):
         return False
     credential = get_credential(user)
@@ -104,6 +106,19 @@ def ensure_credential(user) -> MfaCredential:
             },
         )
         return credential
+
+
+def disable_credential(user) -> bool:
+    """Delete a user's MFA credential within their organisation scope."""
+    if not user.person_id:
+        return False
+    with transaction.atomic():
+        deleted, _ = (
+            MfaCredential.objects.for_organization(user.person.organization_id)
+            .filter(user=user)
+            .delete()
+        )
+    return deleted > 0
 
 
 def _counter(at_time: float | None = None) -> int:

@@ -90,11 +90,20 @@
       <label for="password" class="eyebrow mb-1 block text-gray-500">
         {% translate "Instructor password to finish" %}
       </label>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap items-stretch gap-2">
         <input type="password" id="password" name="password" autocomplete="current-password"
                class="min-w-0 flex-1 border border-gray-300 bg-white px-3 py-2 text-sm">
+        <button type="button"
+                data-password-toggle="password"
+                data-label-show="{% translate 'Show' %}"
+                data-label-hide="{% translate 'Hide' %}"
+                aria-pressed="false"
+                aria-controls="password"
+                class="min-h-11 shrink-0 border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:text-gray-900 active:bg-gray-100">
+          {% translate "Show" %}
+        </button>
         <button type="submit"
-                class="bg-gray-900 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white active:bg-gray-700">
+                class="min-h-11 bg-gray-900 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white active:bg-gray-700">
           {% translate "Finish" %}
         </button>
       </div>
@@ -105,4 +114,5 @@
   </main>
 </div>
 <script type="module" src="{% static 'js/kiosk.js' %}"></script>
+<script type="module" src="{% static 'js/password-toggle.js' %}"></script>
 {% endblock %}

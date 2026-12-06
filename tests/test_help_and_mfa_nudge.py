@@ -82,7 +82,20 @@ def test_an_org_admin_can_sign_in_without_enrolling(client, world, settings):
     assert client.get(reverse("today")).status_code == 200
 
 
-def test_a_privileged_account_without_a_second_factor_is_nudged(client, world):
+def test_a_privileged_account_is_not_nudged_by_default(client, world):
+    """By default two-step verification is truly optional with zero nag banner."""
+    client.force_login(world["boss_user"])
+
+    body = client.get(reverse("today")).content.decode()
+
+    assert not should_encourage_mfa(world["boss_user"])
+    assert "For additional security" not in body
+
+
+def test_a_privileged_account_without_a_second_factor_is_nudged_when_enabled(
+    client, world, settings
+):
+    settings.MFA_NUDGE_ENABLED = True
     client.force_login(world["boss_user"])
 
     body = client.get(reverse("today")).content.decode()
@@ -90,17 +103,19 @@ def test_a_privileged_account_without_a_second_factor_is_nudged(client, world):
     assert "For additional security" in body
 
 
-def test_the_nudge_stops_once_they_enrol(client, world):
+def test_the_nudge_stops_once_they_enrol(client, world, settings):
     """⚠ A banner that stays after you have done the thing is one people learn
     to ignore, and then it is worth nothing when it matters."""
+    settings.MFA_NUDGE_ENABLED = True
     credential = ensure_credential(world["boss_user"])
     confirm_credential(credential, current_totp(credential.totp_secret))
 
     assert not should_encourage_mfa(world["boss_user"])
 
 
-def test_an_ordinary_instructor_is_not_nudged(client, world):
+def test_an_ordinary_instructor_is_not_nudged(client, world, settings):
     """The banner is for accounts that can see personal details, not everybody."""
+    settings.MFA_NUDGE_ENABLED = True
     client.force_login(world["teacher_user"])
 
     body = client.get(reverse("today")).content.decode()
@@ -111,11 +126,11 @@ def test_an_ordinary_instructor_is_not_nudged(client, world):
 def test_the_recommendation_survives_enforcement_being_off(world, settings):
     """⚠ The reason mfa_is_recommended is separate from user_requires_mfa.
 
-    Fold the two together and turning enforcement off silences the nudge as
-    well, leaving privileged accounts on a password alone with nothing anywhere
-    saying so.
+    When MFA_NUDGE_ENABLED is explicitly enabled, turning enforcement off still
+    keeps the nudge active for privileged accounts.
     """
     settings.MFA_ENFORCEMENT_ENABLED = False
+    settings.MFA_NUDGE_ENABLED = True
 
     assert mfa_is_recommended(world["boss_user"])
     assert should_encourage_mfa(world["boss_user"])
@@ -133,6 +148,61 @@ def test_enrolling_still_means_being_challenged(client, world, settings):
     )
 
     assert reverse("mfa-challenge") in response.request["PATH_INFO"]
+
+
+def test_enrolled_user_can_disable_mfa_with_current_password(client, world, settings):
+    from apps.core.models import AuditLog
+    from apps.identity.mfa import get_credential
+
+    settings.MFA_ENFORCEMENT_ENABLED = False
+    credential = ensure_credential(world["boss_user"])
+    confirm_credential(credential, current_totp(credential.totp_secret))
+    client.force_login(world["boss_user"])
+
+    setup_body = client.get(reverse("mfa-setup")).content.decode()
+    assert "Turn off two-step verification" in setup_body
+    assert reverse("password-change") in setup_body
+
+    wrong = client.post(reverse("mfa-setup"), {"action": "disable", "password": "wrong-password"})
+    assert wrong.status_code == 401
+    assert get_credential(world["boss_user"]) is not None
+    assert AuditLog.objects.filter(action="mfa_disable_failed").exists()
+
+    ok = client.post(reverse("mfa-setup"), {"action": "disable", "password": PASSWORD})
+    assert ok.status_code == 302
+    assert ok.url == reverse("today")
+    assert get_credential(world["boss_user"]) is None
+    assert AuditLog.objects.filter(action="mfa_disabled").exists()
+
+    # Next sign-in goes straight through with password alone.
+    client.post(reverse("logout"))
+    after = client.post(
+        reverse("login"), {"email": "ops@example.com", "password": PASSWORD}, follow=True
+    )
+    assert after.request["PATH_INFO"] == reverse("today")
+
+
+def test_mfa_setup_shows_escape_hatch_only_when_not_pending(client, world, settings):
+    client.force_login(world["boss_user"])
+
+    can_start_body = client.get(reverse("mfa-setup")).content.decode()
+    assert reverse("today") in can_start_body
+    assert reverse("password-change") in can_start_body
+
+    ensure_credential(world["boss_user"])
+    qr_body = client.get(reverse("mfa-setup")).content.decode()
+    assert reverse("today") in qr_body
+    assert reverse("password-change") in qr_body
+
+    # During mandatory pending login, cancel links are hidden.
+    client.post(reverse("logout"))
+    settings.MFA_ENFORCEMENT_ENABLED = True
+    pending = client.post(
+        reverse("login"), {"email": "ops@example.com", "password": PASSWORD}, follow=True
+    )
+    pending_body = pending.content.decode()
+    assert pending.request["PATH_INFO"] == reverse("mfa-setup")
+    assert "Return to BokyDojo" not in pending_body
 
 
 # -- the enrolment page -------------------------------------------------------
@@ -365,11 +435,12 @@ def test_a_new_admin_with_a_temporary_password_is_never_sent_to_mfa_enrolment(cl
     assert working.status_code == 200
 
 
-def test_that_new_admin_is_then_nudged_rather_than_forced(client, world):
-    """The encouragement replaces the old gate — it does not vanish with it."""
+def test_that_new_admin_is_then_nudged_rather_than_forced(client, world, settings):
+    """When MFA_NUDGE_ENABLED is enabled, the encouragement replaces the old gate."""
     from apps.identity.actors import actor_for_user
     from apps.identity.passwords import set_temporary_password
 
+    settings.MFA_NUDGE_ENABLED = True
     with allow_unscoped("test"):
         newcomer = Person.objects.create(
             organization=world["org"], given_name="New", family_name="Boss"
@@ -396,8 +467,11 @@ def test_that_new_admin_is_then_nudged_rather_than_forced(client, world):
     assert reverse("mfa-setup") in body
 
 
-def test_the_banner_links_to_enrolment_and_security_settings_reaches_it_too(client, world):
-    """Two ways in, as asked: the banner, or Security in the account menu."""
+def test_the_banner_links_to_enrolment_and_security_settings_reaches_it_too(
+    client, world, settings
+):
+    """Two ways in when nudging is enabled: the banner, or Security in the account menu."""
+    settings.MFA_NUDGE_ENABLED = True
     client.force_login(world["boss_user"])
 
     body = client.get(reverse("today")).content.decode()
@@ -424,6 +498,8 @@ def test_the_env_templates_state_the_default_explicitly():
         text = _pathlib.Path(name).read_text(encoding="utf-8")
         assert "DJANGO_MFA_ENFORCEMENT=false" in text, f"{name} does not state the default"
         assert "DJANGO_MFA_ENFORCEMENT=true" not in text, f"{name} ships it switched on"
+        assert "DJANGO_MFA_NUDGE=false" in text, f"{name} does not state the nudge default"
+        assert "DJANGO_MFA_NUDGE=true" not in text, f"{name} ships nudge switched on"
 
 
 def test_the_code_default_is_off_in_every_settings_module():
@@ -438,7 +514,7 @@ def test_the_code_default_is_off_in_every_settings_module():
     import pathlib as _pathlib
     import re as _re
 
-    for name in ("config/settings/base.py", "config/settings/prod.py"):
+    for name in ("config/settings/base.py", "config/settings/prod.py", "config/settings/dev.py"):
         text = _pathlib.Path(name).read_text(encoding="utf-8")
         match = _re.search(
             r'MFA_ENFORCEMENT_ENABLED = env_bool\("DJANGO_MFA_ENFORCEMENT", (\w+)\)', text
@@ -446,6 +522,11 @@ def test_the_code_default_is_off_in_every_settings_module():
         assert match, f"{name} no longer sets the switch the expected way"
         assert match.group(1) == "False", (
             f"{name} defaults MFA enforcement to {match.group(1)} — it must ship off"
+        )
+        nudge_match = _re.search(r'MFA_NUDGE_ENABLED = env_bool\("DJANGO_MFA_NUDGE", (\w+)\)', text)
+        assert nudge_match, f"{name} no longer sets MFA_NUDGE_ENABLED the expected way"
+        assert nudge_match.group(1) == "False", (
+            f"{name} defaults MFA nudge to {nudge_match.group(1)} — it must ship off"
         )
 
 

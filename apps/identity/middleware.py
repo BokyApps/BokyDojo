@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.shortcuts import redirect
-from django.urls import resolve, reverse
+from django.urls import Resolver404, resolve, reverse
 
 from apps.identity.mfa import get_credential, user_requires_mfa
 
@@ -17,6 +17,16 @@ MFA_ALLOWED_URL_NAMES = frozenset(
 )
 
 
+def _resolve_url_name(request) -> str | None:
+    match = getattr(request, "resolver_match", None)
+    if match is not None:
+        return match.url_name
+    try:
+        return resolve(request.path_info).url_name
+    except Resolver404:
+        return None
+
+
 class MfaEnforcementMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -25,7 +35,9 @@ class MfaEnforcementMiddleware:
         if not getattr(settings, "MFA_ENFORCEMENT_ENABLED", True):
             return self.get_response(request)
         user = getattr(request, "user", None)
-        url_name = resolve(request.path_info).url_name
+        if user is None or not user.is_authenticated:
+            return self.get_response(request)
+        url_name = _resolve_url_name(request)
         # ⚠ Deferred while a forced password change is outstanding — see the
         # note in the login view. The temporary password is a secret the
         # administrator also knows, and replacing it comes before setting up an
@@ -33,9 +45,7 @@ class MfaEnforcementMiddleware:
         # so without this check it wins and the order is reversed.
         must_change = bool(getattr(user, "must_change_password", False))
         if (
-            user is not None
-            and user.is_authenticated
-            and url_name not in MFA_ALLOWED_URL_NAMES
+            url_name not in MFA_ALLOWED_URL_NAMES
             and not must_change
             and user_requires_mfa(user)
             and MFA_VERIFIED_AT_KEY not in request.session
@@ -84,7 +94,7 @@ class PasswordChangeRequiredMiddleware:
             user is not None
             and user.is_authenticated
             and getattr(user, "must_change_password", False)
-            and resolve(request.path_info).url_name not in PASSWORD_CHANGE_ALLOWED_URL_NAMES
+            and _resolve_url_name(request) not in PASSWORD_CHANGE_ALLOWED_URL_NAMES
         ):
             query = urlencode({"next": request.get_full_path()})
             return redirect(f"{reverse('password-change')}?{query}")

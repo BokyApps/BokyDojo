@@ -1,5 +1,7 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
+
+{% block extra_head %}<script type="module" src="{% static 'js/password-toggle.js' %}"></script>{% endblock %}
 
 {% block title %}{% translate "Sign in" %} — BokyDojo{% endblock %}
 
@@ -29,14 +31,26 @@
       <div>
         <label for="email" class="eyebrow block mb-1.5">{% translate "Email" %}</label>
         <input id="email" name="email" type="email" autocomplete="username" required
-               autocapitalize="none" spellcheck="false" inputmode="email"
+               autocapitalize="none" spellcheck="false" inputmode="email" enterkeyhint="next"
                class="w-full border border-gray-300 bg-white px-4 py-3 text-base focus:border-gray-900 focus:outline-none">
       </div>
 
       <div>
         <label for="password" class="eyebrow block mb-1.5">{% translate "Password" %}</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required
-               class="w-full border border-gray-300 bg-white px-4 py-3 text-base focus:border-gray-900 focus:outline-none">
+        <div class="flex items-stretch gap-2">
+          <input id="password" name="password" type="password" autocomplete="current-password" required
+                 enterkeyhint="done"
+                 class="min-w-0 flex-1 border border-gray-300 bg-white px-4 py-3 text-base focus:border-gray-900 focus:outline-none">
+          <button type="button"
+                  data-password-toggle="password"
+                  data-label-show="{% translate 'Show' %}"
+                  data-label-hide="{% translate 'Hide' %}"
+                  aria-pressed="false"
+                  aria-controls="password"
+                  class="min-h-11 shrink-0 border border-gray-300 bg-white px-3.5 text-sm font-medium text-gray-700 hover:text-gray-900 active:bg-gray-100">
+            {% translate "Show" %}
+          </button>
+        </div>
       </div>
 
       <button type="submit"

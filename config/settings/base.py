@@ -114,6 +114,8 @@ DATABASES = {
         "PASSWORD": env("POSTGRES_PASSWORD", "bokydojo"),
         "HOST": env("POSTGRES_HOST", "localhost"),
         "PORT": env("POSTGRES_PORT", "5432"),
+        "CONN_MAX_AGE": int(env("POSTGRES_CONN_MAX_AGE", 60)),
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 
@@ -201,29 +203,28 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_EXPIRE_AT_BROWSER_CLOSE = False
-SESSION_COOKIE_AGE = 60 * 60 * 12
+SESSION_COOKIE_AGE = int(env("DJANGO_SESSION_COOKIE_AGE", 60 * 60 * 24 * 30))
 
 # Enforced by apps.core.sessions.SessionTimeoutMiddleware. Two limits, because
 # idle timeout alone does not bound a stolen cookie that keeps being used.
-# 90 minutes covers a class plus the admin afterwards; a shared tablet left on a
-# bench does not stay signed in all evening.
-SESSION_IDLE_TIMEOUT_SECONDS = int(env("DJANGO_SESSION_IDLE_TIMEOUT", 90 * 60))
-SESSION_ABSOLUTE_TIMEOUT_SECONDS = int(env("DJANGO_SESSION_ABSOLUTE_TIMEOUT", 60 * 60 * 12))
+# 7 days idle / 30 days absolute keeps instructors signed in across the week
+# without forcing daily re-logins while still expiring abandoned devices.
+SESSION_IDLE_TIMEOUT_SECONDS = int(env("DJANGO_SESSION_IDLE_TIMEOUT", 60 * 60 * 24 * 7))
+SESSION_ABSOLUTE_TIMEOUT_SECONDS = int(env("DJANGO_SESSION_ABSOLUTE_TIMEOUT", 60 * 60 * 24 * 30))
 
 FIRST_RUN_SETUP_TOKEN = env("DJANGO_FIRST_RUN_TOKEN", "")
 DEMO_SEED_ENABLED = False
-# ⚠ Off by default: enrolment is encouraged, not compulsory.
+# ⚠ Off by default: enrolment is optional, not compulsory.
 #
 # Requiring it meant an organisation with no smartphone to hand, or an
 # administrator whose authenticator app was on a lost phone, could not sign in
 # at all — and there is no SMTP in many of these deployments to mail a reset.
-# Privileged accounts without a second factor are shown a banner on every page
-# instead (see mfa.should_encourage_mfa).
 #
 # ⚠ Setting this to True still works and makes enrolment mandatory for
 # privileged roles. Turning it off never weakens an account that has already
 # enrolled: the login view challenges any confirmed credential regardless.
 MFA_ENFORCEMENT_ENABLED = env_bool("DJANGO_MFA_ENFORCEMENT", False)
+MFA_NUDGE_ENABLED = env_bool("DJANGO_MFA_NUDGE", False)
 PASSWORD_RESET_TIMEOUT = 30 * 60
 DEFAULT_FROM_EMAIL = env("DJANGO_DEFAULT_FROM_EMAIL", "BokyDojo <noreply@localhost>")
 
