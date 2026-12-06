@@ -94,3 +94,32 @@ test("a shared device never exposes or flushes another user's queue", async () =
   assert.deepEqual(await first.flush(), { pending: 0, conflicts: 0 });
   assert.deepEqual(delivered, [payload]);
 });
+
+test("single kiosk taps without a marks array enqueue and flush cleanly", async () => {
+  const store = memoryStore();
+  const states = [];
+  const flushed = [];
+  const tap = {
+    endpoint: "/sessions/1/check-in/mark/",
+    studentId: "student-1",
+    status: "present",
+    clientId: crypto.randomUUID(),
+  };
+  const manager = createSyncManager({
+    store,
+    scope: "/sessions/1/check-in/mark/",
+    onState: (next) => states.push(next),
+    onFlushed: (item, response) => flushed.push({ payload: item.payload, response }),
+    async transport() {
+      return { conflicts: 0, checked_in: true };
+    },
+  });
+
+  await manager.enqueue(tap);
+  assert.deepEqual(await manager.state(), { pending: 1, conflicts: 0 });
+  assert.deepEqual(await manager.flush(), { pending: 0, conflicts: 0 });
+  assert.equal(states[0].pending, 1);
+  assert.equal(flushed.length, 1);
+  assert.deepEqual(flushed[0].payload, tap);
+  assert.equal(flushed[0].response.checked_in, true);
+});

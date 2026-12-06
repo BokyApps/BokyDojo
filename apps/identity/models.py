@@ -303,6 +303,16 @@ class LivePersonQuerySet(ScopedQuerySet):
     def for_organization(self, organization_id) -> LivePersonQuerySet:
         return super().for_organization(organization_id).filter(person__deleted_at__isnull=True)
 
+    def update(self, **kwargs):
+        if self.model.__name__ == "RoleAssignment":
+            from apps.core.cache_utils import actor_roles_key, invalidate_keys
+
+            person_ids = list(self.values_list("person_id", flat=True).distinct())
+            updated = super().update(**kwargs)
+            invalidate_keys([actor_roles_key(pid) for pid in person_ids])
+            return updated
+        return super().update(**kwargs)
+
 
 class LivePersonManager(models.Manager.from_queryset(LivePersonQuerySet)):
     pass
@@ -360,6 +370,10 @@ class RoleAssignment(TenantScopedModel):
                 ),
                 name="role_scope_matches_dojo",
             ),
+        ]
+        indexes = [
+            models.Index(fields=["person", "revoked_at"]),
+            models.Index(fields=["organization", "revoked_at"]),
         ]
 
     def __str__(self) -> str:
@@ -524,6 +538,10 @@ class StudentProfile(TenantScopedModel):
     class Meta:
         verbose_name = _("student profile")
         verbose_name_plural = _("student profiles")
+        indexes = [
+            models.Index(fields=["home_dojo", "status"]),
+            models.Index(fields=["status"]),
+        ]
 
     def __str__(self) -> str:
         return f"Student: {self.person}"
@@ -717,6 +735,7 @@ class ConsentRecord(TenantScopedModel):
         ordering = ("-granted_at", "-created_at")
         indexes = [
             models.Index(fields=["person", "consent_type", "version", "-granted_at"]),
+            models.Index(fields=["policy", "person", "-granted_at"]),
         ]
 
     @property
@@ -771,7 +790,12 @@ class ConsentPolicyQuerySet(ScopedQuerySet):
             raise NotImplementedError(
                 "Published consent policy content is immutable; create a new version."
             )
-        return super().update(**kwargs)
+        org_ids = list(self.values_list("organization_id", flat=True).distinct())
+        updated = super().update(**kwargs)
+        from apps.core.cache_utils import active_policies_key, invalidate_keys
+
+        invalidate_keys([active_policies_key(oid) for oid in org_ids])
+        return updated
 
     def delete(self):
         raise NotImplementedError("Published consent policies cannot be deleted.")

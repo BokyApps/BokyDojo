@@ -42,12 +42,20 @@ def actor_for_user(user) -> Actor:
             organization_id=None,
         )
 
-    with allow_unscoped("building the actor's own scope from their role assignments"):
-        assignments = list(
-            RoleAssignment.objects.unscoped("actor construction")
-            .filter(person_id=person.pk, revoked_at__isnull=True)
-            .values_list("role", "scope_type", "dojo_id")
-        )
+    from django.core.cache import cache
+
+    from apps.core.cache_utils import CACHE_TTL, actor_roles_key
+
+    cache_key = actor_roles_key(person.pk)
+    assignments = cache.get(cache_key)
+    if assignments is None:
+        with allow_unscoped("building the actor's own scope from their role assignments"):
+            assignments = list(
+                RoleAssignment.objects.unscoped("actor construction")
+                .filter(person_id=person.pk, revoked_at__isnull=True)
+                .values_list("role", "scope_type", "dojo_id")
+            )
+        cache.set(cache_key, assignments, CACHE_TTL)
 
     roles = frozenset((role, scope_type, dojo_id) for role, scope_type, dojo_id in assignments)
 

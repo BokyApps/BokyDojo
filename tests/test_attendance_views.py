@@ -679,3 +679,159 @@ def test_offline_sync_enforces_csrf(world):
         ).status_code
         == 200
     )
+
+
+def test_offline_sync_handles_creates_updates_conflicts_replays_visitors_and_audits(client, world):
+    session = make_session(world["dojo_a"], hours_ago=0)
+    s_create = world["students"][0]
+    s_update = world["students"][1]
+    s_conflict = make_student(world["org"], "Conflict", world["dojo_a"])
+    s_visitor = make_student(world["org"], "Visitor", world["dojo_b"])
+    s_replay = make_student(world["org"], "Replay", world["dojo_a"])
+
+    client.force_login(world["instructor"])
+    pre_sync_id = str(uuid.uuid4())
+    seed_resp = post_sync(
+        client,
+        session,
+        {
+            "marks": [
+                {
+                    "student_id": str(s_update.pk),
+                    "status": AttendanceRecord.Status.ABSENT,
+                    "client_generated_id": str(uuid.uuid4()),
+                    "base_version": "",
+                },
+                {
+                    "student_id": str(s_conflict.pk),
+                    "status": AttendanceRecord.Status.PRESENT,
+                    "client_generated_id": str(uuid.uuid4()),
+                    "base_version": "",
+                },
+                {
+                    "student_id": str(s_replay.pk),
+                    "status": AttendanceRecord.Status.PRESENT,
+                    "client_generated_id": pre_sync_id,
+                    "base_version": "",
+                },
+            ]
+        },
+    )
+    assert seed_resp.status_code == 200
+    versions_by_student = {row["student_id"]: row["version"] for row in seed_resp.json()["results"]}
+    # Bump s_conflict on server so our next base_version is stale
+    bump_resp = post_sync(
+        client,
+        session,
+        sync_payload(
+            [s_conflict],
+            status=AttendanceRecord.Status.LATE,
+            versions={s_conflict.pk: versions_by_student[str(s_conflict.pk)]},
+        ),
+    )
+    assert bump_resp.json()["conflicts"] == 0
+
+    before_audits = AuditLog.objects.count()
+    mixed_resp = post_sync(
+        client,
+        session,
+        {
+            "marks": [
+                {
+                    "student_id": str(s_create.pk),
+                    "status": AttendanceRecord.Status.PRESENT,
+                    "client_generated_id": str(uuid.uuid4()),
+                    "base_version": "",
+                },
+                {
+                    "student_id": str(s_update.pk),
+                    "status": AttendanceRecord.Status.LATE,
+                    "client_generated_id": str(uuid.uuid4()),
+                    "base_version": versions_by_student[str(s_update.pk)],
+                },
+                {
+                    "student_id": str(s_conflict.pk),
+                    "status": AttendanceRecord.Status.ABSENT,
+                    "client_generated_id": str(uuid.uuid4()),
+                    "base_version": versions_by_student[str(s_conflict.pk)],
+                },
+                {
+                    "student_id": str(s_visitor.pk),
+                    "status": AttendanceRecord.Status.PRESENT,
+                    "client_generated_id": str(uuid.uuid4()),
+                    "base_version": "",
+                },
+                {
+                    "student_id": str(s_replay.pk),
+                    "status": AttendanceRecord.Status.PRESENT,
+                    "client_generated_id": pre_sync_id,
+                    "base_version": "",
+                },
+            ]
+        },
+    )
+    assert mixed_resp.status_code == 200
+    body = mixed_resp.json()
+    assert body["conflicts"] == 2
+    by_id = {row["student_id"]: row for row in body["results"]}
+    assert by_id[str(s_create.pk)]["state"] == "applied"
+    assert by_id[str(s_update.pk)]["state"] == "applied"
+    assert by_id[str(s_conflict.pk)]["reason"] == "record_changed"
+    assert by_id[str(s_visitor.pk)]["reason"] == "student_not_on_roster"
+    assert by_id[str(s_replay.pk)]["state"] == "replayed"
+
+    visitor_resp = client.post(
+        reverse("roster", args=[session.pk]),
+        {f"status_{s_visitor.pk}": AttendanceRecord.Status.PRESENT},
+    )
+    assert visitor_resp.status_code == 302
+
+    with allow_unscoped("assertion"):
+        visitor_rec = AttendanceRecord.objects.unscoped("assertion").get(
+            session=session, student=s_visitor
+        )
+        assert visitor_rec.status == AttendanceRecord.Status.VISITING
+        updated_rec = AttendanceRecord.objects.unscoped("assertion").get(
+            session=session, student=s_update
+        )
+        assert updated_rec.status == AttendanceRecord.Status.LATE
+    assert AuditLog.objects.count() > before_audits
+
+
+def test_attendance_summary_includes_boundary_dates_and_excludes_outside(client, world):
+    from zoneinfo import ZoneInfo
+
+    tz = ZoneInfo("Asia/Phnom_Penh")
+    in_day_early = datetime.datetime(2026, 3, 10, 0, 30, tzinfo=tz)
+    in_day_late = datetime.datetime(2026, 3, 10, 23, 30, tzinfo=tz)
+    day_before = datetime.datetime(2026, 3, 9, 23, 30, tzinfo=tz)
+    day_after = datetime.datetime(2026, 3, 11, 0, 30, tzinfo=tz)
+
+    with allow_unscoped("test setup"):
+        for starts, status in (
+            (in_day_early, AttendanceRecord.Status.PRESENT),
+            (in_day_late, AttendanceRecord.Status.ABSENT),
+            (day_before, AttendanceRecord.Status.PRESENT),
+            (day_after, AttendanceRecord.Status.PRESENT),
+        ):
+            sess = ClassSession.objects.create(
+                dojo=world["dojo_a"],
+                starts_at=starts,
+                ends_at=starts + datetime.timedelta(hours=1),
+            )
+            AttendanceRecord.objects.create(
+                session=sess,
+                student=world["students"][0],
+                status=status,
+                marked_by=world["instructor"].person,
+            )
+
+    client.force_login(world["instructor"])
+    resp = client.get(
+        reverse("attendance-summary"),
+        {"from": "2026-03-10", "to": "2026-03-10"},
+    )
+    assert resp.status_code == 200
+    html = resp.content.decode()
+    assert "50%" in html
+    assert "1 attended of 2 records" in html

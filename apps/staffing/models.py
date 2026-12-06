@@ -155,6 +155,10 @@ class TimeEntry(TenantScopedModel):
                 name="timeentry_ended_after_started",
             ),
         ]
+        indexes = [
+            models.Index(fields=["dojo", "instructor", "status"]),
+            models.Index(fields=["instructor", "status", "-started_at"]),
+        ]
 
     def __str__(self) -> str:
         return f"TimeEntry: {self.instructor} @ {self.dojo} ({self.get_category_display()})"

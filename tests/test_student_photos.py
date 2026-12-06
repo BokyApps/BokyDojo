@@ -305,3 +305,62 @@ def test_photo_upload_requires_csrf(world):
         .filter(kind=Document.Kind.PHOTO)
         .exists()
     )
+
+
+def test_thumbnail_serves_webp_with_audit_while_default_serves_original_jpeg(client, world):
+    _consent(world)
+    buf = io.BytesIO()
+    Image.new("RGB", (300, 300), (20, 140, 200)).save(buf, format="JPEG")
+    big_jpeg = SimpleUploadedFile("portrait.jpg", buf.getvalue(), content_type="image/jpeg")
+
+    client.force_login(world["admin"])
+    assert (
+        client.post(
+            reverse("student-photo-upload", args=[world["child"].pk]),
+            {"photo": big_jpeg},
+        ).status_code
+        == 302
+    )
+    photo = Document.objects.for_organization(world["org"].pk).get(kind=Document.Kind.PHOTO)
+    before_views = AuditLog.objects.filter(action="view", subject_id=str(photo.pk)).count()
+
+    thumb_resp = client.get(reverse("student-photo", args=[world["child"].pk]), {"size": "thumb"})
+    assert thumb_resp.status_code == 200
+    assert thumb_resp["Content-Type"] == "image/webp"
+    with Image.open(io.BytesIO(thumb_resp.content)) as thumb_img:
+        assert thumb_img.format == "WEBP"
+        assert max(thumb_img.size) <= 192
+
+    assert (
+        AuditLog.objects.filter(action="view", subject_id=str(photo.pk)).count() == before_views + 1
+    )
+
+    full_resp = client.get(reverse("student-photo", args=[world["child"].pk]))
+    assert full_resp.status_code == 200
+    assert full_resp["Content-Type"] == "image/jpeg"
+    with Image.open(io.BytesIO(full_resp.content)) as full_img:
+        assert full_img.size == (300, 300)
+
+
+def test_exif_orientation_transposes_image_upright_on_upload(client, world):
+    _consent(world)
+    buf = io.BytesIO()
+    img = Image.new("RGB", (200, 100), (200, 50, 50))
+    exif = img.getexif()
+    exif[0x0112] = 6  # Rotate 90 CW -> 100x200 upright
+    img.save(buf, format="JPEG", exif=exif)
+    rotated = SimpleUploadedFile("rotated.jpg", buf.getvalue(), content_type="image/jpeg")
+
+    client.force_login(world["admin"])
+    resp = client.post(
+        reverse("student-photo-upload", args=[world["child"].pk]),
+        {"photo": rotated},
+    )
+    assert resp.status_code == 302
+
+    photo = Document.objects.for_organization(world["org"].pk).get(kind=Document.Kind.PHOTO)
+    with default_storage.open(photo.storage_key, "rb") as handle:
+        stored = handle.read()
+    with Image.open(io.BytesIO(stored)) as out:
+        assert out.size == (100, 200)
+        assert dict(out.getexif()) == {}

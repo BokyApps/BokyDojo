@@ -129,11 +129,35 @@ body {
     }
 }
 
-[x-cloak] {
-    display: none !important;
+/* -- Text-size preference (Aa control) --------------------------------------- */
+html[data-text-size="large"] {
+    font-size: 112.5%;
 }
 
-/* -- Printable student QR cards ---------------------------------------------- */
+html[data-text-size="xlarge"] {
+    font-size: 125%;
+}
+
+/* -- Native <dialog> modal / drawer defaults --------------------------------- */
+dialog {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    background: rgba(21, 19, 15, 0.45);
+}
+
+@media (forced-colors: active) {
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+        outline: 2px solid ButtonText;
+    }
+}
+
+/* -- Printable student QR cards & recovery codes ----------------------------- */
 .qr-code svg {
     width: 9rem;
     height: 9rem;
@@ -145,7 +169,10 @@ body {
         background: #fff !important;
     }
 
-    .no-print {
+    .no-print,
+    header,
+    nav,
+    button {
         display: none !important;
     }
 

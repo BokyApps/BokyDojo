@@ -159,6 +159,57 @@ def record_change(action: str, instance: models.Model, before: dict | None = Non
     )
 
 
+def record_changes_bulk(
+    entries: list[tuple[str, models.Model, dict | None, str]],
+    *,
+    actor: Actor | None = None,
+    ip_address: str | None = None,
+    user_agent: str = "",
+    actor_label: str = "",
+    strict: bool = False,
+) -> list:
+    """Batch-insert audit entries for a list of (action, instance, before, note) tuples."""
+    if not entries:
+        return []
+    from .models import AuditLog
+
+    actor = actor or get_current_actor()
+    label = actor_label or ("system" if actor and actor.is_system else "")
+    fallback_org_id = actor.organization_id if actor is not None else None
+    actor_person_id = actor.person_id if actor is not None else None
+
+    logs = []
+    for action, instance, before, note in entries:
+        after = snapshot(instance)
+        before_changed, after_changed = diff(before, after)
+        org_id = getattr(instance, "organization_id", None)
+        if org_id is None:
+            org_id = fallback_org_id
+        logs.append(
+            AuditLog(
+                action=action,
+                organization_id=org_id,
+                actor_person_id=actor_person_id,
+                actor_label=label,
+                subject_type=instance._meta.label,
+                subject_id=str(instance.pk),
+                before=before_changed,
+                after=after_changed if before is not None else after,
+                ip_address=ip_address,
+                user_agent=(user_agent or "")[:512],
+                note=(note or "")[:512],
+            )
+        )
+
+    try:
+        return AuditLog.objects.bulk_create(logs)
+    except Exception:
+        logger.exception("BULK AUDIT WRITE FAILED count=%s", len(logs))
+        if strict:
+            raise
+        return []
+
+
 def client_ip(request) -> str | None:
     """Best-effort client IP.
 
@@ -184,15 +235,20 @@ class AuditContextMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        from apps.core.encryption import begin_request_dek_cache, end_request_dek_cache
         from apps.identity.actors import actor_for_user
 
-        actor = actor_for_user(getattr(request, "user", None))
-        request.actor = actor
-        request.audit_ip = client_ip(request)
-        request.audit_user_agent = request.META.get("HTTP_USER_AGENT", "")[:512]
-
-        token = set_current_actor(actor)
+        dek_token = begin_request_dek_cache()
         try:
-            return self.get_response(request)
+            actor = actor_for_user(getattr(request, "user", None))
+            request.actor = actor
+            request.audit_ip = client_ip(request)
+            request.audit_user_agent = request.META.get("HTTP_USER_AGENT", "")[:512]
+
+            token = set_current_actor(actor)
+            try:
+                return self.get_response(request)
+            finally:
+                reset_current_actor(token)
         finally:
-            reset_current_actor(token)
+            end_request_dek_cache(dek_token)

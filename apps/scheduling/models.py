@@ -175,6 +175,9 @@ class ClosurePeriod(TenantScopedModel):
                 name="closure_ends_on_gte_starts_on",
             ),
         ]
+        indexes = [
+            models.Index(fields=["organization", "starts_on", "ends_on"]),
+        ]
 
     def __str__(self) -> str:
         return f"{self.reason} ({self.starts_on} – {self.ends_on})"
@@ -380,6 +383,10 @@ class ClassSession(TenantScopedModel):
                 condition=models.Q(ends_at__gt=models.F("starts_at")),
                 name="session_ends_at_gt_starts_at",
             ),
+        ]
+        indexes = [
+            models.Index(fields=["dojo", "starts_at"]),
+            models.Index(fields=["status", "starts_at"]),
         ]
 
     def __str__(self) -> str:

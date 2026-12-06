@@ -5,6 +5,7 @@ from __future__ import annotations
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
 
+from apps.core.cache_utils import ActivePolicy, get_active_policies
 from apps.core.documents import may_read, store
 from apps.core.models import Document
 from apps.core.scoping import Actor
@@ -12,7 +13,6 @@ from apps.core.uploads import validate_upload
 
 from .consent import current_consent
 from .models import (
-    ConsentPolicy,
     ConsentRecord,
     GovernanceModel,
     StudentProfile,
@@ -20,17 +20,22 @@ from .models import (
 from .permissions import Action, require
 from .visibility import is_org_scoped_only
 
+DEFERRED_STUDENT_ENCRYPTED_FIELDS = (
+    "subject_person__student_profile__hold_reason",
+    "subject_person__student_profile__medical_notes",
+    "subject_person__student_profile__allergies",
+    "subject_person__student_profile__conditions",
+    "subject_person__student_profile__medications",
+    "subject_person__student_profile__doctor_contact",
+)
+
 
 def _governance(profile: StudentProfile) -> str:
     return profile.person.organization.governance_model or GovernanceModel.CENTRAL
 
 
-def active_photo_policy(profile: StudentProfile) -> ConsentPolicy | None:
-    return (
-        ConsentPolicy.objects.for_organization(profile.organization_id)
-        .filter(consent_type=ConsentRecord.Type.PHOTO, is_active=True)
-        .first()
-    )
+def active_photo_policy(profile: StudentProfile) -> ActivePolicy | None:
+    return get_active_policies(profile.organization_id).get(ConsentRecord.Type.PHOTO)
 
 
 def current_photo_consent(*, profile: StudentProfile, actor: Actor) -> ConsentRecord | None:
@@ -66,6 +71,8 @@ def current_student_photo(
     photo = (
         Document.objects.for_organization(profile.organization_id)
         .filter(subject_person=profile.person, kind=Document.Kind.PHOTO)
+        .select_related("subject_person", "subject_person__student_profile")
+        .defer(*DEFERRED_STUDENT_ENCRYPTED_FIELDS)
         .order_by("-created_at")
         .first()
     )

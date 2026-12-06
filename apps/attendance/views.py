@@ -19,7 +19,7 @@ import uuid
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Max, Q
+from django.db.models import Count, Exists, Max, OuterRef, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -96,6 +96,7 @@ def _unmarked_catch_up_sessions(actor, *, now: datetime.datetime, limit: int | N
     if not window_by_dojo:
         return []
     max_window = max(window_by_dojo.values())
+    has_records = AttendanceRecord.objects.for_actor(actor).filter(session_id=OuterRef("pk"))
     candidates = (
         ClassSession.objects.for_actor(actor)
         .select_related("dojo", "dojo__organization", "template")
@@ -104,8 +105,8 @@ def _unmarked_catch_up_sessions(actor, *, now: datetime.datetime, limit: int | N
             starts_at__lt=now,
             status=ClassSession.Status.SCHEDULED,
         )
-        .annotate(marked_count=Count("attendance_records"))
-        .filter(marked_count=0)
+        .annotate(_has_records=Exists(has_records))
+        .filter(_has_records=False)
         .order_by("-starts_at")
     )
     local_today_by_dojo: dict[uuid.UUID, datetime.date] = {}
@@ -184,6 +185,7 @@ def today_view(request) -> HttpResponse:
         {
             "sessions": sessions,
             "unmarked": unmarked,
+            "may_view_students": _holds_anywhere(actor, Action.PERSON_VIEW),
         },
     )
 
@@ -377,12 +379,17 @@ def attendance_summary_view(request) -> HttpResponse:
         raise PermissionDenied(action=Action.REPORT_VIEW, actor=actor)
 
     date_from, date_to = _report_window(request)
+    tz = timezone.get_current_timezone()
+    start_dt = timezone.make_aware(datetime.datetime.combine(date_from, datetime.time.min), tz)
+    end_dt_exclusive = timezone.make_aware(
+        datetime.datetime.combine(date_to + datetime.timedelta(days=1), datetime.time.min), tz
+    )
 
     rows = (
         AttendanceRecord.objects.for_actor(actor)
         .filter(
-            session__starts_at__date__gte=date_from,
-            session__starts_at__date__lte=date_to,
+            session__starts_at__gte=start_dt,
+            session__starts_at__lt=end_dt_exclusive,
         )
         .values("session__dojo__name", "session__template__name")
         .annotate(

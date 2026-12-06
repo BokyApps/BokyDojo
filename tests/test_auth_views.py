@@ -320,3 +320,56 @@ def test_session_last_seen_writes_are_throttled(client, instructor_user, setting
     response = client.get(reverse("today"))
     assert response.status_code == 200
     assert client.session[LAST_SEEN_KEY] > stale_stamp
+
+
+def test_logout_sends_clear_site_data_header(client, instructor_user):
+    client.force_login(instructor_user)
+
+    response = client.post(reverse("logout"))
+
+    assert response.status_code == 302
+    header = response.get("Clear-Site-Data", "")
+    assert '"cache"' in header
+    assert '"storage"' in header
+
+
+def test_idle_expiry_shows_automatic_sign_out_banner_on_login(client, instructor_user, settings):
+    settings.SESSION_IDLE_TIMEOUT_SECONDS = 1
+    client.post(reverse("login"), {"email": "takeshi@example.com", "password": PASSWORD})
+
+    session = client.session
+    session[LAST_SEEN_KEY] = session[LAST_SEEN_KEY] - 3600
+    session.save()
+
+    response = client.get(reverse("today"), follow=True)
+
+    assert response.status_code == 200
+    assert "You were signed out automatically for security." in response.content.decode()
+
+
+def test_language_switcher_sets_cookie_persists_person_locale_and_activates(
+    client, instructor_user
+):
+    anon_resp = client.post(
+        reverse("set-language"),
+        {"language": "km", "next": reverse("login")},
+    )
+    assert anon_resp.status_code == 302
+    assert anon_resp.cookies["django_language"].value == "km"
+
+    client.force_login(instructor_user)
+    auth_resp = client.post(
+        reverse("set-language"),
+        {"language": "zh-hans", "next": reverse("today")},
+    )
+    assert auth_resp.status_code == 302
+    assert auth_resp.cookies["django_language"].value == "zh-hans"
+
+    instructor_user.person.refresh_from_db()
+    assert instructor_user.person.locale == "zh-hans"
+
+    client.cookies.clear()
+    client.force_login(instructor_user)
+    translated = client.get(reverse("today"))
+    assert translated.status_code == 200
+    assert "今日课程" in translated.content.decode()

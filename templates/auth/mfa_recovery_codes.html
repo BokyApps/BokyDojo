@@ -1,5 +1,7 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
+
+{% block extra_head %}<script src="{% static 'js/print-button.js' %}" defer></script>{% endblock %}
 
 {% block title %}{% translate "Recovery codes" %} — BokyDojo{% endblock %}
 
@@ -10,10 +12,15 @@
     <div role="alert" class="mb-5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
       {% translate "These codes are shown once. Store them somewhere secure; each code can be used only once." %}
     </div>
-    <ul class="grid grid-cols-2 gap-2 rounded-lg border bg-gray-50 p-4 mb-5 font-mono">
+    <ul class="grid grid-cols-2 gap-2 rounded-lg border bg-gray-50 p-4 mb-5 font-mono text-base">
       {% for code in codes %}<li class="select-all">{{ code }}</li>{% endfor %}
     </ul>
-    <a href="{% url 'today' %}" class="inline-block rounded-lg bg-gray-900 px-4 py-3 text-white">{% translate "I have saved them" %}</a>
+    <div class="no-print flex flex-wrap gap-3">
+      <button type="button" data-print-button class="min-h-11 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-800 hover:border-gray-900">
+        {% translate "Print backup codes" %}
+      </button>
+      <a href="{% url 'today' %}" class="inline-flex min-h-11 items-center rounded-lg bg-gray-900 px-4 py-3 text-sm font-medium text-white">{% translate "I have saved them" %}</a>
+    </div>
   </div>
 </main>
 {% endblock %}

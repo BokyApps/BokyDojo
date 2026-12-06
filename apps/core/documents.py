@@ -14,6 +14,7 @@ child's record?" and shrugging.
 from __future__ import annotations
 
 import hashlib
+import logging
 
 from django.core.exceptions import PermissionDenied
 from django.core.files.storage import default_storage
@@ -21,7 +22,14 @@ from django.core.files.storage import default_storage
 from .audit import record
 from .models import AuditLog, Document
 from .scoping import Actor
-from .uploads import strip_image_metadata, validate_upload
+from .uploads import (
+    generate_thumbnail,
+    strip_image_metadata,
+    thumbnail_storage_key,
+    validate_upload,
+)
+
+logger = logging.getLogger(__name__)
 
 #: Document kinds that always count as sensitive regardless of what the caller
 #: says, because misclassifying these is the expensive direction of the error.
@@ -68,6 +76,20 @@ def store(
     from django.core.files.base import ContentFile
 
     default_storage.save(document.storage_key, ContentFile(payload))
+
+    if kind in (Document.Kind.PHOTO, Document.Kind.PROFILE_PHOTO):
+        try:
+            thumb_bytes = generate_thumbnail(payload)
+            default_storage.save(
+                thumbnail_storage_key(document.storage_key),
+                ContentFile(thumb_bytes),
+            )
+        except Exception:
+            logger.warning(
+                "Failed to generate thumbnail for document %s",
+                document.pk,
+                exc_info=True,
+            )
 
     record(
         AuditLog.Action.CREATE,
@@ -126,8 +148,8 @@ def may_read(actor: Actor, document: Document, *, governance_model: str) -> bool
         )
 
     if document.kind == Document.Kind.PHOTO:
+        from apps.core.cache_utils import get_active_policies
         from apps.identity.models import (
-            ConsentPolicy,
             ConsentRecord,
             GovernanceModel,
         )
@@ -137,14 +159,10 @@ def may_read(actor: Actor, document: Document, *, governance_model: str) -> bool
             return False
         if document.subject_person_id is None:
             return False
-        policy = (
-            ConsentPolicy.objects.for_organization(document.organization_id)
-            .filter(consent_type=ConsentRecord.Type.PHOTO, is_active=True)
-            .first()
-        )
+        policy = get_active_policies(document.organization_id).get(ConsentRecord.Type.PHOTO)
         if policy is None:
             return False
-        decision = (
+        granted = (
             ConsentRecord.objects.for_organization(document.organization_id)
             .filter(
                 person_id=document.subject_person_id,
@@ -152,9 +170,10 @@ def may_read(actor: Actor, document: Document, *, governance_model: str) -> bool
                 version=policy.version,
             )
             .order_by("-granted_at", "-created_at")
+            .values_list("granted", flat=True)
             .first()
         )
-        if decision is None or not decision.granted:
+        if not granted:
             return False
 
     subject = document.subject_person
@@ -171,14 +190,23 @@ def may_read(actor: Actor, document: Document, *, governance_model: str) -> bool
     return can(actor, required, target, governance_model=governance_model)
 
 
-def open_document(actor: Actor, document: Document, *, governance_model: str) -> bytes:
+def open_document(
+    actor: Actor,
+    document: Document,
+    *,
+    governance_model: str,
+    preauthorized: bool = False,
+    storage_key: str | None = None,
+) -> bytes:
     """Authorise, audit, and return the file's bytes.
 
     Raises ``PermissionDenied``. The denial is audited too — repeated refusals
     against documents belonging to one child is exactly the pattern SEC §2.6
     wants alerting on.
     """
-    permitted = may_read(actor, document, governance_model=governance_model)
+    permitted = (
+        True if preauthorized else may_read(actor, document, governance_model=governance_model)
+    )
 
     record(
         AuditLog.Action.VIEW,
@@ -191,7 +219,7 @@ def open_document(actor: Actor, document: Document, *, governance_model: str) ->
     if not permitted:
         raise PermissionDenied("You may not read this document.")
 
-    with default_storage.open(document.storage_key, "rb") as handle:
+    with default_storage.open(storage_key or document.storage_key, "rb") as handle:
         return handle.read()
 
 

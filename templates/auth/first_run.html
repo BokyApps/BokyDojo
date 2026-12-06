@@ -1,12 +1,17 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
+
+{% block extra_head %}
+  <script type="module" src="{% static 'js/password-toggle.js' %}"></script>
+  <script src="{% static 'js/first-run.js' %}" defer></script>
+{% endblock %}
 
 {% block title %}{% translate "Set up BokyDojo" %}{% endblock %}
 
 {% block body %}
 <main class="mx-auto max-w-2xl px-4 py-10">
   <h1 class="text-2xl font-semibold mb-2">{% translate "Set up BokyDojo" %}</h1>
-  <p class="text-gray-600 mb-6">{% translate "Create the organisation, first dojo, and owner account." %}</p>
+  <p class="text-gray-600 mb-6">{% translate "Create your school, first dojo, and administrator account." %}</p>
 
   {% if setup_error %}<div role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">{{ setup_error }}</div>{% endif %}
   {% if form.non_field_errors %}<div role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">{{ form.non_field_errors }}</div>{% endif %}
@@ -14,26 +19,27 @@
   <form method="post" class="space-y-7">
     {% csrf_token %}
 
-    <fieldset class="space-y-4">
-      <legend class="text-lg font-medium">{% translate "Organisation" %}</legend>
+    <fieldset class="space-y-4 rounded-xl border border-gray-200 bg-white p-5">
+      <legend class="px-1 text-lg font-medium">{% translate "Your school and dojo" %}</legend>
       {% include "auth/_setup_field.html" with field=form.organization_name %}
-      {% include "auth/_setup_field.html" with field=form.organization_slug %}
-      {% include "auth/_setup_field.html" with field=form.governance_model %}
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {% include "auth/_setup_field.html" with field=form.country %}
-        {% include "auth/_setup_field.html" with field=form.timezone %}
-        {% include "auth/_setup_field.html" with field=form.currency %}
-      </div>
-    </fieldset>
-
-    <fieldset class="space-y-4">
-      <legend class="text-lg font-medium">{% translate "First dojo" %}</legend>
       {% include "auth/_setup_field.html" with field=form.dojo_name %}
       {% include "auth/_setup_field.html" with field=form.dojo_city %}
+      <details class="rounded-lg border border-gray-200 bg-gray-50 p-3" {% if form.organization_slug.errors or form.governance_model.errors or form.country.errors or form.timezone.errors or form.currency.errors %}open{% endif %}>
+        <summary class="cursor-pointer text-sm font-medium text-gray-800">{% translate "Region and advanced defaults" %}</summary>
+        <div class="mt-3 space-y-4">
+          {% include "auth/_setup_field.html" with field=form.organization_slug %}
+          {% include "auth/_setup_field.html" with field=form.governance_model %}
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {% include "auth/_setup_field.html" with field=form.country %}
+            {% include "auth/_setup_field.html" with field=form.timezone %}
+            {% include "auth/_setup_field.html" with field=form.currency %}
+          </div>
+        </div>
+      </details>
     </fieldset>
 
-    <fieldset class="space-y-4">
-      <legend class="text-lg font-medium">{% translate "Owner account" %}</legend>
+    <fieldset class="space-y-4 rounded-xl border border-gray-200 bg-white p-5">
+      <legend class="px-1 text-lg font-medium">{% translate "Owner account" %}</legend>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {% include "auth/_setup_field.html" with field=form.admin_given_name %}
         {% include "auth/_setup_field.html" with field=form.admin_family_name %}
@@ -44,13 +50,13 @@
     </fieldset>
 
     {% if token_required %}
-      <fieldset>
-        <legend class="text-lg font-medium mb-4">{% translate "Deployment verification" %}</legend>
+      <fieldset class="rounded-xl border border-gray-200 bg-white p-5">
+        <legend class="px-1 text-lg font-medium mb-4">{% translate "Deployment verification" %}</legend>
         {% include "auth/_setup_field.html" with field=form.setup_token %}
       </fieldset>
     {% endif %}
 
-    <button type="submit" class="w-full rounded-lg bg-gray-900 px-4 py-3 text-white">{% translate "Create installation" %}</button>
+    <button type="submit" class="w-full min-h-12 rounded-lg bg-gray-900 px-4 py-3 text-base font-medium text-white active:bg-gray-700">{% translate "Create installation" %}</button>
   </form>
 </main>
 {% endblock %}

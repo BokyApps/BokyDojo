@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import base64
 import os
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import lru_cache
 from uuid import UUID
@@ -41,6 +42,24 @@ from uuid import UUID
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from django.conf import settings
+
+_request_dek_cache: ContextVar[dict[UUID, bytes] | None] = ContextVar(
+    "bokydojo_request_dek_cache", default=None
+)
+
+
+def begin_request_dek_cache():
+    """Enable an ephemeral per-request DEK cache and return its ContextVar token."""
+    return _request_dek_cache.set({})
+
+
+def end_request_dek_cache(token) -> None:
+    """Zero/clear any cached request DEKs and restore the previous ContextVar state."""
+    cache = _request_dek_cache.get()
+    if cache is not None:
+        cache.clear()
+    _request_dek_cache.reset(token)
+
 
 VERSION_PREFIX = b"v1"
 NONCE_BYTES = 12
@@ -146,10 +165,15 @@ def _unwrap(blob: bytes, master: MasterKey) -> bytes:
 def data_key_for(organization_id: UUID) -> bytes:
     """Fetch (or create) this organisation's data key, unwrapped.
 
-    Deliberately not cached across requests: an in-process cache of plaintext
-    DEKs is a memory-disclosure liability, and unwrapping is one AES operation.
+    Cached only within the active HTTP request via ``_request_dek_cache`` and
+    cleared in middleware ``finally``: never cached across requests so plaintext
+    DEKs never linger in process memory.
     """
     from .models import OrganizationDataKey
+
+    req_cache = _request_dek_cache.get()
+    if req_cache is not None and organization_id in req_cache:
+        return req_cache[organization_id]
 
     record = OrganizationDataKey.objects.filter(organization_id=organization_id).first()
     if record is None:
@@ -160,6 +184,8 @@ def data_key_for(organization_id: UUID) -> bytes:
             wrapped_key=_wrap(dek, master),
             master_key_version=master.version,
         )
+        if req_cache is not None:
+            req_cache[organization_id] = dek
         return dek
 
     keys = master_keys()
@@ -170,7 +196,10 @@ def data_key_for(organization_id: UUID) -> bytes:
             f"v{record.master_key_version}, which is not present. Restore that key "
             f"before starting, or the data is unreadable."
         )
-    return _unwrap(bytes(record.wrapped_key), master)
+    dek = _unwrap(bytes(record.wrapped_key), master)
+    if req_cache is not None:
+        req_cache[organization_id] = dek
+    return dek
 
 
 def rotate_master_key(organization_id: UUID) -> None:

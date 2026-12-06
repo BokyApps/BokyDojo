@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="{{ request.LANGUAGE_CODE|default:'en' }}">
+<html lang="{{ request.LANGUAGE_CODE|default:'en' }}" data-text-size="{{ request.COOKIES.bokydojo_text_size|default:'normal' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,25 +15,16 @@
 
     {% block extra_head %}{% endblock %}
     <script type="module" src="{% static 'js/pwa.js' %}"></script>
+    <script src="{% static 'js/preferences.js' %}" defer></script>
 </head>
 <body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
     {% block body %}{% endblock %}
 
     {% comment %}
       Build badge — bottom left, on every screen including the login page.
-
-      ⚠ It shows the commit, not just the version number, and that is the point
-      of it. "I pulled the image and the old behaviour is still there" cannot be
-      answered from a version that only changes on a release: pulling an image
-      does not restart a running container, and a stale container is
-      indistinguishable from a bad build until you can read the revision off
-      the screen.
-
-      pointer-events-none so it can never sit on top of a button and swallow a
-      tap; select-all so the whole string can be copied into a bug report.
     {% endcomment %}
-    <div class="pointer-events-none fixed bottom-0 left-0 z-50 px-2 py-1">
-      <span class="select-all bg-white/80 px-1.5 py-0.5 font-mono text-[10px] leading-none text-gray-400">
+    <div class="no-print pointer-events-none fixed bottom-16 left-0 z-50 px-2 py-1 sm:bottom-0">
+      <span class="select-all bg-white/80 px-1.5 py-0.5 font-mono text-[10px] leading-none text-gray-500">
         {{ app_version }}
       </span>
     </div>

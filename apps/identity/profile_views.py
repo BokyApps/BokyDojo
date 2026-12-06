@@ -133,17 +133,43 @@ def profile_photo_view(request, person_id):
     if photo is None:
         raise Http404("No profile picture.")
 
-    payload = open_document(
-        request.actor,
-        photo,
-        governance_model=person.organization.governance_model,
-    )
+    governance = person.organization.governance_model
+    if request.GET.get("size") == "thumb":
+        from django.core.files.base import ContentFile
+        from django.core.files.storage import default_storage
+
+        from apps.core.uploads import generate_thumbnail, thumbnail_storage_key
+
+        thumb_key = thumbnail_storage_key(photo.storage_key)
+        if default_storage.exists(thumb_key):
+            payload = open_document(
+                request.actor,
+                photo,
+                governance_model=governance,
+                storage_key=thumb_key,
+            )
+        else:
+            original = open_document(
+                request.actor,
+                photo,
+                governance_model=governance,
+            )
+            payload = generate_thumbnail(original)
+            default_storage.save(thumb_key, ContentFile(payload))
+        content_type = "image/webp"
+    else:
+        payload = open_document(
+            request.actor,
+            photo,
+            governance_model=governance,
+        )
+        content_type = photo.content_type
     # ⚠ inline, unlike documents.download_headers, because this is an <img> src
     # and an attachment header would download it instead of showing it. Safe
     # here and not for documents generally: validate_upload re-encodes the
     # image, so what is stored is an image and not a polyglot, and the sandbox
     # CSP below stops it running anything even if that ever fails.
-    response = HttpResponse(payload, content_type=photo.content_type)
+    response = HttpResponse(payload, content_type=content_type)
     response["Content-Disposition"] = "inline"
     response["Content-Security-Policy"] = "default-src 'none'; sandbox"
     response["X-Content-Type-Options"] = "nosniff"

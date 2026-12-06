@@ -239,3 +239,26 @@ def test_strictest_settings_declare_a_strictness_order():
 
 def test_get_definition_round_trips():
     assert get_definition(PIN).key == PIN
+
+
+def test_resolve_many_reuses_cache_and_reflects_updates(
+    org_and_dojo, chain, django_assert_num_queries
+):
+    from django.core.cache import cache
+
+    cache.clear()
+    org, _dojo = org_and_dojo
+    keys = [KIOSK, PIN, "attendance.catchup_window_days"]
+
+    with django_assert_num_queries(1):
+        first = resolve_many(keys, chain)
+
+    with django_assert_num_queries(0):
+        second = resolve_many(keys, chain)
+    assert second == first
+
+    set_value(KIOSK, "name_list", organization_id=org.pk, scope_type=Scope.ORG)
+    assert resolve_many([KIOSK, PIN], chain)[KIOSK] == "name_list"
+
+    clear_value(KIOSK, organization_id=org.pk, scope_type=Scope.ORG)
+    assert resolve_many([KIOSK, PIN], chain)[KIOSK] == "photo_grid"

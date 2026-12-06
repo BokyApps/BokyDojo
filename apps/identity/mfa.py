@@ -68,14 +68,28 @@ def user_requires_mfa(user) -> bool:
     return mfa_is_recommended(user)
 
 
+def has_confirmed_mfa(user) -> bool:
+    """Return True when *user* has a confirmed MFA factor without decrypting secrets."""
+    if (
+        not user
+        or not getattr(user, "is_authenticated", False)
+        or not getattr(user, "person_id", None)
+    ):
+        return False
+    return (
+        MfaCredential.objects.for_organization(user.person.organization_id)
+        .filter(user=user, confirmed_at__isnull=False)
+        .exists()
+    )
+
+
 def should_encourage_mfa(user) -> bool:
     """Whether to show the enrolment banner: nudge enabled, powerful account, no second factor."""
     if not getattr(settings, "MFA_NUDGE_ENABLED", False):
         return False
     if not mfa_is_recommended(user):
         return False
-    credential = get_credential(user)
-    return credential is None or not credential.is_confirmed
+    return not has_confirmed_mfa(user)
 
 
 def get_credential(user) -> MfaCredential | None:
@@ -243,6 +257,16 @@ def consume_recovery_code(credential: MfaCredential, code: str) -> bool:
         locked.recovery_code_hashes = remaining
         locked.save(update_fields=["recovery_code_hashes", "updated_at"])
     return True
+
+
+def regenerate_recovery_codes(credential: MfaCredential) -> list[str]:
+    """Replace recovery codes on a confirmed MFA credential and return plaintext codes once."""
+    codes, digests = generate_recovery_codes()
+    with transaction.atomic():
+        locked = _locked_credential(credential)
+        locked.recovery_code_hashes = digests
+        locked.save(update_fields=["recovery_code_hashes", "updated_at"])
+    return codes
 
 
 def provisioning_uri(credential: MfaCredential) -> str:

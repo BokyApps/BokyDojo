@@ -57,3 +57,21 @@ def scoped_m2m_ids(instance, field_name: str) -> list:
     source = field.m2m_field_name()
     target = field.m2m_reverse_field_name()
     return list(through.objects.filter(**{source: instance}).values_list(f"{target}_id", flat=True))
+
+
+def scoped_m2m_ids_bulk(instances: list, field_name: str) -> dict:
+    """Return {instance.pk: [target_id, ...]} for a list of instances in one query."""
+    if not instances:
+        return {}
+    first = instances[0]
+    field = first._meta.get_field(field_name)
+    through = field.remote_field.through
+    source = field.m2m_field_name()
+    target = field.m2m_reverse_field_name()
+    by_source = {obj.pk: [] for obj in instances}
+    rows = through.objects.filter(**{f"{source}_id__in": list(by_source)}).values_list(
+        f"{source}_id", f"{target}_id"
+    )
+    for src_id, dst_id in rows:
+        by_source[src_id].append(dst_id)
+    return by_source

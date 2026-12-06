@@ -7,6 +7,8 @@
 # Caddy handles TLS certificate provisioning automatically via Let's Encrypt.
 
 {$DOMAIN:localhost} {
+    encode zstd gzip
+
     # Proxy to the Django app
     reverse_proxy web:8000 {
         header_up X-Forwarded-Proto {scheme}
@@ -27,6 +29,7 @@
         # "no-cache" does not mean "do not cache": it means revalidate every
         # time. The ETag still turns almost every one of those into a 304, so
         # this costs a round trip, not the file.
+        header /static/js/speculation-rules.json Content-Type "application/speculationrules+json"
         header Cache-Control "no-cache"
         file_server
     }

@@ -329,6 +329,7 @@ class Document(TenantScopedModel):
         indexes = [
             models.Index(fields=["organization", "kind"]),
             models.Index(fields=["subject_person", "-created_at"]),
+            models.Index(fields=["organization", "subject_person", "kind", "-created_at"]),
         ]
 
     def __str__(self) -> str:

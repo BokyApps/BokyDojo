@@ -232,3 +232,32 @@ def test_looks_encrypted_discriminates(org):
     assert looks_encrypted("plain text") is False
     assert looks_encrypted("") is False
     assert looks_encrypted(None) is False
+
+
+def test_request_dek_cache_deduplicates_queries_and_clears(org):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    from apps.core.encryption import begin_request_dek_cache, end_request_dek_cache
+
+    expected_key = data_key_for(org.pk)
+    token = begin_request_dek_cache()
+    try:
+        with CaptureQueriesContext(connection) as first_ctx:
+            first = data_key_for(org.pk)
+            second = data_key_for(org.pk)
+            third = data_key_for(org.pk)
+        dek_queries = [
+            q for q in first_ctx.captured_queries if "core_organizationdatakey" in q["sql"]
+        ]
+        assert len(dek_queries) == 1
+        assert first == second == third == expected_key
+    finally:
+        end_request_dek_cache(token)
+
+    with CaptureQueriesContext(connection) as post_ctx:
+        assert data_key_for(org.pk) == expected_key
+    post_dek_queries = [
+        q for q in post_ctx.captured_queries if "core_organizationdatakey" in q["sql"]
+    ]
+    assert len(post_dek_queries) == 1

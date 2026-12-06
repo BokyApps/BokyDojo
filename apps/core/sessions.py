@@ -66,6 +66,14 @@ class SessionTimeoutMiddleware:
             if expired:
                 logger.info("SESSION EXPIRED reason=%s user=%s", expired, user.pk)
                 logout(request)
+                from django.contrib import messages
+                from django.utils.translation import gettext as _
+
+                messages.info(
+                    request,
+                    _("You were signed out automatically for security. Please sign in again."),
+                    fail_silently=True,
+                )
             else:
                 refresh_interval = min(60, self.idle_seconds / 2) if self.idle_seconds else 60
                 last_seen = request.session.get(LAST_SEEN_KEY)

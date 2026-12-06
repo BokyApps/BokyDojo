@@ -5,10 +5,12 @@ from __future__ import annotations
 import secrets
 
 from django.conf import settings
+from django.contrib import messages
 from django.core.cache import cache
 from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods
@@ -137,4 +139,10 @@ def first_run_view(request) -> HttpResponse:
     finally:
         cache.delete(SETUP_LOCK_KEY)
 
+    if "redis" in cache.__class__.__name__.lower():
+        cache.set("bokydojo:setup_complete:v1", True, 300)
+    messages.success(
+        request,
+        _("Your dojo is ready! Sign in with the email and password you just created."),
+    )
     return redirect("login")

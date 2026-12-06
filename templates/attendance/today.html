@@ -7,42 +7,55 @@
 <h1 class="text-2xl font-bold tracking-tight mb-6">{% translate "Today's classes" %}</h1>
 
 {% if sessions %}
-  <ul class="panel divide-y divide-gray-200 mb-10">
+  <ul class="space-y-3 mb-8">
     {% for session in sessions %}
     <li>
-      <a href="{% url 'roster' session.pk %}" class="flex items-center gap-4 px-4 py-4 active:bg-gray-50">
+      <a href="{% url 'roster' session.pk %}" class="panel flex min-h-16 items-center gap-4 px-4 py-4 hover:border-gray-900 active:bg-gray-50">
         {# Each dojo's own timezone: an org admin can be looking at two countries. #}
-        <span class="w-12 shrink-0 text-base font-semibold tabular-nums">
+        <span class="w-14 shrink-0 text-lg font-semibold tabular-nums text-gray-900">
           {% timezone session.local_zone %}{{ session.starts_at|time:"H:i" }}{% endtimezone %}
         </span>
         <span class="min-w-0 flex-1">
-          <span class="block truncate font-medium">
+          <span class="block truncate text-base font-semibold text-gray-900">
             {% if session.template %}{{ session.template.name }}{% else %}{% translate "One-off session" %}{% endif %}
           </span>
-          <span class="block text-sm text-gray-500">{{ session.dojo.name }}{% if session.room %} · {{ session.room }}{% endif %}</span>
+          <span class="block text-sm text-gray-600">{{ session.dojo.name }}{% if session.room %} · {{ session.room }}{% endif %}</span>
         </span>
-        {# State as a tracked label, not a coloured pill — quieter, and it reads at a glance. #}
         {% if session.status == "cancelled" %}
-          <span class="eyebrow shrink-0 text-red-700">{% translate "cancelled" %}</span>
+          <span class="eyebrow shrink-0 rounded-full bg-red-50 px-3 py-1 text-red-800">{% translate "cancelled" %}</span>
         {% elif session.marked_count %}
-          <span class="eyebrow shrink-0 text-green-700">
+          <span class="eyebrow shrink-0 rounded-full bg-green-50 px-3 py-1 text-green-800">
             {% blocktranslate with count=session.marked_count %}{{ count }} marked{% endblocktranslate %}
           </span>
         {% else %}
-          <span class="eyebrow shrink-0 text-gray-400">{% translate "not marked" %}</span>
+          <span class="shrink-0 rounded-lg bg-gray-900 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-white">{% translate "Take attendance" %}</span>
         {% endif %}
       </a>
     </li>
     {% endfor %}
   </ul>
 {% else %}
-  <p class="mb-10 border border-dashed border-gray-300 px-4 py-10 text-center text-sm text-gray-500">
+  <p class="mb-8 rounded-xl border border-dashed border-gray-300 bg-white px-4 py-10 text-center text-sm text-gray-600">
     {% translate "No classes scheduled today." %}
   </p>
 {% endif %}
 
+{% if may_view_students %}
+  <section class="panel mb-8 px-4 py-4" aria-labelledby="today-find-student-heading">
+    <h2 id="today-find-student-heading" class="text-base font-semibold text-gray-900">{% translate "Find a student" %}</h2>
+    <form method="get" action="{% url 'student-list' %}" class="mt-2 flex flex-wrap items-stretch gap-2" role="search">
+      <label for="today-student-search" class="sr-only">{% translate "Student name or phone" %}</label>
+      <input id="today-student-search" name="q" type="search" enterkeyhint="search"
+             placeholder="{% translate 'Student name or phone' %}"
+             class="min-h-12 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-base text-gray-900 focus:border-gray-900 focus:outline-none">
+      <button type="submit" class="min-h-12 shrink-0 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white active:bg-gray-700">
+        {% translate "Search" %}
+      </button>
+    </form>
+  </section>
+{% endif %}
+
 {% if unmarked %}
-  {# The nag. Seal it: on this screen, this is the thing that needs doing. #}
   <div class="flex items-center gap-2 mb-1">
     <span class="seal" aria-hidden="true"></span>
     <h2 class="text-base font-bold tracking-tight">{% translate "Not yet marked" %}</h2>
@@ -50,19 +63,19 @@
       {% translate "Catch up attendance" %}
     </a>
   </div>
-  <p class="text-sm text-gray-500 mb-3">
+  <p class="text-sm text-gray-600 mb-3">
     {% translate "Recent classes with no attendance recorded." %}
   </p>
   <ul class="divide-y divide-amber-200 border-l-2 border-amber-500 bg-amber-50">
     {% for session in unmarked %}
     <li>
-      <a href="{% url 'roster' session.pk %}" class="flex items-center gap-4 px-4 py-4 active:bg-amber-100">
+      <a href="{% url 'roster' session.pk %}" class="flex min-h-14 items-center gap-4 px-4 py-4 active:bg-amber-100">
         <span class="w-24 shrink-0 text-sm font-medium tabular-nums text-amber-900">
           {% timezone session.local_zone %}{{ session.starts_at|date:"j M, H:i" }}{% endtimezone %}
         </span>
         <span class="min-w-0 flex-1 truncate">
           {% if session.template %}{{ session.template.name }}{% else %}{% translate "One-off session" %}{% endif %}
-          <span class="text-gray-500">· {{ session.dojo.name }}</span>
+          <span class="text-gray-600">· {{ session.dojo.name }}</span>
         </span>
       </a>
     </li>

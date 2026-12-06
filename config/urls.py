@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 from django.conf import settings
 from django.contrib import admin
 from django.http import HttpResponse, JsonResponse
@@ -35,19 +37,18 @@ def healthz(request):
     return JsonResponse({"status": "ok"})
 
 
-@never_cache
-def service_worker(request):
-    """Serve the worker with this build's revision baked into its cache name.
-
-    ⚠ Read and rewritten per request rather than at import time so a rebuilt
-    image cannot serve a worker still naming the previous build's cache. It is
-    one small file and the browser fetches it about once per navigation.
-    """
+@lru_cache(maxsize=1)
+def _service_worker_source() -> str:
     from apps.core.version import build_revision
 
     source = (settings.BASE_DIR / "static/js/service-worker.js").read_text(encoding="utf-8")
-    stamped = source.replace("__BUILD__", build_revision())
-    response = HttpResponse(stamped, content_type="text/javascript; charset=utf-8")
+    return source.replace("__BUILD__", build_revision())
+
+
+@never_cache
+def service_worker(request):
+    """Serve the worker with this build's revision baked into its cache name."""
+    response = HttpResponse(_service_worker_source(), content_type="text/javascript; charset=utf-8")
     response["Service-Worker-Allowed"] = "/"
     return response
 
@@ -65,6 +66,7 @@ urlpatterns = [
     ),
     # Auth — TODO 0.6.4/0.6.5
     path("login/", identity_views.login_view, name="login"),
+    path("language/", identity_views.set_language_view, name="set-language"),
     path(
         "password-reset/",
         password_reset_views.password_reset_request_view,
@@ -248,9 +250,19 @@ urlpatterns = [
         name="temporary-password",
     ),
     path(
+        "settings/people/<uuid:person_id>/reset-mfa/",
+        org_views.person_reset_mfa_view,
+        name="person-reset-mfa",
+    ),
+    path(
         "settings/people/<uuid:person_id>/roles/<uuid:assignment_id>/revoke/",
         org_views.role_revoke_view,
         name="role-revoke",
+    ),
+    path(
+        "api/students/index.json",
+        student_views.student_search_index_view,
+        name="student-search-index",
     ),
     path("students/new/", org_views.student_create_view, name="student-create"),
     path("students/", student_views.student_list_view, name="student-list"),

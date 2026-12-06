@@ -138,15 +138,16 @@ def validate_upload(uploaded_file, *, max_bytes: int = MAX_UPLOAD_BYTES) -> File
 
 
 def strip_image_metadata(uploaded_file, kind: FileKind):
-    """Re-encode an image, discarding EXIF and any embedded payload.
+    """Re-encode an image upright (EXIF transposed) with EXIF/payload removed.
 
-    Returns a ``BytesIO`` of the cleaned image, or None if the file is not an
-    image. Requires Pillow.
+    Caps the longest dimension at 1600 px so phone camera originals do not stay
+    multiple megabytes in storage, while keeping smaller images untouched.
+    Returns a ``BytesIO`` of the cleaned image, or None if not an image.
     """
     if not kind.is_image:
         return None
 
-    from PIL import Image
+    from PIL import Image, ImageOps
 
     Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
 
@@ -154,18 +155,28 @@ def strip_image_metadata(uploaded_file, kind: FileKind):
     try:
         with Image.open(uploaded_file) as image:
             image.load()
+            transposed = ImageOps.exif_transpose(image)
             # Rebuilding the image from raw pixel bytes is what actually drops
             # the metadata — saving the original object would carry EXIF
             # through. Palette and CMYK modes are normalised first because they
             # cannot round-trip through tobytes() without their palette.
-            source = image.convert("RGB") if image.mode in ("P", "PA", "CMYK") else image
+            source = (
+                transposed.convert("RGB") if transposed.mode in ("P", "PA", "CMYK") else transposed
+            )
             cleaned = Image.frombytes(source.mode, source.size, source.tobytes())
+            if max(cleaned.size) > 1600:
+                cleaned.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
 
             buffer = io.BytesIO()
             fmt = "JPEG" if kind is JPEG else kind.label.upper()
             if fmt == "WEBP":
                 fmt = "WEBP"
-            cleaned.save(buffer, format=fmt)
+            save_kwargs: dict[str, object] = {}
+            if fmt in ("JPEG", "WEBP"):
+                save_kwargs["quality"] = 85
+            if fmt == "JPEG":
+                save_kwargs["optimize"] = True
+            cleaned.save(buffer, format=fmt, **save_kwargs)
             buffer.seek(0)
             return buffer
     except Exception as exc:  # Pillow raises a wide variety here
@@ -183,3 +194,30 @@ def generated_storage_name(document_id, kind: FileKind) -> str:
     identifier = str(document_id)
     # Shard so no single directory accumulates every file in the deployment.
     return f"documents/{identifier[:2]}/{identifier}{kind.extensions[0]}"
+
+
+def thumbnail_storage_key(storage_key: str) -> str:
+    """Sibling WebP thumbnail storage key derived from a document's main key."""
+    import posixpath
+
+    if storage_key.endswith(".thumb.webp"):
+        return storage_key
+    base, _ext = posixpath.splitext(storage_key)
+    return f"{base}.thumb.webp"
+
+
+def generate_thumbnail(image_bytes: bytes, size: int = 192) -> bytes:
+    """Render a clean, EXIF-transposed square WebP thumbnail from image bytes."""
+    from PIL import Image, ImageOps
+
+    Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+    with Image.open(io.BytesIO(image_bytes)) as image:
+        image.load()
+        transposed = ImageOps.exif_transpose(image)
+        if transposed.mode not in ("RGB", "RGBA"):
+            transposed = transposed.convert("RGBA" if "A" in transposed.mode else "RGB")
+        fitted = ImageOps.fit(transposed, (size, size), method=Image.Resampling.LANCZOS)
+        clean = Image.frombytes(fitted.mode, fitted.size, fitted.tobytes())
+        buffer = io.BytesIO()
+        clean.save(buffer, format="WEBP", quality=80)
+        return buffer.getvalue()

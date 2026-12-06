@@ -13,7 +13,7 @@ from apps.identity.mfa import get_credential, user_requires_mfa
 MFA_VERIFIED_AT_KEY = "_bokydojo_mfa_verified"
 AUTH_FLOW_KEY = "_bokydojo_auth_flow"
 MFA_ALLOWED_URL_NAMES = frozenset(
-    {"login", "logout", "mfa-challenge", "mfa-setup", "mfa-recovery-codes"}
+    {"login", "logout", "set-language", "mfa-challenge", "mfa-setup", "mfa-recovery-codes"}
 )
 
 
@@ -65,6 +65,7 @@ PASSWORD_CHANGE_ALLOWED_URL_NAMES = frozenset(
     {
         "login",
         "logout",
+        "set-language",
         "password-change",
         "mfa-challenge",
         "mfa-setup",

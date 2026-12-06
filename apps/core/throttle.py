@@ -140,7 +140,30 @@ def _keys(scope: str, identifier: str, source: str | None = None) -> tuple[str, 
 def _now() -> float:
     import time
 
-    return time.monotonic()
+    return time.time()
+
+
+def _state_from_map(
+    keys: tuple[str, str, str],
+    data: dict,
+    *,
+    now: float | None = None,
+) -> ThrottleState:
+    failures_key, tier_key, until_key = keys
+    failures = data.get(failures_key, 0)
+    tier = data.get(tier_key, 0)
+    locked_until = data.get(until_key)
+
+    if locked_until is None:
+        return ThrottleState(locked=False, failures=failures, tier=tier, retry_after=0)
+
+    current_time = _now() if now is None else now
+    remaining = int(locked_until - current_time)
+    if remaining <= 0:
+        cache.delete(until_key)
+        return ThrottleState(locked=False, failures=failures, tier=tier, retry_after=0)
+
+    return ThrottleState(locked=True, failures=failures, tier=tier, retry_after=remaining)
 
 
 def peek(
@@ -153,29 +176,23 @@ def peek(
     result wins.
     """
     if source is not None:
-        per_source = _peek_one(scope, identifier, source)
-        account_wide = _peek_one(scope, identifier, None)
+        src_keys = _keys(scope, identifier, source)
+        acct_keys = _keys(scope, identifier, None)
+        data = cache.get_many([*src_keys, *acct_keys])
+        now = _now() if (src_keys[2] in data or acct_keys[2] in data) else None
+        per_source = _state_from_map(src_keys, data, now=now)
+        account_wide = _state_from_map(acct_keys, data, now=now)
         if per_source.locked or not account_wide.locked:
             return per_source
         return account_wide
-    return _peek_one(scope, identifier, None)
+    acct_keys = _keys(scope, identifier, None)
+    data = cache.get_many(acct_keys)
+    return _state_from_map(acct_keys, data)
 
 
 def _peek_one(scope: str, identifier: str, source: str | None) -> ThrottleState:
-    failures_key, tier_key, until_key = _keys(scope, identifier, source)
-    failures = cache.get(failures_key, 0)
-    tier = cache.get(tier_key, 0)
-    locked_until = cache.get(until_key)
-
-    if locked_until is None:
-        return ThrottleState(locked=False, failures=failures, tier=tier, retry_after=0)
-
-    remaining = int(locked_until - _now())
-    if remaining <= 0:
-        cache.delete(until_key)
-        return ThrottleState(locked=False, failures=failures, tier=tier, retry_after=0)
-
-    return ThrottleState(locked=True, failures=failures, tier=tier, retry_after=remaining)
+    keys = _keys(scope, identifier, source)
+    return _state_from_map(keys, cache.get_many(keys))
 
 
 def enforce(
@@ -248,11 +265,10 @@ def register_success(scope: str, identifier: str, *, source: str | None = None) 
     The escalation tier is cleared too: a legitimate user who eventually signs
     in should not carry a hair-trigger lockout around for the rest of the day.
     """
-    for key in _keys(scope, identifier, None):
-        cache.delete(key)
+    all_keys = list(_keys(scope, identifier, None))
     if source is not None:
-        for key in _keys(scope, identifier, source):
-            cache.delete(key)
+        all_keys.extend(_keys(scope, identifier, source))
+    cache.delete_many(all_keys)
 
 
 def reset(scope: str, identifier: str, *, source: str | None = None) -> None:

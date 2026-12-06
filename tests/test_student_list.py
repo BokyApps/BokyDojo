@@ -908,3 +908,51 @@ def test_bulk_status_endpoint_requires_csrf(world):
     assert response.status_code == 403
     world["alice_profile"].refresh_from_db()
     assert world["alice_profile"].status == StudentProfile.Status.ACTIVE
+
+
+def test_student_search_index_scopes_tenants_and_hides_federated_pii(client, world):
+    world["alice"].email = "alice@directory.test"
+    world["alice"].phone = "+85512345001"
+    world["alice"].save(update_fields=["email", "phone", "updated_at"])
+    world["cara"].email = "cara@directory.test"
+    world["cara"].save(update_fields=["email", "updated_at"])
+    world["foreign"].email = "foreign@other.test"
+    world["foreign"].save(update_fields=["email", "updated_at"])
+
+    client.force_login(world["dojo_admin"])
+    resp = client.get(reverse("student-search-index"))
+    assert resp.status_code == 200
+    body = resp.content.decode()
+    assert "Alice Active" in body
+    assert "alice@directory.test" in body
+    assert "Cara CrossDojo" not in body
+    assert "Foreign Student" not in body
+
+    with allow_unscoped("federation toggle"):
+        world["org"].governance_model = GovernanceModel.FEDERATED
+        world["org"].save(update_fields=["governance_model", "updated_at"])
+
+    client.force_login(world["org_admin"])
+    fed_resp = client.get(reverse("student-search-index"))
+    assert fed_resp.status_code == 200
+    fed_body = fed_resp.content.decode()
+    assert "Alice Active" in fed_body
+    assert "alice@directory.test" not in fed_body
+    assert "+85512345001" not in fed_body
+
+
+def test_student_detail_partial_tab_renders_fragment_without_shell_and_audits(client, world):
+    client.force_login(world["dojo_admin"])
+    before_views = AuditLog.objects.filter(action="view_student", note="tab: notes").count()
+
+    resp = client.get(
+        reverse("student-detail", args=[world["alice"].pk]),
+        {"partial": "1", "tab": "notes"},
+    )
+
+    assert resp.status_code == 200
+    html = resp.content.decode()
+    assert "<html" not in html.lower()
+    assert "<nav" not in html.lower()
+    assert "Save note" in html
+    assert AuditLog.objects.filter(action="view_student", note="tab: notes").count() > before_views
