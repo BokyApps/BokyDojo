@@ -16,36 +16,47 @@
       <a href="{% url 'today' %}" class="wordmark text-sm">
         <span class="wordmark-strong">BOKY</span><span class="wordmark-light">DOJO</span>
       </a>
+      {% with nav_url=request.resolver_match.url_name %}
       <nav class="order-3 flex w-full items-center gap-5 overflow-x-auto text-sm sm:order-none sm:w-auto">
         {# tracking + weight carry the active state; colour alone is not enough. #}
-        <a href="{% url 'today' %}" class="shrink-0 font-medium text-gray-700 hover:text-gray-900">{% translate "Today" %}</a>
-        <a href="{% url 'calendar' %}" class="shrink-0 font-medium text-gray-700 hover:text-gray-900">{% translate "Timetable" %}</a>
-        <a href="{% url 'student-list' %}" class="shrink-0 font-medium text-gray-700 hover:text-gray-900">{% translate "Students" %}</a>
-        <a href="{% url 'import-wizard' %}" class="shrink-0 font-medium text-gray-700 hover:text-gray-900">{% translate "Import" %}</a>
-        <a href="{% url 'timesheet' %}" class="shrink-0 font-medium text-gray-700 hover:text-gray-900">{% translate "Timesheet" %}</a>
-        <a href="{% url 'event-list' %}" class="shrink-0 font-medium text-gray-700 hover:text-gray-900">{% translate "Events" %}</a>
-        <a href="{% url 'attendance-summary' %}" class="shrink-0 font-medium text-gray-700 hover:text-gray-900">{% translate "Reports" %}</a>
-        <a href="{% url 'org-settings' %}" class="shrink-0 font-medium text-gray-700 hover:text-gray-900">{% translate "Settings" %}</a>
+        <a href="{% url 'today' %}"
+           {% if nav_url == 'today' or nav_url == 'roster' or nav_url == 'catch-up' %}aria-current="page" class="shrink-0 border-b-2 border-crimson-600 py-2.5 font-bold text-gray-900"{% else %}class="shrink-0 border-b-2 border-transparent py-2.5 font-medium text-gray-700 hover:text-gray-900"{% endif %}>{% translate "Today" %}</a>
+        <a href="{% url 'calendar' %}"
+           {% if nav_url == 'calendar' %}aria-current="page" class="shrink-0 border-b-2 border-crimson-600 py-2.5 font-bold text-gray-900"{% else %}class="shrink-0 border-b-2 border-transparent py-2.5 font-medium text-gray-700 hover:text-gray-900"{% endif %}>{% translate "Timetable" %}</a>
+        <a href="{% url 'student-list' %}"
+           {% if nav_url == 'student-list' or nav_url == 'student-detail' or nav_url == 'student-create' or nav_url == 'student-bulk-promote' or nav_url == 'student-qr-cards' or nav_url == 'student-promote' or nav_url == 'guardian-add' or nav_url == 'guardian-edit' or nav_url == 'waiver-consent' or nav_url == 'medical-consent' or nav_url == 'photo-consent' or nav_url == 'student-photo-upload' %}aria-current="page" class="shrink-0 border-b-2 border-crimson-600 py-2.5 font-bold text-gray-900"{% else %}class="shrink-0 border-b-2 border-transparent py-2.5 font-medium text-gray-700 hover:text-gray-900"{% endif %}>{% translate "Students" %}</a>
+        <a href="{% url 'import-wizard' %}"
+           {% if nav_url == 'import-wizard' %}aria-current="page" class="shrink-0 border-b-2 border-crimson-600 py-2.5 font-bold text-gray-900"{% else %}class="shrink-0 border-b-2 border-transparent py-2.5 font-medium text-gray-700 hover:text-gray-900"{% endif %}>{% translate "Import" %}</a>
+        <a href="{% url 'timesheet' %}"
+           {% if nav_url == 'timesheet' %}aria-current="page" class="shrink-0 border-b-2 border-crimson-600 py-2.5 font-bold text-gray-900"{% else %}class="shrink-0 border-b-2 border-transparent py-2.5 font-medium text-gray-700 hover:text-gray-900"{% endif %}>{% translate "Timesheet" %}</a>
+        <a href="{% url 'event-list' %}"
+           {% if nav_url == 'event-list' or nav_url == 'event-create' or nav_url == 'event-detail' or nav_url == 'event-edit' or nav_url == 'event-attendees' or nav_url == 'event-form-builder' %}aria-current="page" class="shrink-0 border-b-2 border-crimson-600 py-2.5 font-bold text-gray-900"{% else %}class="shrink-0 border-b-2 border-transparent py-2.5 font-medium text-gray-700 hover:text-gray-900"{% endif %}>{% translate "Events" %}</a>
+        <a href="{% url 'attendance-summary' %}"
+           {% if nav_url == 'attendance-summary' or nav_url == 'drop-off' or nav_url == 'active-by-rank' %}aria-current="page" class="shrink-0 border-b-2 border-crimson-600 py-2.5 font-bold text-gray-900"{% else %}class="shrink-0 border-b-2 border-transparent py-2.5 font-medium text-gray-700 hover:text-gray-900"{% endif %}>{% translate "Reports" %}</a>
+        <a href="{% url 'org-settings' %}"
+           {% if nav_url == 'org-settings' or nav_url == 'dojo-create' or nav_url == 'dojo-edit' or nav_url == 'style-create' or nav_url == 'style-detail' or nav_url == 'ladder-detail' or nav_url == 'staff-create' or nav_url == 'removed-people' %}aria-current="page" class="shrink-0 border-b-2 border-crimson-600 py-2.5 font-bold text-gray-900"{% else %}class="shrink-0 border-b-2 border-transparent py-2.5 font-medium text-gray-700 hover:text-gray-900"{% endif %}>{% translate "Settings" %}</a>
       </nav>
+      {% endwith %}
 
       {# ⚠ <details>, not a JavaScript dropdown. The CSP is strict-nonce and there #}
       {# is no inline script anywhere in this project; this opens and closes on   #}
       {# its own, works with JS off, and is keyboard-operable for free.           #}
       <details class="profile-menu relative ml-auto">
-        <summary class="flex h-8 w-8 cursor-pointer list-none items-center justify-center bg-gray-100 text-xs font-bold text-gray-600 hover:bg-gray-200"
+        <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-200 hover:text-gray-900"
                  title="{% translate 'Account' %}">
-          <span class="sr-only">{% translate "Account" %}</span>
           {# Initials, not the picture. An <img> here would need an onerror #}
           {# fallback for the common case of no picture, and an inline handler #}
           {# is exactly what the strict-nonce CSP forbids. The picture is on #}
           {# the profile page, where we know whether there is one. #}
-          <span aria-hidden="true">{{ user.email|slice:":1"|upper }}</span>
+          <span class="flex h-6 w-6 items-center justify-center rounded-full bg-gray-900 text-xs font-bold text-white" aria-hidden="true">{{ user.email|slice:":1"|upper }}</span>
+          <span>{% translate "Account" %}</span>
         </summary>
         <div class="absolute right-0 z-20 mt-1 w-48 border border-gray-200 bg-white py-1 text-sm shadow-sm">
           {% if request.actor.person_id %}
             <a href="{% url 'account' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Profile" %}</a>
           {% endif %}
           <a href="{% url 'help' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Help" %}</a>
+          <a href="{% url 'password-change' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Change password" %}</a>
           <a href="{% url 'mfa-setup' %}" class="block px-4 py-2 hover:bg-gray-50">{% translate "Security" %}</a>
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}

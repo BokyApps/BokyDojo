@@ -19,6 +19,7 @@ const SHELL = [
   "/static/js/attendance-queue.js",
   "/static/js/kiosk.js",
   "/static/js/offline.js",
+  "/static/js/password-toggle.js",
   "/static/manifest.webmanifest",
   "/static/icons/bokydojo-192.png",
   "/static/icons/bokydojo-512.png",

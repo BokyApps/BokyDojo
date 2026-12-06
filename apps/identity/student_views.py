@@ -48,7 +48,7 @@ from .models import (
     StudentSegment,
 )
 from .permissions import ROLE_ACTIONS, Action, PermissionDenied, can
-from .photos import active_photo_policy, current_photo_consent, current_student_photo
+from .photos import current_student_photo
 from .segments import create_student_segment, delete_student_segment
 from .student_filters import STUDENT_FILTER_KEYS
 from .visibility import is_org_scoped_only
@@ -443,16 +443,26 @@ def student_detail_view(request, person_id):
     if tab not in DETAIL_TABS:
         raise Http404
 
-    show_private = _allow_private_person_fields(actor)
+    show_private = not (governance == GovernanceModel.FEDERATED and is_org_scoped_only(actor))
     may_view_attendance = can(actor, Action.ATTENDANCE_VIEW, profile, governance_model=governance)
     attendance = []
+    latest_attendance_at = None
     if may_view_attendance:
-        attendance = list(
+        attendance_qs = (
             AttendanceRecord.objects.for_actor(actor)
             .filter(student=profile.person)
-            .select_related("session", "session__dojo", "session__template")
-            .order_by("-session__starts_at")[:50]
+            .order_by("-session__starts_at")
         )
+        if tab == "attendance":
+            attendance = list(
+                attendance_qs.select_related("session", "session__dojo", "session__template")[:50]
+            )
+            if attendance:
+                latest_attendance_at = attendance[0].session.starts_at
+        else:
+            latest_attendance_at = attendance_qs.values_list(
+                "session__starts_at", flat=True
+            ).first()
 
     tracks = []
     if can(actor, Action.RANK_VIEW, profile, governance_model=governance):
@@ -527,16 +537,23 @@ def student_detail_view(request, person_id):
     if profile.licence_expires_on and profile.licence_expires_on < today:
         alerts.append({"kind": "warning", "text": _("Federation licence has expired")})
     if may_view_attendance and (
-        not attendance
-        or attendance[0].session.starts_at < timezone.now() - datetime.timedelta(days=21)
+        latest_attendance_at is None
+        or latest_attendance_at < timezone.now() - datetime.timedelta(days=21)
     ):
         alerts.append({"kind": "warning", "text": _("No attendance in the last 21 days")})
 
-    waiver_policy = (
-        ConsentPolicy.objects.for_organization(profile.organization_id)
-        .filter(consent_type=ConsentRecord.Type.WAIVER, is_active=True)
-        .first()
-    )
+    active_policies = {
+        policy.consent_type: policy
+        for policy in ConsentPolicy.objects.for_organization(profile.organization_id).filter(
+            consent_type__in=(
+                ConsentRecord.Type.WAIVER,
+                ConsentRecord.Type.MEDICAL,
+                ConsentRecord.Type.PHOTO,
+            ),
+            is_active=True,
+        )
+    }
+    waiver_policy = active_policies.get(ConsentRecord.Type.WAIVER)
     waiver_current = None
     if waiver_policy is not None:
         waiver_current = current_consent(
@@ -551,19 +568,26 @@ def student_detail_view(request, person_id):
         if note.pinned:
             alerts.append({"kind": "note", "text": note.body})
 
-    medical_policy_exists = (
-        ConsentPolicy.objects.for_organization(profile.organization_id)
-        .filter(consent_type=ConsentRecord.Type.MEDICAL, is_active=True)
-        .exists()
-    )
-    photo_policy = active_photo_policy(profile)
+    medical_policy_exists = ConsentRecord.Type.MEDICAL in active_policies
+    photo_policy = active_policies.get(ConsentRecord.Type.PHOTO)
     photo_consent = (
-        current_photo_consent(profile=profile, actor=actor) if photo_policy is not None else None
+        current_consent(
+            person=profile.person,
+            consent_type=ConsentRecord.Type.PHOTO,
+            version=photo_policy.version,
+            actor=actor,
+        )
+        if photo_policy is not None
+        else None
     )
-    profile_photo = current_student_photo(
-        profile=profile,
-        actor=actor,
-        consent=photo_consent,
+    profile_photo = (
+        current_student_photo(
+            profile=profile,
+            actor=actor,
+            consent=photo_consent,
+        )
+        if photo_consent is not None and photo_consent.granted
+        else None
     )
     audit.record(
         "view_student",

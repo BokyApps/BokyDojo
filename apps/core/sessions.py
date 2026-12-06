@@ -61,16 +61,20 @@ class SessionTimeoutMiddleware:
     def __call__(self, request):
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated:
-            expired = self._expiry_reason(request)
+            now = _now_stamp()
+            expired = self._expiry_reason(request, now=now)
             if expired:
                 logger.info("SESSION EXPIRED reason=%s user=%s", expired, user.pk)
                 logout(request)
             else:
-                request.session[LAST_SEEN_KEY] = _now_stamp()
+                refresh_interval = min(60, self.idle_seconds / 2) if self.idle_seconds else 60
+                last_seen = request.session.get(LAST_SEEN_KEY)
+                if last_seen is None or now - last_seen >= refresh_interval:
+                    request.session[LAST_SEEN_KEY] = now
         return self.get_response(request)
 
-    def _expiry_reason(self, request) -> str | None:
-        now = _now_stamp()
+    def _expiry_reason(self, request, *, now: float | None = None) -> str | None:
+        now = _now_stamp() if now is None else now
 
         started = request.session.get(STARTED_AT_KEY)
         if started is None:

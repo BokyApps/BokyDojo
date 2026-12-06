@@ -35,8 +35,7 @@ GUIDES = [
                 "url_name": "password-change",
                 "link_text": _("Open the password page"),
                 "steps": [
-                    _("Tap the round button at the top right of the screen."),
-                    _("Choose Security."),
+                    _("Tap Account at the top right of the screen."),
                     _("Choose Change password."),
                     _("Type your current password once, then your new one twice."),
                 ],
@@ -99,8 +98,8 @@ GUIDES = [
                 "steps": [
                     _("Tap Today. It lists the classes happening today."),
                     _("Tap the class you are teaching."),
-                    _("Tap each student who is here. Tapping again undoes it."),
-                    _("There is no save button — each tap is saved as you make it."),
+                    _("Tap Mark all present, then adjust anyone who is absent, late, or excused."),
+                    _("Tap Save attendance at the bottom of the screen."),
                 ],
                 "note": _(
                     "If you lose signal, keep tapping. Marks are held on the device and sent as soon as you are back online."
@@ -122,7 +121,7 @@ GUIDES = [
                     _(
                         "The screen stays locked to check-in — nobody can wander into the rest of the system from it."
                     ),
-                    _("To get out, tap Exit and type your password."),
+                    _("To get out, type your password and tap Finish."),
                 ],
                 "note": _(
                     "Best for a queue at the door. Keep an eye on it — it is a convenience, not a security control."

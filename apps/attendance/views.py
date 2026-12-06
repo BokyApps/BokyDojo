@@ -27,6 +27,8 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core.reports import csv_report_response
+from apps.core.setting_registry import ATTENDANCE_CATCHUP_WINDOW_DAYS
+from apps.core.setting_resolver import ScopeChain, resolve
 from apps.core.timezones import dojo_zone
 from apps.identity.models import Dojo, Enrollment, GovernanceModel, Person
 from apps.identity.permissions import (
@@ -40,6 +42,7 @@ from apps.scheduling.models import ClassSession
 
 from .models import AttendanceRecord
 from .services import (
+    DEFAULT_CATCH_UP_WINDOW_DAYS,
     is_catch_up_eligible,
     mark_session,
     session_roster,
@@ -70,6 +73,67 @@ def _local_today(dojo: Dojo) -> datetime.date:
 
 def _governance_of(dojo: Dojo) -> str:
     return dojo.organization.governance_model or GovernanceModel.CENTRAL
+
+
+def _catch_up_windows_by_dojo(actor) -> dict[uuid.UUID, int]:
+    """Resolve ATTENDANCE_CATCHUP_WINDOW_DAYS once per visible dojo."""
+    windows: dict[uuid.UUID, int] = {}
+    for dojo_id, org_id in Dojo.objects.for_actor(actor).values_list("pk", "organization_id"):
+        raw = resolve(
+            ATTENDANCE_CATCHUP_WINDOW_DAYS.key,
+            ScopeChain(organization_id=org_id, dojo_id=dojo_id),
+        )
+        try:
+            windows[dojo_id] = max(1, min(int(raw), 365))
+        except (TypeError, ValueError):
+            windows[dojo_id] = DEFAULT_CATCH_UP_WINDOW_DAYS
+    return windows
+
+
+def _unmarked_catch_up_sessions(actor, *, now: datetime.datetime, limit: int | None = None):
+    """Fetch recent unmarked classes eligible for catch-up without per-session setting queries."""
+    window_by_dojo = _catch_up_windows_by_dojo(actor)
+    if not window_by_dojo:
+        return []
+    max_window = max(window_by_dojo.values())
+    candidates = (
+        ClassSession.objects.for_actor(actor)
+        .select_related("dojo", "dojo__organization", "template")
+        .filter(
+            starts_at__gte=now - datetime.timedelta(days=max_window + 2),
+            starts_at__lt=now,
+            status=ClassSession.Status.SCHEDULED,
+        )
+        .annotate(marked_count=Count("attendance_records"))
+        .filter(marked_count=0)
+        .order_by("-starts_at")
+    )
+    local_today_by_dojo: dict[uuid.UUID, datetime.date] = {}
+    eligible = []
+    for session in candidates:
+        window_days = window_by_dojo.get(session.dojo_id)
+        if window_days is None:
+            continue
+        local_today = local_today_by_dojo.get(session.dojo_id)
+        if local_today is None:
+            local_today = now.astimezone(dojo_zone(session.dojo)).date()
+            local_today_by_dojo[session.dojo_id] = local_today
+        session_date = _local_date(session)
+        if session_date >= local_today or session_date < local_today - datetime.timedelta(
+            days=window_days
+        ):
+            continue
+        if not can(
+            actor,
+            Action.ATTENDANCE_VIEW,
+            session,
+            governance_model=_governance_of(session.dojo),
+        ):
+            continue
+        eligible.append(session)
+        if limit is not None and len(eligible) >= limit:
+            break
+    return eligible
 
 
 @login_required
@@ -112,29 +176,7 @@ def today_view(request) -> HttpResponse:
     # flow is 1.5.6; this is the prompt that makes it obvious it is needed.
     # Today's own classes are excluded: they are already listed above, and a
     # class that finished twenty minutes ago is not yet a backlog.
-    unmarked_candidates = (
-        ClassSession.objects.for_actor(actor)
-        .select_related("dojo", "dojo__organization", "template")
-        .filter(
-            starts_at__gte=now - datetime.timedelta(days=365),
-            starts_at__lt=now,
-            status=ClassSession.Status.SCHEDULED,
-        )
-        .annotate(marked_count=Count("attendance_records"))
-        .filter(marked_count=0)
-        .order_by("-starts_at")
-    )
-    unmarked = [
-        session
-        for session in unmarked_candidates
-        if is_catch_up_eligible(session=session, unmarked=True)
-        and can(
-            actor,
-            Action.ATTENDANCE_VIEW,
-            session,
-            governance_model=_governance_of(session.dojo),
-        )
-    ][:20]
+    unmarked = _unmarked_catch_up_sessions(actor, now=now, limit=20)
 
     return render(
         request,
@@ -232,30 +274,7 @@ def catch_up_view(request) -> HttpResponse:
     if not _holds_anywhere(actor, Action.ATTENDANCE_VIEW):
         raise PermissionDenied(action=Action.ATTENDANCE_VIEW, actor=actor)
 
-    now = timezone.now()
-    candidates = (
-        ClassSession.objects.for_actor(actor)
-        .select_related("dojo", "dojo__organization", "template")
-        .filter(
-            starts_at__gte=now - datetime.timedelta(days=365),
-            starts_at__lt=now,
-            status=ClassSession.Status.SCHEDULED,
-        )
-        .annotate(marked_count=Count("attendance_records"))
-        .filter(marked_count=0)
-        .order_by("-starts_at")
-    )
-    sessions = [
-        session
-        for session in candidates
-        if is_catch_up_eligible(session=session, unmarked=True)
-        and can(
-            actor,
-            Action.ATTENDANCE_VIEW,
-            session,
-            governance_model=_governance_of(session.dojo),
-        )
-    ]
+    sessions = _unmarked_catch_up_sessions(actor, now=timezone.now())
     return render(
         request,
         "attendance/catch_up.html",

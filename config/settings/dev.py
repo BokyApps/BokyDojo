@@ -58,3 +58,4 @@ DEMO_SEED_ENABLED = True
 # screen and cannot reach anything. The control itself (0.6.2) is unchanged and
 # still fully tested; this only stops the *enforcement* middleware in dev.
 MFA_ENFORCEMENT_ENABLED = env_bool("DJANGO_MFA_ENFORCEMENT", False)
+MFA_NUDGE_ENABLED = env_bool("DJANGO_MFA_NUDGE", False)

@@ -27,6 +27,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.core import audit
+from apps.core.models import Document
 from apps.core.throttle import (
     LOGIN_POLICY,
     Throttled,
@@ -34,10 +35,16 @@ from apps.core.throttle import (
     register_failure,
     register_success,
 )
-from apps.identity.models import Dojo, GovernanceModel, StudentProfile
+from apps.identity.models import (
+    ConsentPolicy,
+    ConsentRecord,
+    Dojo,
+    GovernanceModel,
+    StudentProfile,
+)
 from apps.identity.permissions import Action, PermissionDenied, can, require
-from apps.identity.photos import current_student_photo
 from apps.identity.qr import svg_for
+from apps.identity.visibility import is_org_scoped_only
 from apps.scheduling.models import ClassSession
 
 from . import kiosk
@@ -202,19 +209,79 @@ def _tiles(session, actor):
     and it keeps the queue moving in one place. Nobody has to be told why their
     face is missing in front of the line.
     """
+    entries = session_roster(session=session, actor=actor)
+    if not entries:
+        return []
+
+    person_ids = [entry.student.pk for entry in entries]
+    profiles_by_person = {
+        profile.person_id: profile
+        for profile in StudentProfile.objects.for_actor(actor)
+        .filter(person_id__in=person_ids)
+        .select_related("person", "person__organization")
+    }
+
+    eligible_profiles: dict[uuid.UUID, tuple[StudentProfile, str]] = {}
+    for person_id, profile in profiles_by_person.items():
+        governance = profile.person.organization.governance_model or GovernanceModel.CENTRAL
+        if governance == GovernanceModel.FEDERATED and is_org_scoped_only(actor):
+            continue
+        if not can(actor, Action.PERSON_VIEW, profile, governance_model=governance):
+            continue
+        eligible_profiles[person_id] = (profile, governance)
+
+    photo_person_ids: set[uuid.UUID] = set()
+    if eligible_profiles:
+        org_id = session.dojo.organization_id
+        policy = (
+            ConsentPolicy.objects.for_organization(org_id)
+            .filter(consent_type=ConsentRecord.Type.PHOTO, is_active=True)
+            .first()
+        )
+        if policy is not None:
+            latest_granted: dict[uuid.UUID, bool] = {}
+            for person_id, granted in (
+                ConsentRecord.objects.for_organization(org_id)
+                .filter(
+                    person_id__in=eligible_profiles.keys(),
+                    consent_type=ConsentRecord.Type.PHOTO,
+                    version=policy.version,
+                )
+                .order_by("person_id", "-granted_at", "-created_at")
+                .values_list("person_id", "granted")
+            ):
+                if person_id not in latest_granted:
+                    latest_granted[person_id] = granted
+            consented_ids = [pid for pid, granted in latest_granted.items() if granted]
+            if consented_ids:
+                latest_photo_sensitive: dict[uuid.UUID, bool] = {}
+                for subject_person_id, is_sensitive in (
+                    Document.objects.for_organization(org_id)
+                    .filter(
+                        subject_person_id__in=consented_ids,
+                        kind=Document.Kind.PHOTO,
+                    )
+                    .order_by("subject_person_id", "-created_at")
+                    .values_list("subject_person_id", "is_sensitive")
+                ):
+                    if subject_person_id not in latest_photo_sensitive:
+                        latest_photo_sensitive[subject_person_id] = is_sensitive
+                for pid, is_sensitive in latest_photo_sensitive.items():
+                    profile, governance = eligible_profiles[pid]
+                    if not is_sensitive or can(
+                        actor, Action.MEDICAL_VIEW, profile, governance_model=governance
+                    ):
+                        photo_person_ids.add(pid)
+
     tiles = []
-    for entry in session_roster(session=session, actor=actor):
-        profile = StudentProfile.objects.for_actor(actor).filter(person=entry.student).first()
-        photo = None
-        if profile is not None:
-            photo = current_student_photo(profile=profile, actor=actor)
+    for entry in entries:
         record = entry.record
         tiles.append(
             {
                 "student_id": str(entry.student.pk),
                 # ⚠ First name only. See the module docstring.
                 "name": entry.student.preferred_name or entry.student.given_name,
-                "has_photo": photo is not None,
+                "has_photo": entry.student.pk in photo_person_ids,
                 "checked_in": record is not None
                 and record.status in AttendanceRecord.ATTENDED_STATUSES,
                 "marked": record is not None,

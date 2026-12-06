@@ -31,6 +31,7 @@ from apps.identity.mfa import (
     confirm_credential,
     consume_recovery_code,
     consume_totp,
+    disable_credential,
     ensure_credential,
     get_credential,
     provisioning_uri,
@@ -202,6 +203,7 @@ def mfa_setup_view(request) -> HttpResponse:
 
     source = audit.client_ip(request)
     credential = get_credential(user)
+    can_cancel = not is_pending
     if request.method == "POST" and request.POST.get("action") == "start":
         identifier = f"enrol:{user.email}"
         try:
@@ -214,7 +216,7 @@ def mfa_setup_view(request) -> HttpResponse:
             return render(
                 request,
                 "auth/mfa_setup.html",
-                {"can_start": True, "error": error},
+                {"can_start": True, "can_cancel": can_cancel, "error": error},
                 status=429,
             )
         if not user.check_password(request.POST.get("password") or ""):
@@ -228,15 +230,69 @@ def mfa_setup_view(request) -> HttpResponse:
             return render(
                 request,
                 "auth/mfa_setup.html",
-                {"can_start": True, "error": GENERIC_FAILURE},
+                {"can_start": True, "can_cancel": can_cancel, "error": GENERIC_FAILURE},
                 status=401,
             )
         register_success(MFA_SCOPE, identifier, source=source)
         credential = ensure_credential(user)
         return redirect("mfa-setup")
 
+    if (
+        request.method == "POST"
+        and request.POST.get("action") == "disable"
+        and not is_pending
+        and credential is not None
+        and credential.is_confirmed
+    ):
+        identifier = f"disable:{user.email}"
+        try:
+            enforce(MFA_SCOPE, identifier, MFA_POLICY, source=source)
+        except Throttled as throttled:
+            minutes = max(1, throttled.state.retry_after // 60)
+            error = _("Too many attempts. Try again in about %(minutes)s minute(s).") % {
+                "minutes": minutes
+            }
+            return render(
+                request,
+                "auth/mfa_setup.html",
+                {"is_confirmed": True, "error": error},
+                status=429,
+            )
+        if not user.check_password(request.POST.get("password") or ""):
+            register_failure(MFA_SCOPE, identifier, MFA_POLICY, source=source)
+            audit.record(
+                "mfa_disable_failed",
+                actor_label=user.email,
+                organization_id=user.person.organization_id,
+                ip_address=source,
+            )
+            return render(
+                request,
+                "auth/mfa_setup.html",
+                {"is_confirmed": True, "error": GENERIC_FAILURE},
+                status=401,
+            )
+        register_success(MFA_SCOPE, identifier, source=source)
+        disable_credential(user)
+        request.session.pop(MFA_VERIFIED_AT_KEY, None)
+        request.session.cycle_key()
+        audit.record(
+            "mfa_disabled",
+            actor_label=user.email,
+            subject=user.person,
+            organization_id=user.person.organization_id,
+            ip_address=source,
+            strict=True,
+        )
+        messages.success(request, _("Two-step verification has been turned off."))
+        return redirect("today")
+
     if credential is None:
-        return render(request, "auth/mfa_setup.html", {"can_start": True})
+        return render(
+            request,
+            "auth/mfa_setup.html",
+            {"can_start": True, "can_cancel": can_cancel},
+        )
 
     if credential.is_confirmed:
         if is_pending:
@@ -252,6 +308,7 @@ def mfa_setup_view(request) -> HttpResponse:
         # itself to a third party.
         "qr_svg": qr_svg_for(uri),
         "next": _safe_next(request),
+        "can_cancel": can_cancel,
     }
     if request.method == "GET":
         return render(request, "auth/mfa_setup.html", context)

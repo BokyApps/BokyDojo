@@ -424,3 +424,108 @@ def test_anonymous_is_redirected_to_login(client, world):
 
     assert response.status_code == 302
     assert reverse("login") in response["Location"]
+
+
+def test_kiosk_exit_form_includes_password_visibility_toggle(client, world):
+    client.force_login(world["user"])
+    open_kiosk(client, world["session"])
+
+    body = client.get(reverse("kiosk", args=[world["session"].pk])).content.decode()
+
+    assert "password-toggle.js" in body
+    assert 'data-password-toggle="password"' in body
+
+
+def test_kiosk_tiles_run_in_constant_queries(world, settings, tmp_path):
+    import io
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+    from PIL import Image
+
+    from apps.attendance.kiosk_views import _tiles
+    from apps.identity.actors import actor_for_user
+    from apps.identity.consent import record_consent
+    from apps.identity.models import ConsentPolicy, ConsentRecord
+    from apps.identity.photos import upload_student_photo
+
+    settings.MEDIA_ROOT = tmp_path / "media"
+
+    def _tiny_jpeg():
+        buf = io.BytesIO()
+        Image.new("RGB", (8, 8), (20, 40, 60)).save(buf, format="JPEG")
+        return SimpleUploadedFile("face.jpg", buf.getvalue(), content_type="image/jpeg")
+
+    with allow_unscoped("test setup"):
+        org = world["org"]
+        dojo = world["dojo"]
+        policy = ConsentPolicy.objects.create(
+            organization=org,
+            consent_type=ConsentRecord.Type.PHOTO,
+            version="kiosk-photo-v1",
+            title="Photo consent",
+            body="Photo terms",
+        )
+        admin_person = Person.objects.create(organization=org, given_name="Admin", family_name="K")
+        RoleAssignment.objects.create(
+            organization=org,
+            person=admin_person,
+            role=Role.DOJO_ADMIN,
+            scope_type=ScopeType.DOJO,
+            dojo=dojo,
+        )
+        admin_user = User.objects.create_user(
+            email="kiosk-admin@example.com", password=PASSWORD, person=admin_person
+        )
+
+    admin_actor = actor_for_user(admin_user)
+    instructor_actor = actor_for_user(world["user"])
+
+    def _add_consented_student(index: int):
+        with allow_unscoped("test setup"):
+            student = Person.objects.create(
+                organization=org,
+                given_name=f"Student{index}",
+                family_name="Test",
+                date_of_birth=datetime.date(2000, 1, 1),
+            )
+            profile = StudentProfile.objects.create(
+                person=student, status=StudentProfile.Status.ACTIVE, home_dojo=dojo
+            )
+            Enrollment.objects.create(
+                student=student,
+                dojo=dojo,
+                started_on=datetime.date(2024, 1, 1),
+                is_primary=True,
+            )
+        record_consent(
+            person=student,
+            consent_type=ConsentRecord.Type.PHOTO,
+            version=policy.version,
+            granted=True,
+            granted_by=student,
+            capacity=ConsentRecord.Capacity.SELF,
+            ip_address="203.0.113.1",
+            actor=admin_actor,
+            minimum_self_consent_age=18,
+            signature_name=student.full_name,
+            policy=policy,
+        )
+        upload_student_photo(profile=profile, uploaded_file=_tiny_jpeg(), actor=admin_actor)
+        return student
+
+    _add_consented_student(1)
+    with CaptureQueriesContext(connection) as small_ctx:
+        small_tiles = _tiles(world["session"], instructor_actor)
+
+    for idx in range(2, 10):
+        _add_consented_student(idx)
+
+    with CaptureQueriesContext(connection) as large_ctx:
+        large_tiles = _tiles(world["session"], instructor_actor)
+
+    assert sum(1 for tile in small_tiles if tile["has_photo"]) == 1
+    assert sum(1 for tile in large_tiles if tile["has_photo"]) == 9
+    assert len(small_ctx) == len(large_ctx)
+    assert len(large_ctx) <= 7

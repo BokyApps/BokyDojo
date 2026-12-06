@@ -27,6 +27,6 @@ class CoreConfig(AppConfig):
             display_version(),
             "ON — privileged roles must enrol"
             if getattr(settings, "MFA_ENFORCEMENT_ENABLED", False)
-            else "OFF — enrolment is encouraged, never required",
+            else "OFF — optional, never required",
             getattr(settings, "DEBUG", False),
         )
